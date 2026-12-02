@@ -139,13 +139,20 @@ await checkAsync('① 功能包菜单显示 [tool govern]，默认开启', async
   assert.ok(panel.view().buttons.some((button) => String(button.props?.children ?? '') === '[tool govern] ✓'))
 })
 
-await checkAsync('② 点击 [tool govern] 真的发送停用配置', async () => {
+await checkAsync('② 点击 [tool govern] 打开面板，开关在面板里', async () => {
+  const before = fetchLog.length
   const panel = mount(client.react, client.exports, client.exports.PluginConsoleTab)
   panel.click('[tool govern] ✓')
+  const flat = panel.view()
+  assert.ok(flat.texts.includes('toolGovernEnableLabel'), '点击菜单没有打开治理面板')
+  const toggle = flat.buttons.find((button) => button.props?.['data-tool-govern-toggle'] === 'true')
+  assert.ok(toggle, '面板里没有开关')
+  assert.equal(fetchLog.slice(before).filter((item) => item.path === '/plugin-console/tool-governance/config').length, 0, '点菜单不应直接改配置')
+  toggle.props.onClick()
   await new Promise((resolve) => setImmediate(resolve))
-  const call = fetchLog.find((item) => item.path === '/plugin-console/tool-governance/config')
-  assert.ok(call, '没有调用工具治理配置路由')
-  assert.deepEqual(call.body, { enabled: false })
+  const call = [...fetchLog].slice(before).find((item) => item.path === '/plugin-console/tool-governance/config')
+  assert.ok(call, '面板开关没有调用配置路由')
+  assert.deepEqual(call.body, { enabled: toggle.props['data-on'] !== 'true' })
 })
 
 await checkAsync('③ 原生配置区渲染设置并真的保存', async () => {
@@ -187,6 +194,18 @@ await checkAsync('④ 任务规划可预览并应用 DAG', async () => {
   assert.deepEqual(applyCall.body, { taskText: '对比水建模和联网资料，生成调研报告', apply: true })
 })
 
+await checkAsync('④b 内置插件（bundle 配置卡）里能打开同一个治理面板', async () => {
+  const panel = mount(client.react, client.exports, client.exports.PluginSafetyTab)
+  // 升级安全卡默认收起：先展开，再点 [tool govern] 跳转按钮
+  const trigger = panel.view().buttons.find((button) => button.props?.['aria-expanded'] === 'false')
+  assert.ok(trigger, '缺少展开按钮')
+  trigger.props.onClick()
+  panel.click('[tool govern]')
+  const flat = panel.view()
+  assert.ok(flat.texts.includes('toolGovernEnableLabel'), 'bundle 配置卡里没有渲染治理面板')
+  assert.ok(flat.buttons.some((button) => button.props?.['data-tool-govern-toggle'] === 'true'), 'bundle 配置卡里没有开关')
+})
+
 await checkAsync('④ 工具治理面板有明确的开启/关闭按钮和状态', async () => {
   const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
   const flat = panel.view()
@@ -194,6 +213,10 @@ await checkAsync('④ 工具治理面板有明确的开启/关闭按钮和状态
   assert.ok(toggle, '没有开启/关闭开关')
   const isOn = toggle.props['data-enabled'] === 'true'
   assert.equal(toggle.props.role, 'switch')
+  // 开启时开关那一行要有一圈高亮（用户 2026-12-02 要求）
+  const ring = flat.nodes.find((node) => node.props?.['data-tool-govern-ring'] !== undefined)
+  assert.ok(ring, '缺少高亮判据')
+  assert.equal(ring.props['data-tool-govern-ring'], isOn ? 'true' : 'false')
   assert.equal(toggle.props['data-on'], isOn ? 'true' : 'false')
   assert.ok(flat.texts.includes('toolGovernEnableLabel'))
   toggle.props.onClick()
