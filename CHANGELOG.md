@@ -2,6 +2,19 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.117 — 2026-12-02
+
+- **修复：治理不再裁掉官方工具**。可见面收窄从 `allow`（白名单）改为 `deny`（只点名要隐藏的第三方工具）；
+  catalog 并入 agent 视图且只增不减；应用后校验 host 工具不变量，丢失即回滚本次收窄。
+- **兼容模式**：旧会话（legacy）不调 restrict，只做 `tools/pre-execute` 调用治理；关闭治理只停策略不改工具面。
+- **PTC 遥测归因**：`tools/execute` 按 `<callId>:ptc:N` 归因子调用，`run_code` 传输层不再被记成 unknown。
+- **能力协作组**：自动分组按同包家族做纯度闸门；同一工具可属多组；自定义组可跨插件导入；
+  缺失成员给出包名并可「去市场」；自定义组可改名。
+- **反思建议**：从遥测推导 new/merge/remove 候选变更（带证据），采纳后才写入配置。
+- **评测**：基线 vs 治理 recall 100%、precision 1.4%→15.5%（11.3×）、Schema −91.1%、p95 0.40ms；
+  组合/DAG 真实 ToolRuntime 22/22。
+- **UI**：功能包 [tool govern] 只负责打开面板（开关在面板内，开启时入口高亮）；Schema 工作室可折叠。
+
 ## Unreleased — issue #28 诊断增强
 
 - `frameworkDiagnosis` 增加 safe-boot 快照 diff：上次快照里启用过、现在被禁用的 `@deepseek-ai/*` 核心行会被点名（`previouslyEnabledNowDisabled`），仍只读、不自动改行。
