@@ -244,6 +244,7 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 - **Capability groups**: automatic grouping is gated by package family, so tools from different plugins are never merged into a fake group; the same tool may belong to several groups; user-imported groups may span plugins (JSON).
 - **Reflection proposals**: telemetry produces new / merge / remove candidates with evidence (counts, overlap, sample size) and **only applies after adoption**; labels can be edited on adoption and custom groups can be renamed.
 - **Missing plugins jump to market**: an imported group lists missing members with their package and a "Go to market" button that pre-fills the marketplace search.
+- **Core-row alignment (beta preview)**: after a framework upgrade, a read-only list compares official core rows from the profile and the cordis patch against the versions shipped by the current framework; this build writes nothing and applying is disabled until on-device verification.
 - **Shareable groups**: a group is a JSON object `{ id, label, members }` that can be pasted into another install; include its purpose and a verified task when sharing.
 - **Measured (2026-12-02)**: 80-tool baseline vs governed — recall 100%, precision 1.4%→15.5% (11.3×), Schema per task 19,040B→1,690B (−91.1%), policy p95 0.40ms; composite/DAG execution on a real ToolRuntime 22/22 (100%). Details: `docs/tool-governance-eval-20261202.zh.md`.
 
