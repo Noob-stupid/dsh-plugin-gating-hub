@@ -3,6 +3,7 @@ import { buildCatalog } from '../lib/server/agent/catalog.js'
 import { buildCapabilityCatalog, buildCapabilityGroups, matchCapabilityGroups, selectGroupCapabilities } from '../lib/server/agent/capability.js'
 import { selectActiveTools, updateToolStats } from '../lib/server/agent/policy.js'
 import { resolveGroupImport } from '../lib/server/agent/group-import.js'
+import { buildGroupProposals } from '../lib/server/agent/group-reflect.js'
 
 const schemas = [
   {
@@ -154,6 +155,28 @@ console.log('PASS ④ smart selection expands matching group members without ove
   assert.equal(ov.packageName, '@openviking/dsh-memory-plugin')
   assert.equal(resolved.missing.find((item) => item.name === 'unknown_tool').packageName, null)
   console.log('PASS ⑥b imported group reports missing members with package hints')
+}
+
+// ⑥c 反思：从遥测提出新组/合并/移出，但只提议不自动生效
+{
+  const ev = (agentId, tool, isError = false) => ({ kind: 'execute', agentId, tool, isError })
+  const events = []
+  for (let i = 0; i < 4; i += 1) events.push(ev('a', 'hw_get_assembly'), ev('a', 'hw_run_simulation'))
+  for (let i = 0; i < 20; i += 1) events.push(ev('b', 'web_search'))
+  const proposals = buildGroupProposals(events, [
+    { id: 'g1', label: '组一', members: [{ name: 'hw_get_assembly' }, { name: 'hw_run_simulation' }, { name: 'hw_save_project' }] },
+    { id: 'g2', label: '组二', members: [{ name: 'hw_get_assembly' }, { name: 'hw_run_simulation' }] },
+  ])
+  const kinds = new Set(proposals.map((item) => item.kind))
+  assert.ok(kinds.has('merge'), '应提出合并建议')
+  assert.ok(kinds.has('remove'), '应提出移出建议（hw_save_project 在窗口内 0 次使用）')
+  const remove = proposals.find((item) => item.kind === 'remove')
+  assert.equal(remove.member, 'hw_save_project')
+  assert.ok(proposals.every((item) => item.evidence.length > 0), '每条建议都要带证据')
+  // 新建：没有现成组覆盖 read→grep 时也会提议
+  const fresh = buildGroupProposals([ev('c', 'read'), ev('c', 'grep'), ev('c', 'read'), ev('c', 'grep')], [])
+  assert.ok(fresh.some((item) => item.kind === 'new' && item.members.join(',') === 'grep,read'), JSON.stringify(fresh))
+  console.log('PASS ⑥c reflection proposes new/merge/remove groups with evidence (proposal only)')
 }
 
 // ⑦ 单独可用：组内任何一个成员在"直接点名"时都必须能被选中（分组不能把单工具藏起来）

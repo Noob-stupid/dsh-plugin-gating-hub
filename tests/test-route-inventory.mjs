@@ -124,6 +124,8 @@ const ROUTES = [
   '/tool-governance/evaluation',
   '/tool-governance/suggestions',
   '/tool-governance/group-import',
+  '/tool-governance/group-adopt',
+  '/tool-governance/group-rename',
 ]
 // 分层后路由可能写在 lib/server/routes/**（表项）或 index.js（内联分支）—— 两种写法都要认
 const walkSrc = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -197,13 +199,15 @@ const SCHEMAS = [
   // ★ 加法（用户 2026-11-04 第 2 项）：[自更新] 的写入口。**不认识的 action ⇒ 400 + 可读原因**
   //   （绝不 200 假装做过什么）；顺便钉住"入参校验先于任何副作用"这条契约。
   ['POST', '/plugin-console/self-auto-update', { action: 'not-an-action' }, 400, ['error', 'ok']],
-  ['GET', '/plugin-console/tool-governance/state', undefined, 200, ['ok', 'enabled', 'status', 'error', 'lastError', 'conflicts', 'conflictCount', 'config', 'catalogCount', 'compositeCount', 'compositeConflicts', 'capabilityGroupCount', 'capabilityGroups', 'rollout', 'mode', 'compatCount', 'fullCount', 'capEnforced', 'compositeSuggestions', 'descriptionOverridesCodeModeUnsupported', 'warnings', 'summary', 'agents']],
-  ['POST', '/plugin-console/tool-governance/config', { maxActiveTools: 8 }, 200, ['ok', 'enabled', 'status', 'error', 'lastError', 'conflicts', 'conflictCount', 'config', 'catalogCount', 'compositeCount', 'compositeConflicts', 'capabilityGroupCount', 'capabilityGroups', 'rollout', 'mode', 'compatCount', 'fullCount', 'capEnforced', 'compositeSuggestions', 'descriptionOverridesCodeModeUnsupported', 'warnings', 'summary', 'agents']],
+  ['GET', '/plugin-console/tool-governance/state', undefined, 200, ['ok', 'enabled', 'status', 'error', 'lastError', 'conflicts', 'conflictCount', 'config', 'catalogCount', 'compositeCount', 'compositeConflicts', 'capabilityGroupCount', 'capabilityGroups', 'rollout', 'mode', 'compatCount', 'fullCount', 'capEnforced', 'compositeSuggestions', 'groupProposals', 'descriptionOverridesCodeModeUnsupported', 'warnings', 'summary', 'agents']],
+  ['POST', '/plugin-console/tool-governance/config', { maxActiveTools: 8 }, 200, ['ok', 'enabled', 'status', 'error', 'lastError', 'conflicts', 'conflictCount', 'config', 'catalogCount', 'compositeCount', 'compositeConflicts', 'capabilityGroupCount', 'capabilityGroups', 'rollout', 'mode', 'compatCount', 'fullCount', 'capEnforced', 'compositeSuggestions', 'groupProposals', 'descriptionOverridesCodeModeUnsupported', 'warnings', 'summary', 'agents']],
   ['POST', '/plugin-console/tool-governance/plan', { taskText: '生成网页调研报告' }, 200, ['ok', 'plan']],
   ['GET', '/plugin-console/tool-governance/schema-report', undefined, 200, ['ok', 'status', 'items', 'summary']],
   ['POST', '/plugin-console/tool-governance/schema-preview', { descriptions: {} }, 200, ['ok', 'items', 'unknown']],
   ['GET', '/plugin-console/tool-governance/suggestions', undefined, 200, ['ok', 'status', 'items']],
   ['POST', '/plugin-console/tool-governance/group-import', { group: { id: 'probe', members: ['definitely_missing_tool'] } }, 200, ['ok', 'group', 'missing']],
+  ['POST', '/plugin-console/tool-governance/group-adopt', { proposalId: 'not-a-proposal' }, 404, ['ok', 'error']],
+  ['POST', '/plugin-console/tool-governance/group-rename', { id: 'nope', label: 'x' }, 400, ['ok', 'error']],
   ['GET', '/plugin-console/tool-governance/evaluation', undefined, 200, ['ok', 'evaluation']],
   ['POST', '/plugin-console/tool-governance/evaluation', {}, 200, ['ok', 'evaluation']],
 ]
