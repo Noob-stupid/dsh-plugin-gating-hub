@@ -27,6 +27,13 @@ All notable changes to dsh-plugin-hub.
 - 遥测事件以脱敏 JSONL 落盘，支持大小上限、轮转和写入失败隔离。
 - M2 Schema 优化工作室：问题报告、描述预览、差异对比和已批准描述覆盖。
 - M2 声明式组合工具：`plugin_console_` 命名空间、输入校验、参数映射、确认点、并行分组、嵌套原生执行和失败停止。
+- 能力调度 MVP：composite 新增显式 `mode: "dag"`，支持能力绑定、步骤依赖、并行安全调度、结构化 artifact 交接、超时与显式 `retrySafe` 重试；旧 sequence 模式保持兼容。
+- 能力语义 M1：新增能力卡、领域标签、协作族、置信度与中文别名；种子词表覆盖已知领域，共享特征 Jaccard 聚类自动发现未知协作组，支持能力多组成员和任务多组交叉组合，不会整组暴露。
+- `[tool govern]` 原生 UI 新增“能力协作组”区域与自动分组/智能选择开关；配置默认开启，hidden/pinned/宿主限制仍优先。
+- 任务规划 M2：新增 `research_to_doc` / `multi_source_compare` 模板，支持跨组能力选择、输入输出兼容检查、DAG 草案预览与确认后应用；新增 `/tool-governance/plan` 路由和原生任务规划 UI。
+- 自动执行 M3 核心：新增 `plugin_console_auto_plan`，支持 suggest/auto-read/auto-safe；默认 suggest，auto-read 拒绝写能力，auto-safe 保留宿主审批；工具成功奖励、持续失败降权。
+- 局部重规划与灰度：首次执行失败可排除失败工具生成一次 fallback DAG；新增按 Agent 稳定灰度、失败率自动回滚及原生 UI 控制。
+- 受控真实 ToolRuntime 五轮基准：3 个并行安全能力，顺序中位 788ms、DAG 264ms（-66.5%），成功率不变；这是调度层结果，不是模型或网络搜索加速结论。
 
 ## v0.5.116 — 增长降载只暂停无限循环动画（issue #30，2026-11-25）
 

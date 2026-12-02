@@ -51,7 +51,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
       let defs = [...globals.values()]
       if (agent !== undefined) {
         const restrictions = scoped.get(agent.id)?.restrictions ?? []
-        defs = defs.filter((definition) => restrictions.every((restriction) => restriction.allow.includes(definition.name)))
+        defs = defs.filter((definition) => restrictions.every((restriction) => (restriction.allow === undefined || restriction.allow.includes(definition.name)) && (restriction.deny === undefined || !restriction.deny.includes(definition.name))))
         defs = defs.concat([...(scoped.get(agent.id)?.own ?? [])])
       }
       return defs.map(({ name, description, parameters }) => ({ name, description, parameters }))
@@ -73,12 +73,12 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
         throw new Error('transient restriction failure')
       }
       const ownNames = new Set((scoped.get(agent.id).own ?? []).map((item) => item.name))
-      const unknown = filter.allow.filter((name) => ownNames.has(name))
+      const unknown = [...(filter.allow ?? []), ...(filter.deny ?? [])].filter((name) => ownNames.has(name))
       if (unknown.length > 0) {
         throw new Error(`tools.restrict() names unknown global tool${unknown.length > 1 ? 's' : ''} ${unknown.map((name) => JSON.stringify(name)).join(', ')}; known global tools: `)
       }
       const restrictions = scoped.get(agent.id).restrictions
-      const entry = { allow: filter.allow }
+      const entry = { allow: filter.allow, deny: filter.deny }
       restrictions.push(entry)
       emit('tools/change')
       return () => {
@@ -140,7 +140,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { registry, agent, ctx, globals, emit } = createHarness()
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   let state = getToolGovernanceState()
   check('runtime starts', state.status === 'running', state.status)
   check('governance tools registered', globals.has(TOOL_GOVERN_SEARCH) && globals.has(TOOL_GOVERN_ACTIVATE))
@@ -157,7 +157,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   check('search finds hidden tool', found.items.some((item) => item.name === 'tool_7'), JSON.stringify(found.items.map((item) => item.name)))
   const activate = globals.get(TOOL_GOVERN_ACTIVATE)
   const activated = await activate.execute({ names: ['tool_7'] }, { agent, signal: new AbortController().signal })
-  check('activate reports success', activated.activated.includes('tool_7') && activated.effectiveNextStep === true)
+  check('activate reports success', activated.activated.includes('tool_7') && activated.effectiveNextStep === true, JSON.stringify(activated))
   const noop = await activate.execute({ names: ['missing_tool'] }, { agent, signal: new AbortController().signal })
   check('activation with no valid tool is not effective', noop.activated.length === 0 && noop.effectiveNextStep === false)
   const after = registry.schemas(agent).map((schema) => schema.name)
@@ -178,7 +178,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { registry, agent, ctx, globals } = createHarness({ conflict: true })
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   const state = getToolGovernanceState()
   check('name conflict is visible', state.status === 'conflict' && state.conflicts.includes(TOOL_GOVERN_SEARCH), JSON.stringify(state.conflicts))
   check('conflict does not replace existing tool', globals.get(TOOL_GOVERN_SEARCH).description === 'existing tool')
@@ -189,27 +189,27 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 {
   const { ctx } = createHarness()
   updateToolGovernanceConfig(ctx, { enabled: false })
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   check('disabled config stays disabled', getToolGovernanceState().status === 'disabled')
   dispose()
   updateToolGovernanceConfig(ctx, { enabled: true, maxActiveTools: 8 })
-  const dispose2 = startToolGovernance(ctx)
+  const dispose2 = startToolGovernance(ctx, { legacyExistingAgents: false })
   check('config enables runtime', getToolGovernanceState().status === 'running' && getToolGovernanceState().config.maxActiveTools === 8)
   dispose2()
 }
 
 {
   const { registry, agent, ctx } = createHarness({ size: 5 })
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   const state = getToolGovernanceState()
   check('small catalog bypasses restriction (minCatalogTools)', state.agents.length === 1 && state.agents[0].bypassed === true, JSON.stringify(state.agents))
-  check('small catalog keeps all host tools visible', registry.schemas(agent).length === 7, String(registry.schemas(agent).length))
+  check('small catalog keeps all host tools visible', registry.schemas(agent).length === 8, String(registry.schemas(agent).length))
   dispose()
 }
 
 {
   const { registry, agent, ctx } = createHarness()
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   updateToolGovernanceConfig(ctx, { enabled: false })
   updateToolGovernanceConfig(ctx, { enabled: true })
   check('re-enable creates a live runtime', getToolGovernanceState().status === 'running')
@@ -219,7 +219,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { ctx, activateServices } = createHarness({ delayServices: true })
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   check('missing services wait instead of failing', getToolGovernanceState().status === 'waiting')
   activateServices()
   check('service-ready event activates runtime', getToolGovernanceState().status === 'running')
@@ -229,7 +229,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 {
   updateToolGovernanceConfig(configCtx, { enabled: true, maxActiveTools: 4, optimizeDescriptions: true })
   const { registry, agent, ctx, globals } = createHarness()
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   const activate = globals.get(TOOL_GOVERN_ACTIVATE)
   const result = await activate.execute({ names: ['tool_1', 'tool_2', 'tool_3', 'tool_4', 'tool_5'] }, { agent, signal: new AbortController().signal })
   check('active tool limit is a hard cap', registry.schemas(agent).length <= 4, String(registry.schemas(agent).length))
@@ -240,7 +240,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 {
   updateToolGovernanceConfig(configCtx, { enabled: true, maxActiveTools: 12, optimizeDescriptions: true })
   const { ctx, agent, listeners } = createHarness()
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   const listener = listeners.get('system-prompt/assemble')[0]
   const assembly = { tools: [{ name: 'demo', description: 'alpha   beta\n gamma' }] }
   const optimized = await listener(assembly, { scope: agent }, async () => assembly)
@@ -257,7 +257,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
     output: { schema: { type: 'string' }, render: () => [] },
     execute: async () => 'bad',
   })
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   emit('tools/change')
   const report = getToolGovernanceSchemaReport()
   const bad = report.items.find((item) => item.name === 'schema_bad')
@@ -279,7 +279,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 {
   const { ctx, scoped } = createHarness()
   for (let i = 0; i < 20; i += 1) scoped.get('agent-1').own.push({ name: `scoped_${i}`, description: 'Agent-owned tool', parameters: { type: 'object', properties: {} } })
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   const agentState = getToolGovernanceState().agents[0]
   check('scope-owned tools are reported as outside the hard cap', agentState.capEnforced === false && agentState.scopeOwnedCount === 20, JSON.stringify(agentState))
   dispose()
@@ -287,7 +287,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { ctx, agent, registry, emit, failNextAgentSchemas } = createHarness()
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   const before = registry.schemas(agent).length
   failNextAgentSchemas()
   emit('tools/change')
@@ -297,7 +297,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { ctx, agent, globals, failNextRestriction } = createHarness()
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   failNextRestriction()
   let rejected = false
   try {
@@ -320,7 +320,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { ctx } = createHarness()
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   updateToolGovernanceConfig(configCtx, {
     composites: [{ name: 'plugin_console_needs_tool_1', description: 'Needs tool 1', inputs: {}, steps: [{ tool: 'tool_1', args: {} }] }],
     pinnedTools: ['plugin_console_needs_tool_1'],
@@ -342,7 +342,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { ctx } = createHarness()
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   updateToolGovernanceConfig(configCtx, {
     composites: [
       { name: 'plugin_console_transitive_a', description: 'A', inputs: {}, steps: [{ tool: 'plugin_console_transitive_b', args: {} }] },
@@ -354,6 +354,24 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   const active = getToolGovernanceState().agents[0].activeTools
   check('transitive composite dependencies are reserved', ['plugin_console_transitive_a', 'plugin_console_transitive_b', 'tool_1'].every((name) => active.includes(name)), active.join(','))
   updateToolGovernanceConfig(configCtx, { composites: [], pinnedTools: [], hiddenTools: [] })
+  dispose()
+}
+
+{
+  const { ctx, emit } = createHarness()
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+  // 传输层 run_code 不是受治理工具，不该记成 unknown 选择
+  emit('session/event', { id: 'agent-1' }, { type: 'tool/call', data: { name: 'run_code', callId: 'c1' } })
+  let summary = getToolGovernanceState().summary
+  check('PTC transport run_code is not counted as a tool selection', summary.toolCalls === 0 && summary.unknownCalls === 0, JSON.stringify(summary))
+  // 嵌套子调用按真实工具归因
+  emit('tools/execute', { name: 'tool_7', callId: 'c1:ptc:1', agent: { id: 'agent-1' } }, async () => 'ok')
+  summary = getToolGovernanceState().summary
+  check('PTC sub-call is attributed to the real tool and known', summary.toolCalls === 1 && summary.unknownCalls === 0, JSON.stringify(summary))
+  // 非嵌套执行不重复记选择（原生调用由 session/event 负责）
+  emit('tools/execute', { name: 'tool_8', callId: 'c2', agent: { id: 'agent-1' } }, async () => 'ok')
+  summary = getToolGovernanceState().summary
+  check('non-PTC execution does not double-count selection', summary.toolCalls === 1, JSON.stringify(summary))
   dispose()
 }
 

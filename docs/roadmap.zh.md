@@ -1,12 +1,25 @@
 # 路线图（Roadmap）
 
-> 最后更新：2026-09-10 · 当前版本 **v0.3.33**
+> 最后更新：2026-11-28 · 当前版本 **v0.5.116（工具治理/能力调度尚未发版）**
 >
 > 本文档记录已完成里程碑与后续演进方向，供后续迭代对照。
 
 ---
 
 ## 一、已交付里程碑
+
+### 2026-11 · 工具治理与能力调度（本地完成，未发版）
+
+- 工具目录、动态 restriction、搜索/激活、Schema 优化、遥测与评测；
+- 声明式 sequence/DAG composite、artifact 交接、超时/重试、有界取消；
+- 能力语义卡、领域词表、共享特征自动聚类、多组交叉组合；
+- 任务模板、必填输入映射、只读模板、DAG 预览与确认应用；
+- `plugin_console_auto_plan` 与 suggest/auto-read/auto-safe；
+- fallback 局部重规划、工具反馈排序、Agent 灰度与失败率自动回滚；
+- 真实 ToolRuntime 宿主 DAG/auto-plan 链路通过；
+- planner/capability/auto-plan/rollout 已纳入 CI。
+
+待验收：rc.5 真实 Agent E2E、原生 UI live 点击、artifact 跨会话持久化、用户分组纠正与 A/B。
 
 ### 2026-09 · 自定义源全链路（v0.3.31）
 

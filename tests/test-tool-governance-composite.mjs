@@ -59,7 +59,7 @@ function makeRuntime({ failWrite = false, batchApi = false } = {}) {
         } else {
           result = { isError: false, value: { ok: true }, content: [{ type: 'text', text: 'ok' }] }
         }
-        return batchApi ? { results: [{ result }] } : result
+        return batchApi ? { results: [{ callId: call.id, result }] } : result
       },
     },
     ctx: { on: () => () => {} },
@@ -106,6 +106,7 @@ await checkAsync('④ sequential composite maps inputs and preserves parent toke
   const result = await tool.execute({ issue: 7, outputPath: 'D:/doc.md' }, execution)
   assert.equal(result.ok, true)
   assert.equal(result.completedSteps, 2)
+  assert.equal(Number.isInteger(result.durationMs), true)
   assert.deepEqual(runtime.calls[0].arguments, { number: 7 })
   assert.deepEqual(runtime.calls[1].arguments, { path: 'D:/doc.md', issue: 7 })
   assert.equal(runtime.calls[0].parent, execution.token)
@@ -175,6 +176,7 @@ await checkAsync('⑦ parallel sibling calls to the same composite are not recur
   const result = await parent.execute({}, exec())
   assert.equal(result.ok, true)
   assert.equal(result.completedSteps, 2)
+  assert.equal(Number.isInteger(result.durationMs), true)
 })
 
 await checkAsync('⑧ composite registration detects conflicts and installs approval policy', async () => {
@@ -196,6 +198,301 @@ await checkAsync('⑧ composite registration detects conflicts and installs appr
   runtime.config.composites = [{ ...definition, name: 'read_issue' }]
   syncCompositeTools(runtime)
   assert.deepEqual(runtime.compositeConflicts, ['read_issue'])
+})
+
+await checkAsync('⑨ DAG hands structured artifacts to dependent capabilities', async () => {
+  const runtime = makeRuntime({ batchApi: true })
+  runtime.tools.register({
+    name: 'dag_produce',
+    execute: async () => ({ isError: false, value: { answer: 42 }, content: [{ type: 'text', text: '{"answer":42}' }] }),
+  })
+  runtime.tools.register({
+    name: 'dag_consume',
+    execute: async () => ({ isError: false, value: { accepted: true }, content: [{ type: 'text', text: 'accepted' }] }),
+  })
+  const tool = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_handoff',
+    description: 'DAG handoff',
+    mode: 'dag',
+    maxParallel: 2,
+    inputs: {},
+    steps: [
+      { id: 'produce', capability: 'demo.produce', tool: 'dag_produce', args: {}, requires: [], produces: { data: 'value' } },
+      { id: 'consume', capability: 'demo.consume', tool: 'dag_consume', args: { data: '${steps.produce.data}' }, requires: ['produce'], produces: {} },
+    ],
+  })
+  const result = await tool.execute({}, exec())
+  assert.equal(result.ok, true)
+  assert.deepEqual(runtime.calls[1].arguments, { data: { answer: 42 } })
+  assert.deepEqual(result.results[0].artifacts, [{ name: 'data', bytes: 13 }])
+  assert.equal(result.results[0].capability, 'demo.produce')
+  assert.equal('result' in result.results[0], false)
+})
+
+await checkAsync('⑩ DAG runs independent parallel-safe capabilities concurrently', async () => {
+  const runtime = makeRuntime()
+  let active = 0
+  let maxActive = 0
+  const register = (name) => runtime.tools.register({
+    name,
+    execute: async () => {
+      active += 1
+      maxActive = Math.max(maxActive, active)
+      await new Promise((resolve) => setImmediate(resolve))
+      active -= 1
+      return { isError: false, value: { name }, content: [{ type: 'text', text: name }] }
+    },
+  })
+  register('dag_parallel_a')
+  register('dag_parallel_b')
+  const tool = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_parallel',
+    description: 'Parallel DAG',
+    mode: 'dag',
+    inputs: {},
+    steps: [
+      { id: 'a', tool: 'dag_parallel_a', args: {}, requires: [], produces: {} },
+      { id: 'b', tool: 'dag_parallel_b', args: {}, requires: [], produces: {} },
+    ],
+  })
+  const result = await tool.execute({}, exec())
+  assert.equal(result.ok, true)
+  assert.equal(maxActive, 2)
+})
+
+await checkAsync('⑪ DAG retries only explicitly retry-safe capabilities', async () => {
+  const runtime = makeRuntime()
+  let attempts = 0
+  runtime.tools.register({
+    name: 'dag_retry',
+    execute: async () => {
+      attempts += 1
+      return attempts === 1
+        ? { isError: true, error: { message: 'transient' }, content: [{ type: 'text', text: 'transient' }] }
+        : { isError: false, value: { ok: true }, content: [{ type: 'text', text: 'ok' }] }
+    },
+  })
+  const definition = {
+    name: 'plugin_console_dag_retry',
+    description: 'Retry DAG',
+    mode: 'dag',
+    inputs: {},
+    steps: [{ id: 'retry', tool: 'dag_retry', args: {}, requires: [], produces: {}, retries: 1, retrySafe: true }],
+  }
+  const result = await createCompositeTool(runtime, definition).execute({}, exec())
+  assert.equal(result.ok, true)
+  assert.equal(result.results[0].attempts, 2)
+  assert.notEqual(runtime.calls[0].callId, runtime.calls[1].callId)
+  await assert.rejects(
+    () => createCompositeTool(runtime, { ...definition, steps: [{ ...definition.steps[0], retrySafe: false }] }).execute({}, exec()),
+    /retrySafe=true/u,
+  )
+})
+
+await checkAsync('⑫ DAG failure aborts parallel siblings and stops later steps', async () => {
+  const runtime = makeRuntime()
+  let siblingAborted = false
+  runtime.tools.register({
+    name: 'dag_fail',
+    execute: async () => {
+      await new Promise((resolve) => setImmediate(resolve))
+      return { isError: true, error: { message: 'failed' }, content: [{ type: 'text', text: 'failed' }] }
+    },
+  })
+  runtime.tools.register({
+    name: 'dag_slow',
+    execute: async (_args, { signal }) => new Promise((resolve) => {
+      const timer = setTimeout(() => resolve({ isError: false, value: {}, content: [] }), 1000)
+      signal.addEventListener('abort', () => {
+        siblingAborted = true
+        clearTimeout(timer)
+        resolve({ isError: true, error: { message: 'aborted' }, content: [{ type: 'text', text: 'aborted' }] })
+      }, { once: true })
+    }),
+  })
+  runtime.tools.register({ name: 'dag_later', execute: async () => ({ isError: false, value: {}, content: [] }) })
+  const tool = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_failure',
+    description: 'Failure DAG',
+    mode: 'dag',
+    inputs: {},
+    steps: [
+      { id: 'fail', tool: 'dag_fail', args: {}, requires: [], produces: {} },
+      { id: 'slow', tool: 'dag_slow', args: {}, requires: [], produces: {} },
+      { id: 'later', tool: 'dag_later', args: {}, requires: ['fail'], produces: {} },
+    ],
+  })
+  const result = await tool.execute({}, exec())
+  assert.equal(result.ok, false)
+  assert.equal(siblingAborted, true)
+  assert.equal(runtime.calls.some((call) => call.name === 'dag_later'), false)
+})
+
+await checkAsync('⑬ DAG rejects oversized artifacts without exposing their values', async () => {
+  const runtime = makeRuntime()
+  runtime.tools.register({
+    name: 'dag_large',
+    execute: async () => ({ isError: false, value: 'x'.repeat(1_000_001), content: [{ type: 'text', text: 'large' }] }),
+  })
+  const tool = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_large',
+    description: 'Large artifact DAG',
+    mode: 'dag',
+    inputs: {},
+    steps: [{ id: 'large', tool: 'dag_large', args: {}, requires: [], produces: { data: 'value' } }],
+  })
+  const result = await tool.execute({}, exec())
+  assert.equal(result.ok, false)
+  assert.match(result.results[0].error, /exceeds 1000000 bytes/u)
+  assert.equal('artifacts' in result.results[0], false)
+})
+
+await checkAsync('⑭ DAG artifact references must match declared dependencies and outputs', async () => {
+  const runtime = makeRuntime()
+  const missing = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_missing_artifact',
+    description: 'Missing artifact',
+    mode: 'dag',
+    inputs: {},
+    steps: [{ id: 'consumer', tool: 'read_issue', args: { value: '${steps.missing.data}' }, requires: [], produces: {} }],
+  })
+  await assert.rejects(() => missing.execute({}, exec()), /missing artifact step/u)
+
+  const undeclaredDependency = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_undeclared_dependency',
+    description: 'Undeclared dependency',
+    mode: 'dag',
+    inputs: {},
+    steps: [
+      { id: 'producer', tool: 'read_issue', args: {}, requires: [], produces: { data: 'value' } },
+      { id: 'consumer', tool: 'read_issue', args: { value: '${steps.producer.data}' }, requires: [], produces: {} },
+    ],
+  })
+  await assert.rejects(() => undeclaredDependency.execute({}, exec()), /must require artifact producer/u)
+})
+
+await checkAsync('⑮ DAG timeout rejects a tool that ignores abort', async () => {
+  const runtime = makeRuntime()
+  runtime.tools.register({
+    name: 'dag_ignores_abort',
+    execute: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      return { isError: false, value: { late: true }, content: [{ type: 'text', text: 'late' }] }
+    },
+  })
+  const tool = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_timeout',
+    description: 'Timeout DAG',
+    mode: 'dag',
+    inputs: {},
+    steps: [{ id: 'slow', tool: 'dag_ignores_abort', args: {}, requires: [], produces: {}, timeoutMs: 5 }],
+  })
+  const result = await tool.execute({}, exec())
+  assert.equal(result.ok, false)
+  assert.match(result.results[0].error, /timed out/u)
+})
+
+await checkAsync('⑯ batch executor results are matched by callId', async () => {
+  const runtime = makeRuntime({ batchApi: true })
+  runtime.tools.execute = async (input) => {
+    const call = input.calls[0]
+    return {
+      results: [
+        { callId: 'wrong-call', result: { isError: true, error: { message: 'wrong result' }, content: [] } },
+        { callId: call.id, result: { isError: false, value: { ok: true }, content: [{ type: 'text', text: 'ok' }] } },
+      ],
+    }
+  }
+  const tool = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_batch_match',
+    description: 'Batch match DAG',
+    mode: 'dag',
+    inputs: {},
+    steps: [{ id: 'one', tool: 'read_issue', args: {}, requires: [], produces: {} }],
+  })
+  const result = await tool.execute({}, exec())
+  assert.equal(result.ok, true)
+  runtime.tools.execute = async () => ({ results: [{ callId: 'wrong-call', result: { isError: false, value: { ok: true }, content: [] } }] })
+  const mismatch = await tool.execute({}, exec())
+  assert.equal(mismatch.ok, false)
+  assert.match(mismatch.results[0].error, /no matching result/u)
+})
+
+await checkAsync('⑰ full-result artifacts are marked sensitive without exposing values', async () => {
+  const runtime = makeRuntime()
+  const tool = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_sensitive',
+    description: 'Sensitive artifact DAG',
+    mode: 'dag',
+    inputs: {},
+    steps: [{ id: 'one', tool: 'read_issue', args: {}, requires: [], produces: { data: 'result' } }],
+  })
+  const result = await tool.execute({}, exec())
+  assert.equal(result.ok, true)
+  assert.equal(result.results[0].artifacts[0].sensitive, true)
+  assert.equal('data' in result.results[0], false)
+})
+
+await checkAsync('⑱ DAG cancellation is bounded when a sibling never settles', async () => {
+  const runtime = makeRuntime()
+  runtime.tools.register({
+    name: 'dag_fail_fast',
+    execute: async () => {
+      await new Promise((resolve) => setImmediate(resolve))
+      return { isError: true, error: { message: 'failed' }, content: [] }
+    },
+  })
+  runtime.tools.register({ name: 'dag_never_settles', execute: async () => new Promise(() => {}) })
+  const tool = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_never',
+    description: 'Never-settling sibling',
+    mode: 'dag',
+    inputs: {},
+    steps: [
+      { id: 'fail', tool: 'dag_fail_fast', args: {}, requires: [], produces: {} },
+      { id: 'never', tool: 'dag_never_settles', args: {}, requires: [], produces: {} },
+    ],
+  })
+  const startedAt = Date.now()
+  const result = await tool.execute({}, exec())
+  assert.equal(result.ok, false)
+  assert.ok(Date.now() - startedAt < 1800)
+  assert.match(result.results[1].error, /did not quiesce/u)
+})
+
+await checkAsync('⑲ late success after cancellation is not accepted as an artifact', async () => {
+  const runtime = makeRuntime()
+  let lateSideEffect = false
+  runtime.tools.register({
+    name: 'dag_fail_late',
+    execute: async () => {
+      await new Promise((resolve) => setImmediate(resolve))
+      return { isError: true, error: { message: 'failed' }, content: [] }
+    },
+  })
+  runtime.tools.register({
+    name: 'dag_late_success',
+    execute: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      lateSideEffect = true
+      return { isError: false, value: { secret: 'late' }, content: [{ type: 'text', text: 'late' }] }
+    },
+  })
+  const tool = createCompositeTool(runtime, {
+    name: 'plugin_console_dag_late',
+    description: 'Late success DAG',
+    mode: 'dag',
+    inputs: {},
+    steps: [
+      { id: 'fail', tool: 'dag_fail_late', args: {}, requires: [], produces: {} },
+      { id: 'late', tool: 'dag_late_success', args: {}, requires: [], produces: { data: 'value' } },
+    ],
+  })
+  const result = await tool.execute({}, exec())
+  assert.equal(result.ok, false)
+  assert.equal(lateSideEffect, true)
+  assert.equal(result.results[1].isError, true)
+  assert.equal('artifacts' in result.results[1], false)
 })
 
 console.log(`\n${passed} passed`)

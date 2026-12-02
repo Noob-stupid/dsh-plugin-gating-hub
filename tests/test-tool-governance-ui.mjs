@@ -61,10 +61,20 @@ const state = {
   error: null,
   conflicts: [],
   conflictCount: 0,
-  config: { enabled: true, maxActiveTools: 12, baselineTools: [], pinnedTools: [], hiddenTools: [], optimizeDescriptions: true },
+  config: { enabled: true, maxActiveTools: 12, baselineTools: [], pinnedTools: [], hiddenTools: [], optimizeDescriptions: true, capabilitySemantics: { enabled: true, autoGroup: true, smartSelection: true, planningMode: 'suggest', rolloutPercent: 100, autoRollback: false, minConfidence: 0.65, maxGroupTools: 6 } },
   catalogCount: 42,
+  capabilityGroups: [{ id: 'geoscience-modeling', label: '地球科学建模', confidence: 0.9, members: [{ name: 'water_model_optimizer' }, { name: 'spatial_grid_optimizer' }] }],
   summary: { totalEvents: 10, toolCalls: 5, unknownCalls: 0, inactiveCalls: 1, failedCalls: 1, avgDurationMs: 12, lastSchemaBytes: 2048, lastActiveCount: 10 },
   agents: [],
+}
+
+const samplePlan = {
+  ok: true,
+  templateId: 'research_to_doc',
+  groups: [{ id: 'web-research', label: '网页研究' }],
+  capabilities: ['web_search', 'write', 'plugin_console_auto_research_to_doc_demo'],
+  compatibility: { ok: true, issues: [], warnings: [] },
+  composite: { name: 'plugin_console_auto_research_to_doc_demo', mode: 'dag', inputs: {}, steps: [], requiresConfirmation: true },
 }
 
 function installHost() {
@@ -74,6 +84,7 @@ function installHost() {
     fetchLog.push({ path: String(path), body, method: options?.method ?? 'GET' })
     const reply = (data) => ({ ok: true, status: 200, json: async () => data })
     if (path === '/plugin-console/tool-governance/state') return reply(state)
+    if (path === '/plugin-console/tool-governance/plan') return reply({ ok: true, plan: samplePlan, state })
     if (path === '/plugin-console/tool-governance/config') return reply({ ...state, enabled: body.enabled, config: { ...state.config, ...body } })
     return reply({ ok: true })
   }
@@ -142,6 +153,7 @@ await checkAsync('③ 原生配置区渲染设置并真的保存', async () => {
   const flat = panel.view()
   assert.ok(flat.texts.includes('[tool govern]'))
   assert.ok(flat.texts.includes('toolGovernSchemaTitle'))
+  assert.ok(flat.texts.includes('toolGovernCapabilityTitle'))
   assert.ok(flat.texts.includes('toolGovernCompositeTitle'))
   assert.ok(flat.nodes.some((node) => node.tag === 'input' && node.props.type === 'number'))
   assert.ok(flat.nodes.some((node) => node.tag === 'textarea'))
@@ -155,7 +167,40 @@ await checkAsync('③ 原生配置区渲染设置并真的保存', async () => {
     hiddenTools: [],
     pinnedTools: [],
     optimizeDescriptions: true,
+        capabilitySemantics: { autoGroup: true, smartSelection: true, planningMode: 'suggest', rolloutPercent: 100, autoRollback: false },
   })
+})
+
+await checkAsync('④ 任务规划可预览并应用 DAG', async () => {
+  const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+  const input = panel.view().nodes.find((node) => node.props['data-plan-input'] === 'true')
+  assert.ok(input, '缺少任务规划输入框')
+  input.props.onChange({ target: { value: '对比水建模和联网资料，生成调研报告' } })
+  panel.click('toolGovernPlanPreview')
+  await new Promise((resolve) => setImmediate(resolve))
+  const previewCall = [...fetchLog].reverse().find((item) => item.path === '/plugin-console/tool-governance/plan')
+  assert.deepEqual(previewCall.body, { taskText: '对比水建模和联网资料，生成调研报告', apply: false })
+  assert.ok(panel.view().texts.includes('research_to_doc'))
+  panel.click('toolGovernPlanApply')
+  await new Promise((resolve) => setImmediate(resolve))
+  const applyCall = [...fetchLog].reverse().find((item) => item.path === '/plugin-console/tool-governance/plan')
+  assert.deepEqual(applyCall.body, { taskText: '对比水建模和联网资料，生成调研报告', apply: true })
+})
+
+await checkAsync('④ 工具治理面板有明确的开启/关闭按钮和状态', async () => {
+  const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+  const flat = panel.view()
+  const toggle = flat.buttons.find((button) => button.props?.['data-tool-govern-toggle'] === 'true')
+  assert.ok(toggle, '没有开启/关闭开关')
+  const isOn = toggle.props['data-enabled'] === 'true'
+  assert.equal(toggle.props.role, 'switch')
+  assert.equal(toggle.props['data-on'], isOn ? 'true' : 'false')
+  assert.ok(flat.texts.includes('toolGovernEnableLabel'))
+  toggle.props.onClick()
+  await new Promise((resolve) => setImmediate(resolve))
+  const call = [...fetchLog].reverse().find((item) => item.path === '/plugin-console/tool-governance/config')
+  assert.ok(call, '开关没有调用配置路由')
+  assert.deepEqual(call.body, { enabled: !isOn })
 })
 
 console.log(`\n${passed} passed`)

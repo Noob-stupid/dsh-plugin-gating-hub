@@ -139,7 +139,7 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 | | Benefit | Detail |
 |---|---|---|
 | 🤖 | **AI Empower ** | Give the console a package name or GitHub repo — the local AI reads docs, drafts a **deployment plan** (install / write config / start service / health check) and executes it safely after your confirmation; server-type components get an automatic control card |
-| 🧠 | **Tool governance [tool govern]** | Enabled by default in the **Feature pack** menu: exposes task-relevant tools, supports search/activation of hidden tools, and shows Schema/call statistics; disable it to restore the host's original tool view |
+| 🧠 | **Tool governance [tool govern]** | Enabled by default in the **Feature pack** menu: task-aware capability admission, automatic related-capability grouping, smart selection, and declarative DAG/artifact collaboration across plugin tools; disable it to restore the host's original tool view |
 | 🛡️ | **Framework upgrade safety & adapt gate ** | Force-disables plugins incompatible with the new framework (enable locked; 「Check update → Update & adapt」auto-verifies and unlocks); full-tree checkpoint before upgrade, automatic rollback on relaunch failure, one-click rollback to the previous version |
 | 🏠 | **Family-bundle cards & safety ** | Same-root subpath exports group into one family card (collapse/expand, batch check-update, one-click unlock-adapted, known-check preview); never-crash safety (pre-enable import probe + patch auto-heal + exports fallback); adapt-gate source-scan hard criterion & migrate detection; deleting a bundle sub-row disables only that row |
 | 🚀 | **Server component cards** | Left-side floating card auto-aligned to the main panel: start / stop / status / **open Web UI** buttons, multi-server dropdown, collapsible |
@@ -232,7 +232,14 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 - Disabling releases governance restrictions and restores the host's original tool view without uninstalling packages or modifying third-party tools.
 - Telemetry is redacted, persisted as JSONL, and rotated without storing raw arguments or outputs.
 - The Schema studio reports issues, previews descriptions, and applies approved description overrides.
+- Capability semantics build deterministic capability cards from tool names, descriptions, parameters, and domain terms. Seed taxonomy handles known domains, while shared-feature clustering automatically groups unknown capabilities; one capability can join multiple groups and one task can combine several groups.
+- M1 grouping is deterministic and does not call an LLM or embedding model. Low-confidence groups are not auto-expanded; local semantic embeddings and automatic task-to-DAG planning remain later work.
+- Smart selection uses task intent, aliases, collaboration-group cohesion, and existing policy priorities. Automatic grouping and smart selection are configurable in the native `[tool govern]` card.
+- Task templates can preview a cross-group collaboration DAG, check source/sink compatibility, and apply the generated composite only after explicit confirmation.
+- `plugin_console_auto_plan` adds suggest/auto-read/auto-safe execution modes. The default remains suggest-only; auto-read rejects write-capable plans, and auto-safe still routes writes through host approval. Repeated tool failures are deprioritized automatically.
+- Failed automatic plans can be retried once as a fallback DAG without the failed tool. Stable per-Agent rollout and optional failure-rate auto rollback are configurable in the native card.
 - Declarative composites support input validation, placeholder mapping, confirmation, parallel groups, nested native execution, and fail-fast behavior.
+- Explicit `mode: "dag"` composites add capability bindings, dependency scheduling, parallel-safe execution, structured artifact handoff through `${steps.<id>.<artifact>}`, per-step timeouts, and retries only when `retrySafe: true`; existing sequence composites keep their original behavior.
 
 ### Installed plugins (one-click toggle + details)
 
@@ -685,6 +692,13 @@ A row can be off for different reasons, and the panel distinguishes them:
   produces an empty pending list.
 - The preset-contract check reports the **installed** official package, not the registry's latest
   version, and never rewrites presets automatically.
+- DAG composites are declarative, not an autonomous task planner. Parallel execution still requires
+  the host to classify a capability as parallel-safe; artifacts live in memory for the duration of
+  one composite call, and retries require explicit `retrySafe: true`.
+- Artifact values are passed to downstream tool arguments when referenced, so the host's normal tool
+  argument logging still applies. Full-result artifacts are marked `sensitive`; cross-session artifact
+  persistence is not implemented. DAG configuration requires this plugin version and is not safely
+  downgradable to a build that only understands sequence composites.
 
 ---
 

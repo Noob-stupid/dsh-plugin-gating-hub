@@ -66,6 +66,55 @@ try {
       execute: async () => 'ok',
     })
   }
+  ctx.tools.register({
+    name: 'host_dag_source',
+    description: 'Produce structured data for a DAG',
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    output: { schema: { type: 'object' }, render: (_args, value) => Array.isArray(value?.content) ? value.content : [{ type: 'text', text: 'source' }] },
+    execute: async () => ({ content: [{ type: 'text', text: '{"value":"dag-ok"}' }], isError: false }),
+  })
+  ctx.tools.register({
+    name: 'host_dag_sink',
+    description: 'Consume structured data from a DAG',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { data: { type: 'object', description: 'DAG artifact' } },
+      required: ['data'],
+    },
+    output: { schema: { type: 'string' }, render: () => [{ type: 'text', text: 'sink' }] },
+    execute: async (args) => {
+      if (args.data?.value !== 'dag-ok') throw new Error('bad DAG artifact')
+      return 'dag-ok'
+    },
+  })
+  for (const name of ['host_auto_search_a', 'host_auto_search_b']) {
+    ctx.tools.register({
+      name,
+      description: 'Search the web and return sources',
+      parameters: {
+        type: 'object',
+        additionalProperties: false,
+        properties: { queries: { type: 'array', items: { type: 'string' } } },
+        required: ['queries'],
+      },
+      output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
+      isConcurrencySafe: () => true,
+      execute: async (args) => JSON.stringify({ query: args.queries[0] }),
+    })
+  }
+  ctx.tools.register({
+    name: 'host_auto_write',
+    description: 'Write a document',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: { file_path: { type: 'string' }, content: { type: 'string' } },
+      required: ['file_path', 'content'],
+    },
+    output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
+    execute: async (args) => `wrote ${args.content.length} chars`,
+  })
 
   const agent = { id: 'host-smoke-agent' }
   scope = createScope(ctx, agent)
@@ -79,13 +128,13 @@ try {
     on: (...args) => ctx.on(...args),
   }
 
-  dispose = startToolGovernance(wrapper)
+  dispose = startToolGovernance(wrapper, { legacyExistingAgents: false })
   for (let i = 0; i < 3; i += 1) await new Promise((resolve) => setImmediate(resolve))
 
   const state = getToolGovernanceState()
   assert.equal(state.status, 'running')
   assert.equal(state.agents.length, 1)
-  assert.ok(state.catalogCount >= 82, `catalogCount=${state.catalogCount}`)
+  assert.ok(state.catalogCount >= 88, `catalogCount=${state.catalogCount}`)
 
   const agent2 = { id: 'host-smoke-agent-2' }
   scope2 = createScope(ctx, agent2)
@@ -140,10 +189,20 @@ try {
         { tool: 'host_smoke_8', args: { value: '${value}' } },
       ],
       requiresConfirmation: false,
+    }, {
+      name: 'plugin_console_host_dag_combo',
+      description: 'Pass a structured artifact between host tools',
+      mode: 'dag',
+      inputs: {},
+      steps: [
+        { id: 'source', capability: 'host.source', tool: 'host_dag_source', args: {}, requires: [], produces: { data: 'json' } },
+        { id: 'sink', capability: 'host.sink', tool: 'host_dag_sink', args: { data: '${steps.source.data}' }, requires: ['source'], produces: {} },
+      ],
+      requiresConfirmation: false,
     }],
   })
   for (let i = 0; i < 3; i += 1) await new Promise((resolve) => setImmediate(resolve))
-  assert.equal(getToolGovernanceState().compositeCount, 1)
+  assert.equal(getToolGovernanceState().compositeCount, 2)
   const compositeSearch = await executeCall({
     callId: 'host-composite-search',
     name: TOOL_GOVERN_SEARCH,
@@ -172,10 +231,44 @@ try {
   assert.equal(composite.isError, false)
   assert.ok(composite.content.some((block) => block.text.includes('Composite completed')))
 
+  updateToolGovernanceConfig(wrapper, {
+    maxActiveTools: 20,
+    pinnedTools: ['plugin_console_host_smoke_combo', 'plugin_console_host_dag_combo'],
+  })
+  for (let i = 0; i < 3; i += 1) await new Promise((resolve) => setImmediate(resolve))
+  const dag = await executeCall({
+    callId: 'host-dag-1',
+    name: 'plugin_console_host_dag_combo',
+    arguments: {},
+    agent,
+    signal,
+  })
+  assert.equal(dag.isError, false)
+  assert.ok(dag.content.some((block) => block.text.includes('Composite completed')), JSON.stringify(dag))
+  assert.ok(dag.content.some((block) => block.text.includes('artifacts: data')))
+
+  updateToolGovernanceConfig(wrapper, {
+    composites: [],
+    pinnedTools: [],
+    maxActiveTools: 20,
+    capabilitySemantics: { ...getToolGovernanceState().config.capabilitySemantics, planningMode: 'auto-read' },
+  })
+  for (let i = 0; i < 3; i += 1) await new Promise((resolve) => setImmediate(resolve))
+  const autoPlan = await executeCall({
+    callId: 'host-auto-plan-1',
+    name: 'plugin_console_auto_plan',
+    arguments: { taskText: '只读研究联网搜索' },
+    agent,
+    signal,
+  })
+  assert.equal(autoPlan.isError, false, JSON.stringify(autoPlan))
+  assert.ok(autoPlan.content.some((block) => block.text.includes('Auto plan executed')), JSON.stringify(autoPlan))
+  assert.ok(autoPlan.content.some((block) => block.text.includes('research_brief')), JSON.stringify(autoPlan))
+
   dispose()
   dispose = null
-  assert.equal(ctx.tools.schemas(agent).length, 80)
-  console.log('PASS real host 80-tool governance: catalog/restrict/search/activate/deny/composite/restore')
+  assert.equal(ctx.tools.schemas(agent).length, 85)
+  console.log('PASS real host 80-tool governance: catalog/restrict/search/activate/deny/composite/DAG/auto-plan/restore')
 } finally {
   if (typeof dispose === 'function') dispose()
   if (scope !== null) await scope.dispose()

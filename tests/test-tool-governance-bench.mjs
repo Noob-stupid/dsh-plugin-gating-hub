@@ -46,3 +46,27 @@ console.log(`active: ${active.join(', ')}`)
 console.log('PASS ① active ≤ 12')
 console.log('PASS ② task-relevant tool selected')
 console.log('PASS ③ schema bytes reduced ≥ 70% (deterministic proxy; model A/B is M3)')
+
+// ④ 策略计算开销：设计目标 p95 < 20ms（80 工具、每轮一次 selectActiveTools）。
+const tasks = [
+  'search documentation pages',
+  'query the database rows',
+  'read and edit a local file',
+  'send an email message',
+  'run a shell command in the workspace',
+]
+const samples = []
+for (let round = 0; round < 5; round += 1) {
+  selectActiveTools({ available: catalog, governanceTools: ['plugin_console_tool_search', 'plugin_console_tool_activate'], baselineTools: base, maxActiveTools: 12, taskText: tasks[round % tasks.length] })
+}
+for (let round = 0; round < 200; round += 1) {
+  const taskText = tasks[round % tasks.length]
+  const startedAt = performance.now()
+  selectActiveTools({ available: catalog, governanceTools: ['plugin_console_tool_search', 'plugin_console_tool_activate'], baselineTools: base, maxActiveTools: 12, taskText })
+  samples.push(performance.now() - startedAt)
+}
+samples.sort((a, b) => a - b)
+const p95 = samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.95))]
+const p50 = samples[Math.floor(samples.length * 0.5)]
+assert.ok(p95 < 20, `policy p95=${p95.toFixed(2)}ms exceeds 20ms`)
+console.log(`PASS ④ policy compute p50=${p50.toFixed(2)}ms p95=${p95.toFixed(2)}ms (< 20ms, 80 tools)`)

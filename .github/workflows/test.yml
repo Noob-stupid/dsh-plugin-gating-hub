@@ -292,10 +292,16 @@ jobs:
           node tests/test-trash-roots.mjs
           node tests/test-framework-diagnosis.mjs
           node tests/test-tool-governance.mjs
+          node tests/test-capability-semantics.mjs
+          node tests/test-tool-planner.mjs
+          node tests/test-auto-plan.mjs
+          node tests/test-rollout.mjs
           node tests/test-tool-governance-scale.mjs
           node tests/test-tool-governance-bench.mjs
           node tests/test-tool-governance-m3.mjs
           node tests/test-tool-governance-composite.mjs
+          node tests/test-tool-governance-host.mjs
+          node tests/test-tool-governance-scope.mjs
           node tests/test-tool-governance-ui.mjs
           node tests/test-runtime-health.mjs
           node tests/test-runtime-guard-ui.mjs
