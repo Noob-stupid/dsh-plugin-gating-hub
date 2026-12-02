@@ -201,6 +201,23 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
 - **分享协作组**：组就是一段 JSON（`{ id, label, members }`），可直接贴给别人导入；建议同时附上用途说明与已验证的任务。
 - **实测（2026-12-02）**：80 工具基线 vs 治理——recall 100%、precision 1.4%→15.5%（11.3×）、每任务 Schema 19,040B→1,690B（−91.1%）、策略 p95 0.40ms；组合/DAG 在真实 ToolRuntime 下 22/22（100%）。口径见 `docs/tool-governance-eval-20261202.zh.md`。
 
+
+#### 分享协作组
+
+协作组就是一段 JSON，可以直接贴给别人导入（功能包 → `[tool govern]` → 能力协作组 → 导入）：
+
+```json
+{
+  "id": "my-research-flow",
+  "label": "调研 → 归档",
+  "members": ["web_search", "web_fetch", "mcp__openviking__write"]
+}
+```
+
+- 成员名用工具真实名字（工具目录里能搜到的那个）；缺失的成员导入时会列出包名并可「去市场」；
+- 建议同时写清这个组的用途、验证过的任务、以及成员的版本要求；
+- 欢迎把好用的组以 issue / PR 形式提交（见 [参与贡献](#参与贡献)），我们会收进社区示例。
+
 ### 已安装插件（一键开关 + 详情）
 
 - **默认只显示第三方插件**（后装/非 dsh 自带），带「第三方」标签与删除入口；点「全部」切换查看完整列表（1.5s 亮框反馈）；

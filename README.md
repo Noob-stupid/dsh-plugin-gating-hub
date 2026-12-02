@@ -247,6 +247,23 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 - **Shareable groups**: a group is a JSON object `{ id, label, members }` that can be pasted into another install; include its purpose and a verified task when sharing.
 - **Measured (2026-12-02)**: 80-tool baseline vs governed — recall 100%, precision 1.4%→15.5% (11.3×), Schema per task 19,040B→1,690B (−91.1%), policy p95 0.40ms; composite/DAG execution on a real ToolRuntime 22/22 (100%). Details: `docs/tool-governance-eval-20261202.zh.md`.
 
+
+#### Sharing a collaboration group
+
+A group is a JSON object you can paste into another install (Feature pack → `[tool govern]` → capability groups → import):
+
+```json
+{
+  "id": "my-research-flow",
+  "label": "Research → archive",
+  "members": ["web_search", "web_fetch", "mcp__openviking__write"]
+}
+```
+
+- Use the real tool names from the catalog; missing members are listed with their package and a "Go to market" action;
+- When sharing, include the purpose, a verified task, and any version requirements;
+- Good groups are welcome as issues or PRs (see [Contributing](#contributing)).
+
 ### Installed plugins (one-click toggle + details)
 
 - **Shows only third-party plugins by default** (extra/non-bundled), tagged
