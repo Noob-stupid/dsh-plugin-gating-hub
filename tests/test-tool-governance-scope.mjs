@@ -166,6 +166,17 @@ try {
   assert.equal(childState.mode, 'full', 'reconciled agent must be governed in full mode')
   await childScope.dispose()
 
+  // 子智能体更强的信号：它开始调用工具时，按本次执行的 agent 直接补挂。
+  const execAgent = { id: 'scope-exec-agent' }
+  const execScope = createScope(ctx, execAgent, { parent: presetKey })
+  execAgent.ctx = execScope.ctx
+  ctx.emit('tools/execute', { name: 'read', callId: 'x1:ptc:1', agent: execAgent }, async () => 'ok')
+  await settle()
+  const execState = getToolGovernanceState().agents.find((entry) => entry.id === 'scope-exec-agent')
+  assert.ok(execState !== undefined, 'an agent that executes a tool must be attached even if the agents service does not list it')
+  assert.equal(execState.mode, 'full', 'execution-discovered agent must be governed in full mode')
+  await execScope.dispose()
+
   dispose()
   dispose = null
   console.log('PASS scoped host topology: 30 preset-scope host tools survive deny-only governance, 40 global plugin tools are capped/restored')
