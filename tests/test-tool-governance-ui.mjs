@@ -136,7 +136,9 @@ client.exports.apply(ctx)
 
 await checkAsync('① 功能包菜单显示 [tool govern]，默认开启', async () => {
   const panel = mount(client.react, client.exports, client.exports.PluginConsoleTab)
-  assert.ok(panel.view().buttons.some((button) => String(button.props?.children ?? '') === '[tool govern] ✓'))
+  const chip = panel.view().buttons.find((button) => String(button.props?.children ?? '') === '[tool govern] ✓')
+  assert.ok(chip, '缺少 [tool govern] 按钮')
+  assert.ok(chip.props?.style?.boxShadow !== undefined, '开启时按钮应有一圈高亮')
 })
 
 await checkAsync('② 点击 [tool govern] 打开面板，开关在面板里', async () => {
@@ -213,10 +215,10 @@ await checkAsync('④ 工具治理面板有明确的开启/关闭按钮和状态
   assert.ok(toggle, '没有开启/关闭开关')
   const isOn = toggle.props['data-enabled'] === 'true'
   assert.equal(toggle.props.role, 'switch')
-  // 开启时开关那一行要有一圈高亮（用户 2026-12-02 要求）
-  const ring = flat.nodes.find((node) => node.props?.['data-tool-govern-ring'] !== undefined)
-  assert.ok(ring, '缺少高亮判据')
-  assert.equal(ring.props['data-tool-govern-ring'], isOn ? 'true' : 'false')
+  // Schema 优化工作室可收起展开（默认收起）
+  const fold = flat.nodes.find((node) => node.props?.['data-schema-fold'] === 'true')
+  assert.ok(fold, '缺少 Schema 收起/展开按钮')
+  assert.equal(fold.props['aria-expanded'], 'false', 'Schema 默认应收起')
   assert.equal(toggle.props['data-on'], isOn ? 'true' : 'false')
   assert.ok(flat.texts.includes('toolGovernEnableLabel'))
   toggle.props.onClick()
