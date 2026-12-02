@@ -153,7 +153,7 @@
 | PTC/Code Mode 下 selection 遥测把 run_code 记成 unknown、丢掉嵌套调用 | `tools/execute` 里按 `<callId>:ptc:N` 归因子调用；`session/event` 跳过 `run_code` 传输层 | `test-tool-governance.mjs` 新增 3 条断言（transport 不计、子调用归因、非 PTC 不重复计数） |
 | 策略 p95 从未测量 | `test-tool-governance-bench.mjs` 增加 200 次采样 | **p50 0.15ms / p95 0.45ms**（目标 < 20ms） |
 | compat（legacy）只有 fake host 覆盖 | `test-tool-governance-scope.mjs` 用真实 ToolRuntime 复现"先建 agent、后启治理" | 断言 `mode=compat`、`legacySession=true`、40 个第三方工具一个不少 |
-| 子 Agent 不进治理（`agent/created` 收不到子上下文） | 新增 `reconcileAgents()`：`refreshAll` 与 `tools/execute` 时按 agents 服务补挂，新 Agent 按 full 治理 | scope 测试新增"只出现在 agents 服务里的 agent 会被补挂"断言；**live 待重启后复验** |
+| 子 Agent 不进治理（`agent/created` 收不到子上下文） | `reconcileAgents()`（按 agents 服务补挂）+ `tools/execute` 按 `exec.agent` 补挂；ctx 已销毁时静默跳过 | **live 复验后降级为部分完成**：子智能体确实执行了工具（`echo governed-child` 成功），但它的 ctx 在事件到达时已是 inactive，`ctx.inject` 抛 `cannot create effect on inactive context`，因此没有独立的 per-agent 状态；是否继承父作用域 restriction 尚未证明。要彻底解决需要宿主给子 Agent 稳定 ctx |
 | M3"从会话推荐 composite"未做 | 新增 `lib/server/agent/suggest.js`：按"同一 Agent 内相邻的成功调用"统计工具对，输出可采纳的 composite 建议（不自动写配置） | `/state.compositeSuggestions` + `GET /tool-governance/suggestions`；4 条断言（阈值/失败打断/去重/state 暴露） |
 | 打包只做过 dry-run | `npm pack` → 解包 → 入口 import | 194 文件、含 `exposure.js`、`exports: apply,inject,name` |
 
