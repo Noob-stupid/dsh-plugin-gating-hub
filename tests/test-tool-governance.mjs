@@ -408,6 +408,25 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   rmSync(dir, { recursive: true, force: true })
 }
 
+{
+  const { suggestComposites } = await import('../lib/server/agent/suggest.js')
+  const ev = (agentId, tool, isError = false) => ({ kind: 'execute', agentId, tool, isError })
+  const events = [
+    ev('a', 'read'), ev('a', 'grep'),          // a: read -> grep
+    ev('a', 'read'), ev('a', 'grep'),          // 第二次，达到阈值
+    ev('a', 'grep', true), ev('a', 'write'),   // 失败调用打断配对，不产生 grep->write
+    ev('b', 'read'), ev('b', 'grep'),          // 不同 agent 不跨会话配对
+    ev('c', 'read'), ev('c', 'write'),         // 只出现一次，不达阈值
+  ]
+  const items = suggestComposites(events, { minCount: 2 })
+  // a 会话两次 read→grep + b 会话一次，按"每个会话内相邻"累计成 3
+  check('suggest: repeated cross-tool flow is recommended', items.length === 1 && items[0].tools.join('>') === 'read>grep' && items[0].count === 3, JSON.stringify(items))
+  check('suggest: failed calls break the pair and agents never pair across sessions', !items.some((item) => item.tools.includes('write')))
+  check('suggest: existing composite names are filtered out', suggestComposites(events, { minCount: 2, composites: [{ name: items[0]?.name }] }).length === 0)
+  const state = getToolGovernanceState()
+  check('suggest: state exposes compositeSuggestions array', Array.isArray(state.compositeSuggestions))
+}
+
 stopToolGovernance()
 rmSync(home, { recursive: true, force: true })
 console.log(failed === 0 ? '\nALL PASS' : `\n${failed} FAILED`)

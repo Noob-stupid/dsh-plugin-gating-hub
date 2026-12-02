@@ -87,10 +87,11 @@ try {
   agentScope = createScope(ctx, agent, { parent: presetKey })
   agent.ctx = agentScope.ctx
 
+  const knownAgents = [agent]
   const wrapper = {
     get(name) {
       if (name === 'tools') return ctx.get('tools')
-      if (name === 'agents') return { roots: () => [agent], list: () => [agent] }
+      if (name === 'agents') return { roots: () => knownAgents, list: () => knownAgents }
       return undefined
     },
     on: (...args) => ctx.on(...args),
@@ -150,6 +151,20 @@ try {
   for (const name of HOST_TOOLS) assert.ok(compatVisible.includes(name), `host tool "${name}" must stay visible in compat`)
   assert.equal(compatVisible.filter((name) => name.startsWith('plugin_tool_')).length, 40, 'compat mode must not hide plugin tools')
   assert.equal(compat.agents[0]?.legacySession, true, 'compat agent must be marked legacy')
+
+  // 子智能体补挂：新 agent 不走 agent/created，只在 agents 服务里出现；
+  // 下一次工具面刷新必须把它收进治理（reconcileAgents）。
+  const childAgent = { id: 'scope-child-agent' }
+  const childScope = createScope(ctx, childAgent, { parent: presetKey })
+  childAgent.ctx = childScope.ctx
+  knownAgents.push(childAgent)
+  ctx.emit('tools/change')
+  await settle()
+  const reconciled = getToolGovernanceState()
+  const childState = reconciled.agents.find((entry) => entry.id === 'scope-child-agent')
+  assert.ok(childState !== undefined, 'agents discovered through the agents service must be attached')
+  assert.equal(childState.mode, 'full', 'reconciled agent must be governed in full mode')
+  await childScope.dispose()
 
   dispose()
   dispose = null

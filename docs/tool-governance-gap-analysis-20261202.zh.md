@@ -22,7 +22,7 @@
 | --- | --- | --- | --- |
 | M1 | 工具目录、Agent 作用域 restriction、search/activate、描述压缩、遥测、概览页、80 工具一致性 | **✅ 完成** | `catalog.js`/`policy.js`/`runtime.js`；`test-tool-governance-host.mjs`（真实 80 工具）；live 本轮 |
 | M2 | 冲突检测、Schema 报告、优化预览、声明式 composite、并行/确认点、执行记录 | **✅ 完成**（执行记录只有结果+遥测，无版本/回放 UI） | `composite.js` 21 条测试；`test-tool-governance-ui.mjs` |
-| M3 | Golden task、策略 A/B、灰度、回滚、embedding 路由、子 Agent 治理、会话推荐 composite | **🟡 前四项完成；后三项未做** | `evaluator.js` 实测 recall=1.0；`rollout.js`；无 embedding 代码；子 Agent 只有代码路径 |
+| M3 | Golden task、策略 A/B、灰度、回滚、embedding 路由、子 Agent 治理、会话推荐 composite | **🟡 前五项完成；embedding 未做**（会话推荐与子 Agent 于 18:30 补上，见 §9） | `evaluator.js` 实测 recall=1.0；`rollout.js`；`suggest.js` + `reconcileAgents`；无 embedding 代码；子 Agent 只有代码路径 |
 | M4 | 能力契约、任务 DAG、调度、artifact 交接、多插件 E2E | **🟡 前四项完成，E2E 未做**；artifact 只在单次 DAG 内交接，不持久化 | `capability.js`/`planner.js`/`auto-plan.js`；`test-tool-governance-composite.mjs` DAG 用例 |
 
 ### 1.2 共存设计（compat / 关闭 / 重开）
@@ -145,3 +145,17 @@
 3. pack 安装 smoke + UI 截图；
 4. bump 0.5.117，按发布流程走（是否发版等用户拍板）；
 5. 之后再做 M3 的 embedding / 子 Agent 实跑、M4 的 artifact 持久化。
+
+## 9. 补齐记录（2026-12-02 18:10–18:45，提交 `93303e7` 之后）
+
+| 缺口 | 处理 | 验证 |
+| --- | --- | --- |
+| PTC/Code Mode 下 selection 遥测把 run_code 记成 unknown、丢掉嵌套调用 | `tools/execute` 里按 `<callId>:ptc:N` 归因子调用；`session/event` 跳过 `run_code` 传输层 | `test-tool-governance.mjs` 新增 3 条断言（transport 不计、子调用归因、非 PTC 不重复计数） |
+| 策略 p95 从未测量 | `test-tool-governance-bench.mjs` 增加 200 次采样 | **p50 0.15ms / p95 0.45ms**（目标 < 20ms） |
+| compat（legacy）只有 fake host 覆盖 | `test-tool-governance-scope.mjs` 用真实 ToolRuntime 复现"先建 agent、后启治理" | 断言 `mode=compat`、`legacySession=true`、40 个第三方工具一个不少 |
+| 子 Agent 不进治理（`agent/created` 收不到子上下文） | 新增 `reconcileAgents()`：`refreshAll` 与 `tools/execute` 时按 agents 服务补挂，新 Agent 按 full 治理 | scope 测试新增"只出现在 agents 服务里的 agent 会被补挂"断言；**live 待重启后复验** |
+| M3"从会话推荐 composite"未做 | 新增 `lib/server/agent/suggest.js`：按"同一 Agent 内相邻的成功调用"统计工具对，输出可采纳的 composite 建议（不自动写配置） | `/state.compositeSuggestions` + `GET /tool-governance/suggestions`；4 条断言（阈值/失败打断/去重/state 暴露） |
+| 打包只做过 dry-run | `npm pack` → 解包 → 入口 import | 194 文件、含 `exposure.js`、`exports: apply,inject,name` |
+
+仍未补（如实记录）：embedding 路由、artifact 跨会话持久化/peer handoff、能力组纠正 UI、
+完整 Agent E2E、UI 真机截图、干净 profile 起服务验证。
