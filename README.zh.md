@@ -76,6 +76,9 @@ dsh plugin --profile web add @noob-stupid/dsh-plugin-console
   （安装/写配置/启动服务/健康检查），你确认后安全执行；服务器组件自动生成控制卡片。
   → [详见](docs/ai-empower.zh.md)
 
+<details>
+<summary><b>一键部署</b></summary>
+
 ## 一键部署
 
 ```bash
@@ -120,21 +123,7 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
 
 ---
 
-## 核心优势
-
-| | 优势 | 说明 |
-|---|---|---|
-| 🤖 | **AI 赋能** | 输入 npm 包名 / GitHub 仓库，本地 AI 读文档生成**部署计划**（安装/写配置/启动服务/健康检查），你确认后安全执行；服务器类组件自动生成控制卡片 |
-| 🧠 | **工具治理 [tool govern]** | 右侧“功能包”内默认开启：按任务做能力准入，自动识别同系列能力并智能选择，通过声明式 DAG 与 artifact 协作调用插件工具；可随时停用恢复宿主原始工具视图 |
-| 🛡️ | **框架升级适配门与安全** | 升级后不兼容插件强制禁用（适配门锁定，「检测更新 → 更新并适配 → 自动校验解锁」）；升级前全树 checkpoint、拉起失败自动全树回滚、框架卡片一键回滚到上一版 |
-| 🏠 | **全家桶分组卡片与安全** | 同根包子路径导出自动聚合为一张全家桶卡片（收起/展开、批量检测更新、一键启用已适配、已知校验预览）；永不崩安全（启用前导入探针 + 补丁自愈 + exports 回退）；适配门源码扫描硬判据与迁移检测；删除聚合包子行仅停用该行 |
-| 🚀 | **服务器组件卡片** | 左侧浮卡与主面板顶边对齐：启动 / 停止 / 状态 / 【打开】直达 Web UI，多服务器下拉、可折叠（状态记忆） |
-| 🧩 | **插件 + 技能双市场** | 自动收录 `dsh-plugin` topic 仓库（按 star **500+**），另有**技能 tab**（`agent-skills` ∪ `claude-skills` ∪ `dsh-skill`，最多 300）——浏览、搜索、一键安装，零 GitHub API 调用；插件自带技能（如 openviking-memory）只读展示 |
-| 🤖 | **自动收录 CI** | GitHub Actions 每 6 小时自动重跑 `build-index`（也支持手动触发）；作者只需给自己的仓库打 `dsh-plugin` / `agent-skills` / `claude-skills` / `dsh-skill` 标签，**无需申请、无需审核** |
-| ⚡ | **秒开、零限流** | 索引以静态 `marketplace/index.json` 提交仓库，经 jsDelivr CDN 分发（宿主 10 分钟缓存）——终端用户**零 GitHub API 调用、零限流** |
-| 🔄 | **版本检测与一键更新** | semver 比较 + beta/next 识别（本地已是测试版最新时不误报）；已安装条目自动比对 npm `dist-tags`，聚合包子包版本不配套时给出 depsOutdated 提示 |
-| 🔀 | **多源检索** | GitHub / Gitee（仓库直装模式）/ 自定义搜索源（URL 模板 + 请求头认证 + 私网 http）；「⊞」并行合并 GitHub + 全部自定义源 |
-| 🔒 | **安全默认** | 全部路由仅环回；AI 兜底置于明确费用授权弹窗之后；AI 赋能执行器命令/路径白名单；基础设施行禁止开关（受保护） |
+</details>
 
 <details>
 <summary><b>📑 目录</b></summary>
@@ -157,7 +146,29 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
 - [许可证](#许可证)
 </details>
 
+<details>
+<summary><b>核心优势</b></summary>
+
+## 核心优势
+
+| | 优势 | 说明 |
+|---|---|---|
+| 🤖 | **AI 赋能** | 输入 npm 包名 / GitHub 仓库，本地 AI 读文档生成**部署计划**（安装/写配置/启动服务/健康检查），你确认后安全执行；服务器类组件自动生成控制卡片 |
+| 🧠 | **工具治理 [tool govern]** | 右侧“功能包”内默认开启：按任务做能力准入，自动识别同系列能力并智能选择，通过声明式 DAG 与 artifact 协作调用插件工具；可随时停用恢复宿主原始工具视图 |
+| 🛡️ | **框架升级适配门与安全** | 升级后不兼容插件强制禁用（适配门锁定，「检测更新 → 更新并适配 → 自动校验解锁」）；升级前全树 checkpoint、拉起失败自动全树回滚、框架卡片一键回滚到上一版 |
+| 🏠 | **全家桶分组卡片与安全** | 同根包子路径导出自动聚合为一张全家桶卡片（收起/展开、批量检测更新、一键启用已适配、已知校验预览）；永不崩安全（启用前导入探针 + 补丁自愈 + exports 回退）；适配门源码扫描硬判据与迁移检测；删除聚合包子行仅停用该行 |
+| 🚀 | **服务器组件卡片** | 左侧浮卡与主面板顶边对齐：启动 / 停止 / 状态 / 【打开】直达 Web UI，多服务器下拉、可折叠（状态记忆） |
+| 🧩 | **插件 + 技能双市场** | 自动收录 `dsh-plugin` topic 仓库（按 star **500+**），另有**技能 tab**（`agent-skills` ∪ `claude-skills` ∪ `dsh-skill`，最多 300）——浏览、搜索、一键安装，零 GitHub API 调用；插件自带技能（如 openviking-memory）只读展示 |
+| 🤖 | **自动收录 CI** | GitHub Actions 每 6 小时自动重跑 `build-index`（也支持手动触发）；作者只需给自己的仓库打 `dsh-plugin` / `agent-skills` / `claude-skills` / `dsh-skill` 标签，**无需申请、无需审核** |
+| ⚡ | **秒开、零限流** | 索引以静态 `marketplace/index.json` 提交仓库，经 jsDelivr CDN 分发（宿主 10 分钟缓存）——终端用户**零 GitHub API 调用、零限流** |
+| 🔄 | **版本检测与一键更新** | semver 比较 + beta/next 识别（本地已是测试版最新时不误报）；已安装条目自动比对 npm `dist-tags`，聚合包子包版本不配套时给出 depsOutdated 提示 |
+| 🔀 | **多源检索** | GitHub / Gitee（仓库直装模式）/ 自定义搜索源（URL 模板 + 请求头认证 + 私网 http）；「⊞」并行合并 GitHub + 全部自定义源 |
+| 🔒 | **安全默认** | 全部路由仅环回；AI 兜底置于明确费用授权弹窗之后；AI 赋能执行器命令/路径白名单；基础设施行禁止开关（受保护） |
+
+
 ---
+
+</details>
 
 ## 使用方法
 
@@ -170,6 +181,9 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
    「检测更新」/「更新 → vX」。
 
 ---
+
+<details>
+<summary><b>功能</b></summary>
 
 ## 功能
 
@@ -509,6 +523,12 @@ node scripts/fw-preflight.mjs --repair    # 按 lock 的 integrity 从**本地 n
 `--repair` **不联网、不猜版本**（lock 里没有的包如实报 `no-lock-entry`），
 也**绝不 kill / spawn 进程或抢端口**（那正是「应用无法启动或已意外停止」的来源）——
 修完请自己重启服务。
+
+</details>
+
+<details>
+<summary><b>框架兼容性</b></summary>
+
 ## 框架兼容性
 
 在隔离实例（全新 `DSH_HOME` + 真实 HTTP 探针）实测：**支持框架 ≥ `0.1.5-rc.2`**，无需任何变通。
@@ -524,6 +544,12 @@ node scripts/fw-preflight.mjs --repair    # 按 lock 的 integrity 从**本地 n
 也就是说：老框架上就是**老界面 + 完整功能** —— 新入口不是被隐藏，而是根本没有可挂的地方；不会白屏、不会抛错。
 
 验证矩阵、原始日志，以及一个**框架自身的坑**（`0.1.2-rc.1` 给没有 HMR 服务的 web 树配了 `patchReload: "live"` → 启动约 10 秒后 exit 1，与本插件无关）都记录在 `.testdir/fw-old-matrix/report.md`。
+
+</details>
+
+<details>
+<summary><b>文档</b></summary>
+
 ## 文档
 
 - [AI 赋能与服务器组件控制](docs/ai-empower.zh.md)
@@ -533,6 +559,11 @@ node scripts/fw-preflight.mjs --repair    # 按 lock 的 integrity 从**本地 n
 - [安全说明与免责声明](docs/security-disclaimer.zh.md)
 
 ---
+
+</details>
+
+<details>
+<summary><b>已知限制</b></summary>
 
 ## 已知限制
 
@@ -555,6 +586,8 @@ node scripts/fw-preflight.mjs --repair    # 按 lock 的 integrity 从**本地 n
 - artifact 值被引用时会进入下游工具参数，因此宿主正常的工具参数日志仍会记录它；完整 result artifact 会标记 `sensitive`，跨会话 artifact 持久化尚未实现。DAG 配置不能安全降级到只理解 sequence 组合的旧构建。
 
 ---
+
+</details>
 
 ## 帮助 / Help
 

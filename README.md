@@ -89,6 +89,9 @@ Then restart the dsh service → refresh the page → **Settings → Plugins →
   start / health-check); server components get an automatic control card.
   → [details](docs/ai-empower.md)
 
+<details>
+<summary><b>Install</b></summary>
+
 ## Install
 
 ```sh
@@ -133,6 +136,11 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 </details>
 
 ---
+
+</details>
+
+<details>
+<summary><b>Highlights</b></summary>
 
 ## Highlights
 
@@ -179,6 +187,8 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 
 ---
 
+</details>
+
 ## Usage
 
 1. Restart DSH → open the Web GUI → **Settings → Plugins → Plugin Console**.
@@ -216,6 +226,9 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 ![Compatibility gate detail list](docs/images/compat-gate-detail.png)
 
 ---
+
+<details>
+<summary><b>Features</b></summary>
 
 ## Features
 
@@ -576,6 +589,12 @@ the latter is completely blind to "the shell is still there, the inside was empt
 version** (a package missing from the lock is reported as `no-lock-entry`), and it **never kills or
 spawns a process and never grabs a port** (that is exactly what produces
 "The application failed to start or stopped unexpectedly") — restart the service yourself afterwards.
+
+</details>
+
+<details>
+<summary><b>Framework compatibility</b></summary>
+
 ## Framework compatibility
 
 Measured on isolated instances (fresh `DSH_HOME`, real HTTP probes) — **supported: framework ≥ `0.1.5-rc.2`**, no workarounds needed.
@@ -619,6 +638,11 @@ The check never writes `.agent-presets/**` and never edits the profile patch. Th
 the contract version, declaration count, and drift count, with a 「检查」 button. A contract-hash
 change between checks is reported as `contractChanged` — it means the official preset package
 changed and the declarations should be reviewed.
+
+</details>
+
+<details>
+<summary><b>Documentation</b></summary>
 
 ## Documentation
 
@@ -688,6 +712,11 @@ A row can be off for different reasons, and the panel distinguishes them:
   confirmation. The framework rollback point counts as protected.
 - The gate panel shows the current pending adaptations up front and keeps its history collapsed.
 
+</details>
+
+<details>
+<summary><b>Known limitations</b></summary>
+
 ## Known limitations
 
 - Startup no longer scans the system `TEMP` directory for `.trash-*` leftovers (issue #29). Only the
@@ -725,6 +754,8 @@ A row can be off for different reasons, and the panel distinguishes them:
   downgradable to a build that only understands sequence composites.
 
 ---
+
+</details>
 
 ## Help & Ecosystem
 

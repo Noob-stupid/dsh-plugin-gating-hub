@@ -2,6 +2,12 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.118-beta.1 — 2026-12-02
+
+- 修复 CI 版本断言：`test-install-self-overlay` ⑧ 现在接受合法的预发布版本（`1.2.3-beta.0`），不再把 beta 版本误判成夹具污染。
+- README（中/英）：长章节（一键部署、核心优势、功能、框架兼容性、文档、已知限制）改为可展开/收起，首页不再铺满文字；目录保持在折叠区外。
+- 本版本是**已上架 npm beta 通道**的版本；`latest` 仍为 0.5.117。
+
 ## 0.5.118-beta.0 — 2026-12-02
 
 - **核心行版本对齐（只读预览，beta）**：新增 `POST /framework-core-plan`，框架升级后列出
