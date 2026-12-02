@@ -123,6 +123,7 @@ const ROUTES = [
   '/tool-governance/schema-preview',
   '/tool-governance/evaluation',
   '/tool-governance/suggestions',
+  '/tool-governance/group-import',
 ]
 // 分层后路由可能写在 lib/server/routes/**（表项）或 index.js（内联分支）—— 两种写法都要认
 const walkSrc = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -202,6 +203,7 @@ const SCHEMAS = [
   ['GET', '/plugin-console/tool-governance/schema-report', undefined, 200, ['ok', 'status', 'items', 'summary']],
   ['POST', '/plugin-console/tool-governance/schema-preview', { descriptions: {} }, 200, ['ok', 'items', 'unknown']],
   ['GET', '/plugin-console/tool-governance/suggestions', undefined, 200, ['ok', 'status', 'items']],
+  ['POST', '/plugin-console/tool-governance/group-import', { group: { id: 'probe', members: ['definitely_missing_tool'] } }, 200, ['ok', 'group', 'missing']],
   ['GET', '/plugin-console/tool-governance/evaluation', undefined, 200, ['ok', 'evaluation']],
   ['POST', '/plugin-console/tool-governance/evaluation', {}, 200, ['ok', 'evaluation']],
 ]

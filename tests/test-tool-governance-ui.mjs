@@ -86,6 +86,16 @@ function installHost() {
     if (path === '/plugin-console/tool-governance/state') return reply(state)
     if (path === '/plugin-console/tool-governance/plan') return reply({ ok: true, plan: samplePlan, state })
     if (path === '/plugin-console/tool-governance/config') return reply({ ...state, enabled: body.enabled, config: { ...state.config, ...body } })
+    if (path === '/plugin-console/tool-governance/group-import') {
+      return reply({
+        ok: true,
+        group: { id: body.group.id, label: body.group.label, members: ['hw_get_assembly'] },
+        missing: body.group.members.includes('mcp__openviking__write')
+          ? [{ name: 'mcp__openviking__write', packageName: '@openviking/dsh-memory-plugin', query: 'openviking' }]
+          : [],
+        state,
+      })
+    }
     return reply({ ok: true })
   }
   globalThis.localStorage = { getItem: (key) => (String(key).includes('toolbar-open') ? '1' : ''), setItem: () => {}, removeItem: () => {} }
@@ -206,6 +216,24 @@ await checkAsync('④b 内置插件（bundle 配置卡）里能打开同一个�
   const flat = panel.view()
   assert.ok(flat.texts.includes('toolGovernEnableLabel'), 'bundle 配置卡里没有渲染治理面板')
   assert.ok(flat.buttons.some((button) => button.props?.['data-tool-govern-toggle'] === 'true'), 'bundle 配置卡里没有开关')
+})
+
+await checkAsync('④c 自定义协作组可导入，缺失成员给出包名', async () => {
+  const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+  const input = panel.view().nodes.find((node) => node.props?.['data-group-import-input'] === 'true')
+  assert.ok(input, '缺少协作组导入输入框')
+  input.props.onChange({ target: { value: JSON.stringify({ id: 'my-flow', label: '我的流程', members: ['hw_get_assembly', 'mcp__openviking__write'] }) } })
+  panel.click('toolGovernGroupImportBtn')
+  await new Promise((resolve) => setImmediate(resolve))
+  const call = [...fetchLog].reverse().find((item) => item.path === '/plugin-console/tool-governance/group-import')
+  assert.ok(call, '导入按钮没有调用 group-import 路由')
+  assert.equal(call.body.apply, true)
+  assert.equal(call.body.group.id, 'my-flow')
+  const flat = panel.view()
+  const note = flat.nodes.find((node) => node.props?.['data-group-import-note'] === 'true')
+  assert.ok(note, '没有渲染导入结果')
+  // fake 词典返回 key 本身（不含占位符），所以这里只钉"走了缺失分支"；包名映射由 group-import 单测覆盖。
+  assert.ok(String(note.props?.children ?? '').includes('toolGovernGroupImportMissing'), '缺失分支没有生效')
 })
 
 await checkAsync('④ 工具治理面板有明确的开启/关闭按钮和状态', async () => {

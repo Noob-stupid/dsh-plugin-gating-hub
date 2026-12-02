@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert'
 import { buildCatalog } from '../lib/server/agent/catalog.js'
 import { buildCapabilityCatalog, buildCapabilityGroups, matchCapabilityGroups, selectGroupCapabilities } from '../lib/server/agent/capability.js'
 import { selectActiveTools, updateToolStats } from '../lib/server/agent/policy.js'
+import { resolveGroupImport } from '../lib/server/agent/group-import.js'
 
 const schemas = [
   {
@@ -109,6 +110,73 @@ const hiddenActive = selectActiveTools({
 })
 assert.equal(hiddenActive.includes('water_model_optimizer'), false)
 console.log('PASS ④ smart selection expands matching group members without overriding hidden tools')
+
+// ⑤ 分组纯度：不同插件（openviking / hw）的工具不能被凑进同一个组
+{
+  const mixed = buildCatalog([
+    { name: 'mcp__openviking__write', description: 'Write content into memory and index it', parameters: { type: 'object', properties: { uri: { type: 'string' }, content: { type: 'string' } } } },
+    { name: 'mcp__openviking__read', description: 'Read content from memory files', parameters: { type: 'object', properties: { uris: { type: 'array' } } } },
+    { name: 'hw_save_project', description: 'Save a hardware assembly project with content', parameters: { type: 'object', properties: { project: { type: 'object' } } } },
+    { name: 'hw_get_assembly', description: 'Read the current hardware assembly and content', parameters: { type: 'object', properties: {} } },
+  ])
+  const mixedGroups = buildCapabilityGroups(buildCapabilityCatalog(mixed))
+  const familyOf = (name) => name.startsWith('mcp__openviking__') ? 'openviking' : name.startsWith('hw_') ? 'hw' : 'core'
+  for (const group of mixedGroups) {
+    const families = new Set(group.members.map((member) => familyOf(member.name)))
+    assert.equal(families.size, 1, `group ${group.id} mixes families: ${[...families].join(',')}`)
+  }
+  console.log('PASS ⑤ grouping stays inside one package family (no cross-plugin fake groups)')
+}
+
+// ⑥ 用户自定义协作组：显式导入即生效，且成员按现有工具过滤
+{
+  const custom = buildCapabilityGroups(capabilities, {
+    customGroups: [{ id: 'my-research-flow', label: '我的调研流程', members: ['mcp__openviking__add_resource', 'web_search', 'not_a_tool'] }],
+  })
+  const mine = custom.find((group) => group.id === 'my-research-flow')
+  assert.ok(mine, 'custom group missing')
+  assert.equal(mine.kind, 'custom')
+  assert.deepEqual(mine.members.map((item) => item.name).sort(), ['mcp__openviking__add_resource', 'web_search'], 'unknown member must be filtered out')
+  const picked = selectGroupCapabilities('调研并记住资料', capabilities, custom)
+  assert.ok(picked.names.includes('mcp__openviking__add_resource'), 'custom group must drive selection')
+  console.log('PASS ⑥ user-imported capability groups are honored and validated')
+}
+
+// ⑥b 导入时缺失的成员要给出可执行的去处（包名 + 市场搜索词）
+{
+  const resolved = resolveGroupImport(new Set(['hw_get_assembly', 'web_search']), {
+    id: 'my-flow', label: '我的流程', members: ['hw_get_assembly', 'web_search', 'mcp__openviking__write', 'unknown_tool'],
+  })
+  assert.equal(resolved.ok, true)
+  assert.deepEqual(resolved.group.members.sort(), ['hw_get_assembly', 'web_search'])
+  assert.deepEqual(resolved.missing.map((item) => item.name).sort(), ['mcp__openviking__write', 'unknown_tool'])
+  const ov = resolved.missing.find((item) => item.name === 'mcp__openviking__write')
+  assert.equal(ov.packageName, '@openviking/dsh-memory-plugin')
+  assert.equal(resolved.missing.find((item) => item.name === 'unknown_tool').packageName, null)
+  console.log('PASS ⑥b imported group reports missing members with package hints')
+}
+
+// ⑦ 单独可用：组内任何一个成员在"直接点名"时都必须能被选中（分组不能把单工具藏起来）
+{
+  for (const group of groups) {
+    for (const member of group.members) {
+      const picked = selectActiveTools({
+        available: catalog,
+        governanceTools: [],
+        baselineTools: [],
+        protectedTools: [],
+        hiddenTools: [],
+        maxActiveTools: 6,
+        taskText: member.name,
+        capabilities,
+        capabilityGroups: groups,
+        capabilityOptions: { enabled: true, autoGroup: true, smartSelection: true, maxGroupTools: 6 },
+      })
+      assert.ok(picked.includes(member.name), `group ${group.id} member ${member.name} is not selectable on its own`)
+    }
+  }
+  console.log('PASS ⑦ every group member stays individually selectable')
+}
 
 const toolStats = new Map()
 for (let index = 0; index < 3; index += 1) updateToolStats(toolStats, 'water_model_optimizer', false)
