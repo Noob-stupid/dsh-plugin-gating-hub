@@ -234,6 +234,7 @@ await checkAsync('④c 自定义协作组可导入，缺失成员给出包名', 
   assert.ok(note, '没有渲染导入结果')
   // fake 词典返回 key 本身（不含占位符），所以这里只钉"走了缺失分支"；包名映射由 group-import 单测覆盖。
   assert.ok(String(note.props?.children ?? '').includes('toolGovernGroupImportMissing'), '缺失分支没有生效')
+  assert.ok(panel.view().buttons.some((button) => button.props?.['data-market-jump'] !== undefined), '缺失成员没有「去市场」按钮')
 })
 
 await checkAsync('④ 工具治理面板有明确的开启/关闭按钮和状态', async () => {
