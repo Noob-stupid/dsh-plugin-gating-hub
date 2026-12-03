@@ -558,6 +558,8 @@ node scripts/fw-preflight.mjs --repair    # 按 lock 的 integrity 从**本地 n
 - [原理](docs/how-it-works.zh.md) · [兼容性策略](docs/compatibility.zh.md) · [项目结构](docs/project-layout.zh.md)
 - [HTTP 接口](docs/http-endpoints.zh.md) · [AI 兜底安装与授权弹窗](docs/ai-fallback.zh.md)
 - [安全说明与免责声明](docs/security-disclaimer.zh.md)
+- [讨论记录（滚动：问题 / 方法 / 结论）](docs/discussions.zh.md)
+- [工具治理评测](docs/tool-governance-eval-20261202.zh.md) · [路由训练数据计划](docs/routing-training-data-plan-20261203.zh.md)
 
 ---
 
