@@ -96,15 +96,17 @@ function randomSubset(taskId, count) {
   return pool.slice(0, count)
 }
 
-const arms = { baseline: [], governed: [], random: [] }
+const CORE = ['read', 'write', 'edit', 'glob', 'grep', 'pwsh', 'web_search', 'web_fetch', 'plugin_console_tool_search', 'plugin_console_tool_activate']
+const arms = { baseline: [], oracle: [], governed: [], random: [] }
 for (const task of tasks) {
   const governed = selectActiveTools({
-    available: catalog, governanceTools: [], baselineTools: [], protectedTools: [], hiddenTools: [],
+    available: catalog, governanceTools: [], baselineTools: [], protectedTools: CORE, hiddenTools: [],
     maxActiveTools: 8, taskText: task.text, capabilities, capabilityGroups: groups,
     capabilityOptions: { enabled: true, autoGroup: true, smartSelection: true, maxGroupTools: 6 },
   })
   const random = randomSubset(task.id, Math.max(1, governed.length))
-  for (const [arm, selected] of Object.entries({ baseline: allNames, governed, random })) {
+  const oracle = task.expected
+  for (const [arm, selected] of Object.entries({ baseline: allNames, oracle, governed, random })) {
     const hit = task.expected.filter((name) => selected.includes(name))
     const extraRounds = hit.length === task.expected.length ? 0 : 2
     arms[arm].push({

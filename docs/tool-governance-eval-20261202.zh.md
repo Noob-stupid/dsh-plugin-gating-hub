@@ -78,14 +78,19 @@
 - artifact：跨会话取回同一 artifact 的端到端用例。
 
 
-## 10. 三臂路由 A/B（2026-12-03，fixture）
+## 10. 路由 A/B（2026-12-03，fixture，20 任务 × 37 工具）
 
-`scripts/eval-ab.mjs`：20 任务 × 37 工具，三臂同目录。
+`scripts/eval-ab.mjs` 四臂同目录；核心工具（read/write/edit/glob/grep/pwsh/web_search/web_fetch/search/activate）常驻且不占名额（与线上 `protectedTools` 语义一致）。
 
-| 臂 | 覆盖率 | precision | 工具数 | Schema | 额外轮数 |
+| 臂 | 首次覆盖率 | precision | 可见工具数 | Schema | 额外轮数 |
 | --- | --- | --- | --- | --- | --- |
 | baseline（全量） | 100% | 0.034 | 37.0 | 2362B | 0 |
-| governed（能力组） | 45% | 0.085 | 3.9 | 256B | 1.10 |
-| random（同数量） | 5% | 0.013 | 4.3 | 268B | 1.90 |
+| **oracle（教师：只给真正要用的）** | **100%** | **1.000** | **1.25** | **81B** | **0** |
+| governed（能力组） | 65% | 0.059 | 13.35 | 931B | 0.70 |
+| random（同数量） | 30% | 0.028 | 13.35 | 831B | 1.40 |
 
-读法：**选择信号是真的**（governed 覆盖率 9× random，precision 6.8×），但 45% 覆盖率说明“只靠规则选”不够，一半任务仍要补 search/activate。下一步接真实模型跑同一任务集，拿成功率/轮数/token。
+读法：
+
+- oracle 说明“真正要用的”通常只有 1–2 个，理论上可以零额外轮；
+- governed 的选择信号是真的（覆盖 2.2× random、额外轮 0.5×），但 **65% 首次覆盖 = 35% 任务要补搜**，按“轮数不增”的硬门槛仍算退步；
+- 结论：只优化“选得准”不够，必须做到**零轮发现**（常驻工具索引 / 低置信时扩组 / 搜索即激活），否则省下的 schema 会被 search/activate 轮次吃掉。
