@@ -148,7 +148,7 @@ await checkAsync('① 功能包菜单显示 [tool govern]，默认开启', async
   const panel = mount(client.react, client.exports, client.exports.PluginConsoleTab)
   const chip = panel.view().buttons.find((button) => String(button.props?.children ?? '') === '[tool govern] ✓')
   assert.ok(chip, '缺少 [tool govern] 按钮')
-  assert.ok(chip.props?.style?.boxShadow !== undefined, '开启时按钮应有一圈高亮')
+  assert.equal(chip.props?.style?.boxShadow, undefined, '入口不再高亮（2026-12-03 关闭）')
 })
 
 await checkAsync('② 点击 [tool govern] 打开面板，开关在面板里', async () => {

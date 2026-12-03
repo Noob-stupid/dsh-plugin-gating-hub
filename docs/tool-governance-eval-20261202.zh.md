@@ -76,3 +76,16 @@
 - 模型 A/B：成功率与成本的对照表，样本量与失败案例一起给；
 - embedding：同一 golden 集的 recall/precision 对比，不许只报"已接上"；
 - artifact：跨会话取回同一 artifact 的端到端用例。
+
+
+## 10. 三臂路由 A/B（2026-12-03，fixture）
+
+`scripts/eval-ab.mjs`：20 任务 × 37 工具，三臂同目录。
+
+| 臂 | 覆盖率 | precision | 工具数 | Schema | 额外轮数 |
+| --- | --- | --- | --- | --- | --- |
+| baseline（全量） | 100% | 0.034 | 37.0 | 2362B | 0 |
+| governed（能力组） | 45% | 0.085 | 3.9 | 256B | 1.10 |
+| random（同数量） | 5% | 0.013 | 4.3 | 268B | 1.90 |
+
+读法：**选择信号是真的**（governed 覆盖率 9× random，precision 6.8×），但 45% 覆盖率说明“只靠规则选”不够，一半任务仍要补 search/activate。下一步接真实模型跑同一任务集，拿成功率/轮数/token。
