@@ -29,18 +29,50 @@ import { buildObservedGroups, tracesFromEvents } from '../lib/server/agent/obser
   console.log('PASS ② manual list and multi-domain capabilities are shared')
 }
 
-// ③ 遥测：同一工具在两个不同 agent/会话里用过 ⇒ 共享
+// ③ 遥测：至少 3 个会话 + 5 次调用才算跨会话复用（2 个会话不再误判）
 {
-  const pool = detectSharedPool({
-    events: [
-      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a1', isError: false },
-      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a2', isError: false },
-      { kind: 'execute', tool: 'hw_once', agentId: 'a1', isError: false },
-    ],
-  })
+  const now = Date.now()
+  const events = []
+  for (const agentId of ['a1', 'a2', 'a3']) {
+    for (let i = 0; i < 2; i += 1) events.push({ kind: 'execute', tool: 'mcp__x__find', agentId, isError: false, at: now - 1000 })
+  }
+  const pool = detectSharedPool({ events, now })
   assert.deepEqual(sharedNames(pool), ['mcp__x__find'])
-  assert.ok(pool[0].reasons.includes('agents:2'))
-  console.log('PASS ③ cross-session reuse promotes a tool to shared')
+  assert.ok(pool[0].reasons.includes('agents:3'))
+  const twoSessions = detectSharedPool({ events: events.filter((event) => event.agentId !== 'a3'), now })
+  assert.deepEqual(sharedNames(twoSessions), [], '2 个会话不足以进共享池')
+  console.log('PASS ③ cross-session reuse requires >=3 sessions and >=5 calls')
+}
+
+// ③b 回收：最后一次使用超过 decayDays 的非 manual 工具移出共享池
+{
+  const now = Date.now()
+  const staleAt = now - 30 * 24 * 60 * 60 * 1000
+  const stale = detectSharedPool({
+    events: [
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a1', isError: false, at: staleAt },
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a2', isError: false, at: staleAt },
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a3', isError: false, at: staleAt },
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a4', isError: false, at: staleAt },
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a5', isError: false, at: staleAt },
+    ],
+    now,
+    decayDays: 14,
+  })
+  assert.deepEqual(sharedNames(stale), [], '30 天未用应回收')
+  const fresh = detectSharedPool({
+    events: [
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a1', isError: false, at: now - 1000 },
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a2', isError: false, at: now - 1000 },
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a3', isError: false, at: now - 1000 },
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a1', isError: false, at: now - 1000 },
+      { kind: 'execute', tool: 'mcp__x__find', agentId: 'a2', isError: false, at: now - 1000 },
+    ],
+    now,
+  })
+  assert.deepEqual(sharedNames(fresh), ['mcp__x__find'])
+  assert.deepEqual(sharedNames(detectSharedPool({ manual: ['pinned'], events: [], now })), ['pinned'], 'manual 不参与回收')
+  console.log('PASS ③b stale shared tools are reclaimed; manual entries never decay')
 }
 
 // ④ policy：共享工具常驻且不占名额；hidden 仍然优先

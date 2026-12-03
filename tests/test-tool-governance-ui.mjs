@@ -184,6 +184,7 @@ await checkAsync('③ 原生配置区渲染设置并真的保存', async () => {
     enabled: true,
     maxActiveTools: 12,
   maxSharedTools: 8,
+  sharedDecayDays: 14,
     hiddenTools: [],
     pinnedTools: [],
     optimizeDescriptions: true,
