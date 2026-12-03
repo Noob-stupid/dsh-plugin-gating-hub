@@ -3,6 +3,7 @@ import { buildCatalog } from '../lib/server/agent/catalog.js'
 import { buildCapabilityCatalog, buildCapabilityGroups } from '../lib/server/agent/capability.js'
 import { detectSharedPool, sharedNames } from '../lib/server/agent/shared-pool.js'
 import { selectActiveTools } from '../lib/server/agent/policy.js'
+import { buildObservedGroups, tracesFromEvents } from '../lib/server/agent/observed-groups.js'
 
 // ① 跨组计数：同一工具出现在 >=2 个组 ⇒ 共享
 {
@@ -68,9 +69,33 @@ import { selectActiveTools } from '../lib/server/agent/policy.js'
   console.log('PASS ④ shared tools stay visible without consuming the active cap; hidden still wins')
 }
 
-// ⑤ 空输入不炸
+// ⑥ 轨迹组：同一工具可同时属于 taxonomy 组与 observed 组（多对多）→ 进共享池
 {
+  const events = [
+    { kind: 'execute', agentId: 's1', tool: 'hw_get_assembly', isError: false },
+    { kind: 'execute', agentId: 's1', tool: 'hw_run_simulation', isError: false },
+    { kind: 'execute', agentId: 's2', tool: 'hw_get_assembly', isError: false },
+    { kind: 'execute', agentId: 's2', tool: 'hw_run_simulation', isError: false },
+    { kind: 'execute', agentId: 's2', tool: 'read', isError: false },
+  ]
+  const traces = tracesFromEvents(events)
+  const capabilities = [{ name: 'hw_get_assembly' }, { name: 'hw_run_simulation' }, { name: 'read' }]
+  const observed = buildObservedGroups({ traces, capabilities })
+  assert.equal(observed.length, 1)
+  assert.deepEqual(observed[0].members.map((m) => m.name).sort(), ['hw_get_assembly', 'hw_run_simulation'])
+  assert.equal(observed[0].kind, 'observed')
+  const taxonomy = [{ id: 'tax', kind: 'taxonomy', members: [{ name: 'hw_get_assembly' }, { name: 'hw_run_simulation' }, { name: 'hw_x' }] }]
+  const pool = detectSharedPool({ groups: [...taxonomy, ...observed], capabilities })
+  assert.deepEqual(sharedNames(pool).sort(), ['hw_get_assembly', 'hw_run_simulation'])
+  assert.ok(pool.every((item) => item.reasons.some((reason) => reason.startsWith('groups:'))))
+  console.log('PASS ⑥ observed groups overlap taxonomy (many-to-many) and feed the shared pool')
+}
+
+// ⑦ 只出现一次的轨迹不成组（support 门槛）与空输入不炸
+{
+  const once = buildObservedGroups({ traces: [['a', 'b']], capabilities: [{ name: 'a' }, { name: 'b' }] })
+  assert.deepEqual(once, [], 'support < 2 不成组')
   assert.deepEqual(detectSharedPool({}), [])
   assert.deepEqual(sharedNames(null), [])
-  console.log('PASS ⑤ empty input yields empty pool')
+  console.log('PASS ⑦ single-occurrence trace does not form a group; empty input is safe')
 }
