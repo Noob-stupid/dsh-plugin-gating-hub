@@ -1,16 +1,6 @@
 {
   "baseline": [
     {
-      "id": "mem-search",
-      "rounds": 2,
-      "tokens": 568,
-      "success": false,
-      "error": "searchCatalog(...).map is not a function",
-      "chosen": [
-        "mcp__openviking__search"
-      ]
-    },
-    {
       "id": "mem-write",
       "rounds": 1,
       "tokens": 567,
@@ -19,6 +9,16 @@
       "chosen": [
         "mcp__openviking__write",
         "mcp__openviking__remember"
+      ]
+    },
+    {
+      "id": "mem-search",
+      "rounds": 2,
+      "tokens": 568,
+      "success": false,
+      "error": "searchCatalog(...).map is not a function",
+      "chosen": [
+        "mcp__openviking__search"
       ]
     },
     {
@@ -171,6 +171,16 @@
       ]
     },
     {
+      "id": "shell",
+      "rounds": 1,
+      "tokens": 566,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "pwsh"
+      ]
+    },
+    {
       "id": "web",
       "rounds": 1,
       "tokens": 568,
@@ -182,22 +192,14 @@
       ]
     },
     {
-      "id": "shell",
+      "id": "plan",
       "rounds": 1,
-      "tokens": 566,
+      "tokens": 567,
       "success": true,
       "error": null,
       "chosen": [
-        "pwsh"
+        "plugin_console_auto_plan"
       ]
-    },
-    {
-      "id": "plan",
-      "rounds": 2,
-      "tokens": 567,
-      "success": false,
-      "error": "searchCatalog(...).map is not a function",
-      "chosen": []
     },
     {
       "id": "catalog",
@@ -376,8 +378,6 @@
       "success": true,
       "error": null,
       "chosen": [
-        "glob",
-        "grep",
         "read",
         "edit"
       ]
@@ -404,16 +404,6 @@
       ]
     },
     {
-      "id": "catalog",
-      "rounds": 1,
-      "tokens": 203,
-      "success": true,
-      "error": null,
-      "chosen": [
-        "plugin_console_tool_search"
-      ]
-    },
-    {
       "id": "plan",
       "rounds": 1,
       "tokens": 203,
@@ -421,6 +411,16 @@
       "error": null,
       "chosen": [
         "plugin_console_auto_plan"
+      ]
+    },
+    {
+      "id": "catalog",
+      "rounds": 1,
+      "tokens": 203,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "plugin_console_tool_search"
       ]
     }
   ],
@@ -468,16 +468,6 @@
       ]
     },
     {
-      "id": "hw-assembly",
-      "rounds": 1,
-      "tokens": 311,
-      "success": true,
-      "error": null,
-      "chosen": [
-        "hw_get_assembly"
-      ]
-    },
-    {
       "id": "hw-wire",
       "rounds": 1,
       "tokens": 279,
@@ -487,6 +477,16 @@
         "hw_get_assembly",
         "hw_edit_assembly",
         "hw_save_project"
+      ]
+    },
+    {
+      "id": "hw-assembly",
+      "rounds": 1,
+      "tokens": 311,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly"
       ]
     },
     {
@@ -512,16 +512,6 @@
       ]
     },
     {
-      "id": "hw-net",
-      "rounds": 1,
-      "tokens": 307,
-      "success": true,
-      "error": null,
-      "chosen": [
-        "hw_network_control"
-      ]
-    },
-    {
       "id": "peer-msg",
       "rounds": 1,
       "tokens": 311,
@@ -529,6 +519,16 @@
       "error": null,
       "chosen": [
         "connection_send"
+      ]
+    },
+    {
+      "id": "hw-net",
+      "rounds": 1,
+      "tokens": 307,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_network_control"
       ]
     },
     {
