@@ -8,7 +8,7 @@
 // 本套钉死（全部离线：私有 DSH_HOME + 注入写入器，一个网络请求都不发）：
 //   ① 判据三处：清单 spec / pnpm-lock.yaml 条目 / 挂载行 —— 逐处正控与负控；
 //   ② 收口动作 ensurePersisted：缺什么补什么、补完**读回磁盘**再判，且幂等（齐备时零写盘）；
-//   ③ **负控**：故意让 lock 写入失败 ⇒ 必须 persisted=false + missing 含 lock + 一键钉住动作，
+//   ③ **负控**：故意让 lock 写入失败 ⇒ 必须 persisted=false + missing 含 lock + 补齐持久化动作，
 //      绝不报成功；来源是 link: 时**不得**用 registry 404 判问题（既有规矩）；
 //   ④ runInstallJob 全链路：正控（三处齐备 → persisted=true、零写盘）与负控（lock 失败 → 如实报）；
 //   ⑤ 结构化动作 persist-plugin：白名单内、拒绝命令字符串、缺 packageName 400、结果如实；
@@ -125,9 +125,12 @@ console.log('\n=== ① 判据：三处逐项正控/负控（只读，不猜）==
   const mountRow = mountPart({ profileDir: PROFILE, patchPath: PATCH, packageName: NAME, bundles: [] })
   check('① 正控：补丁里有它的 insert 行 ⇒ ③ 就位（via=patch-row + 行 id）',
     mountRow.ok === true && mountRow.via === 'patch-row' && mountRow.rowId === 'plain-plugin', JSON.stringify(mountRow))
-  check('① 负控：缺行时的一键钉住动作是白名单内的 persist-plugin（命令只供展示）',
-    suggestedPersistAction({ packageName: NAME, profileDir: PROFILE, missing: ['mount'] }).kind === 'persist-plugin'
+  const persistAction = suggestedPersistAction({ packageName: NAME, profileDir: PROFILE, missing: ['mount'] })
+  check('① 负控：缺行时的补齐持久化动作是白名单内的 persist-plugin（命令只供展示）',
+    persistAction.kind === 'persist-plugin'
     && ACTION_KINDS.includes('persist-plugin'))
+  check('① 术语：persist-plugin 的动作文案只叫「补齐持久化」，不得冒用本地工作区的「钉住」',
+    /补齐持久化/u.test(String(persistAction.label)) && !/钉住/u.test(String(persistAction.label)), String(persistAction.label))
 }
 
 console.log('\n=== ② bundle 层：装了 bundle 的包靠它自己的补丁行挂载；声明缺失必须判红 ===')
@@ -208,7 +211,7 @@ console.log('\n=== ④ 负控（用户点名的那条）：让 lock 写入失败
     settled.persisted === false && JSON.stringify(settled.missing) === JSON.stringify(['lock']), JSON.stringify(settled.missing))
   check('④ 负控：失败原因与"后果"都如实（未持久化 / 会被还原），绝不出现"已安装"一类结论',
     /未持久化/u.test(String(settled.note)) && /pnpm-lock\.yaml/u.test(String(settled.note)), String(settled.note))
-  check('④ 负控：一键钉住动作随之下发（kind=persist-plugin，payload 只带包名/profile）',
+  check('④ 负控：补齐持久化动作随之下发（kind=persist-plugin，payload 只带包名/profile）',
     settled.suggested?.kind === 'persist-plugin' && settled.suggested?.payload?.packageName === NAME
     && settled.suggested?.payload?.action === 'persist-plugin', JSON.stringify(settled.suggested?.payload))
   check('④ 负控：lock 对账抛出的真因进了 notes（不静默吞掉）',
@@ -281,7 +284,7 @@ console.log('\n=== ⑥ runInstallJob 全链路：正控（齐备→persisted、�
   const badView = installJobView(badJob)
   check('⑥ 负控：job.persisted=false 且 missing 点名 lock（**不许**报成功）',
     badJob.persisted === false && JSON.stringify(badJob.persist?.missing) === JSON.stringify(['lock']), JSON.stringify({ persisted: badJob.persisted, missing: badJob.persist?.missing }))
-  check('⑥ 负控：persistNote 是人话且含「未持久化」，一键钉住动作已下发（面板可一键补齐）',
+  check('⑥ 负控：persistNote 是人话且含「未持久化」，补齐持久化动作已下发（面板可一键补齐）',
     /未持久化/u.test(String(badJob.persistNote)) && badJob.suggestedAction?.kind === 'persist-plugin'
     && badView.persistNote === badJob.persistNote, String(badJob.persistNote))
   check('⑥ 负控：清单/挂载行的真实结果照样如实下发（不因为 lock 失败就整条吞掉）',
@@ -330,7 +333,7 @@ console.log('\n=== ⑧ 面板接线（静态）：persisted === false 时不许�
   const successMessage = src.lastIndexOf('setMessage(t("installed") + "：" + data.packageName + "（"')
   check('⑧ done 分支里先判 persisted===false 再走"已安装并启用"',
     persistedBranch > 0 && successMessage > 0 && persistedBranch < successMessage, `persist@${persistedBranch} success@${successMessage}`)
-  check('⑧ 未持久化时不自动 reload（给用户点「一键钉住」的机会）',
+  check('⑧ 未持久化时不自动 reload（给用户点「补齐持久化」的机会）',
     /data\.persisted === false\)\s*\{\s*\n\s*\/\/ 未持久化：不自动刷新/u.test(src))
   check('⑧ 服务端 view 下发 persistNote/persist（判据与文案都由服务端给，客户端不自己算）',
     /persisted: job\.persisted \?\? null, persistNote: job\.persistNote \?\? null, persist: job\.persist \?\? null/u.test(readFileSync(join(ROOT, '..', 'lib', 'server', 'domain', 'install.js'), 'utf8')))

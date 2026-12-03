@@ -429,7 +429,12 @@ check('★ 改名降级成功时：汇总文案带上「目录正被占用，已
   check('一条成功即胜出（竞速语义没被改坏）', curlWins?.channel === 'curl' && curlWins?.info?.version === '1.0.0', JSON.stringify(curlWins))
   const curlSlow = await raceInstallChannels(join(dirname(fileURLToPath(import.meta.url)), '.testdir'), '@probe/slow', ['https://registry.fake'], {
     pnpmInstall: rejectFast,
-    curlManualInstall: () => new Promise(() => {}),
+    // 真 curl 腿吃 AbortSignal：竞速 capMs 到点后 abort 会让它 reject；桩不能永远挂着，
+    // 否则"等两条腿都退出"的新守卫会（正确地）拒绝继续收口。
+    curlManualInstall: (dir, name, registries, signal) => new Promise((resolve, reject) => {
+      if (signal?.aborted) return reject(new Error('桩：curl 已被 abort'))
+      signal?.addEventListener('abort', () => reject(new Error('桩：curl 已被 abort')), { once: true })
+    }),
     capMs: 400, // 只给单测缩短兜底时长（生产恒为 120 秒），否则这条断言要跑 2 分钟
   })
   const slowMs = Date.now() - t - ms
