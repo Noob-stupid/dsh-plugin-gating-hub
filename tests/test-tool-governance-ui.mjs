@@ -63,7 +63,10 @@ const state = {
   conflictCount: 0,
   config: { enabled: true, maxActiveTools: 12, baselineTools: [], pinnedTools: [], hiddenTools: [], optimizeDescriptions: true, capabilitySemantics: { enabled: true, autoGroup: true, smartSelection: true, planningMode: 'suggest', rolloutPercent: 100, autoRollback: false, minConfidence: 0.65, maxGroupTools: 6 } },
   catalogCount: 42,
-  capabilityGroups: [{ id: 'geoscience-modeling', label: '地球科学建模', confidence: 0.9, members: [{ name: 'water_model_optimizer' }, { name: 'spatial_grid_optimizer' }] }],
+  capabilityGroups: [
+    { id: 'geoscience-modeling', label: '地球科学建模', confidence: 0.9, members: [{ name: 'water_model_optimizer' }, { name: 'spatial_grid_optimizer' }] },
+    { id: 'custom:my-flow', label: '我的流程', kind: 'custom', confidence: 1, members: [{ name: 'water_model_optimizer' }] },
+  ],
   summary: { totalEvents: 10, toolCalls: 5, unknownCalls: 0, inactiveCalls: 1, failedCalls: 1, avgDurationMs: 12, lastSchemaBytes: 2048, lastActiveCount: 10 },
   agents: [],
 }
@@ -86,6 +89,9 @@ function installHost() {
     if (path === '/plugin-console/tool-governance/state') return reply(state)
     if (path === '/plugin-console/tool-governance/plan') return reply({ ok: true, plan: samplePlan, state })
     if (path === '/plugin-console/tool-governance/config') return reply({ ...state, enabled: body.enabled, config: { ...state.config, ...body } })
+    if (path === '/plugin-console/tool-governance/group-delete') {
+      return reply({ ok: true, deleted: body.id, state })
+    }
     if (path === '/plugin-console/tool-governance/group-import') {
       return reply({
         ok: true,
@@ -237,6 +243,22 @@ await checkAsync('④c 自定义协作组可导入，缺失成员给出包名', 
   // fake 词典返回 key 本身（不含占位符），所以这里只钉"走了缺失分支"；包名映射由 group-import 单测覆盖。
   assert.ok(String(note.props?.children ?? '').includes('toolGovernGroupImportMissing'), '缺失分支没有生效')
   assert.ok(panel.view().buttons.some((button) => button.props?.['data-market-jump'] !== undefined), '缺失成员没有「去市场」按钮')
+})
+
+await checkAsync('④d 自定义协作组可删除（只删分组）', async () => {
+  const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+  // fake react 不执行 useEffect：点一次开关，让面板从 config 响应里拿到 state（含 capabilityGroups）。
+  const toggle = panel.view().nodes.find((node) => node.props?.['data-tool-govern-toggle'] === 'true')
+  assert.ok(toggle, '缺少开关按钮')
+  toggle.props.onClick()
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  const button = panel.view().nodes.find((node) => node.props?.['data-group-delete'] === 'custom:my-flow')
+  assert.ok(button, '缺少自定义组删除按钮')
+  button.props.onClick()
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  const call = [...fetchLog].reverse().find((item) => item.path === '/plugin-console/tool-governance/group-delete')
+  assert.ok(call, '删除按钮没有调用 group-delete 路由')
+  assert.deepEqual(call.body, { id: 'custom:my-flow' })
 })
 
 await checkAsync('④ 工具治理面板有明确的开启/关闭按钮和状态', async () => {

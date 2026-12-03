@@ -165,7 +165,7 @@ console.log('PASS ④ smart selection expands matching group members without ove
   for (let i = 0; i < 20; i += 1) events.push(ev('b', 'web_search'))
   const proposals = buildGroupProposals(events, [
     { id: 'g1', label: '组一', members: [{ name: 'hw_get_assembly' }, { name: 'hw_run_simulation' }, { name: 'hw_save_project' }] },
-    { id: 'g2', label: '组二', members: [{ name: 'hw_get_assembly' }, { name: 'hw_run_simulation' }] },
+    { id: 'g2', label: '组二', members: [{ name: 'hw_get_assembly' }, { name: 'hw_run_simulation' }, { name: 'hw_extra' }] },
   ])
   const kinds = new Set(proposals.map((item) => item.kind))
   assert.ok(kinds.has('merge'), '应提出合并建议')
@@ -177,6 +177,27 @@ console.log('PASS ④ smart selection expands matching group members without ove
   const fresh = buildGroupProposals([ev('c', 'read'), ev('c', 'grep'), ev('c', 'read'), ev('c', 'grep')], [])
   assert.ok(fresh.some((item) => item.kind === 'new' && item.members.join(',') === 'grep,read'), JSON.stringify(fresh))
   console.log('PASS ⑥c reflection proposes new/merge/remove groups with evidence (proposal only)')
+}
+
+// ⑥d 合并提议：采纳后的并集组不能再和原组合并（包含关系跳过），标签不许递归套“合并：”
+{
+  const members = (...names) => names.map((name) => ({ name }))
+  const a = { id: 'g-a', label: '组 A', kind: 'taxonomy', confidence: 0.8, members: members('a1', 'a2', 'a3') }
+  const b = { id: 'g-b', label: '组 B', kind: 'taxonomy', confidence: 0.8, members: members('a2', 'a3', 'a4') }
+  const first = buildGroupProposals([], [a, b])
+  const merges = first.filter((item) => item.kind === 'merge')
+  assert.equal(merges.length, 1, 'A/B 重叠 2/3 应只产生一条合并提议')
+  assert.equal(merges[0].label.startsWith('合并：合并：'), false)
+
+  const union = { id: 'custom:merge', label: merges[0].label, kind: 'custom', confidence: 1, members: members('a1', 'a2', 'a3', 'a4') }
+  const after = buildGroupProposals([], [a, b, union])
+  assert.equal(after.filter((item) => item.kind === 'merge').length, 0, '采纳后的并集组与原组是包含关系，不得再提议合并')
+
+  const c = { id: 'g-c', label: '组 C', kind: 'taxonomy', confidence: 0.8, members: members('a3', 'a4', 'a5') }
+  const chained = buildGroupProposals([], [union, c]).filter((item) => item.kind === 'merge')
+  assert.ok(chained.length >= 1)
+  assert.equal(chained[0].label.includes('合并：合并：'), false, '标签必须去掉旧前缀：' + chained[0].label)
+  console.log('PASS ⑥d merge proposals skip containment, dedupe by members and strip label prefixes')
 }
 
 // ⑦ 单独可用：组内任何一个成员在"直接点名"时都必须能被选中（分组不能把单工具藏起来）

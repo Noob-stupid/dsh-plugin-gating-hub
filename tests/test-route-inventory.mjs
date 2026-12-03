@@ -125,6 +125,7 @@ const ROUTES = [
   '/tool-governance/suggestions',
   '/tool-governance/group-import',
   '/tool-governance/group-adopt',
+  '/tool-governance/group-delete',
   '/tool-governance/group-rename',
   '/framework-core-plan',
 ]
@@ -209,6 +210,7 @@ const SCHEMAS = [
   ['POST', '/plugin-console/tool-governance/group-import', { group: { id: 'probe', members: ['definitely_missing_tool'] } }, 200, ['ok', 'group', 'missing']],
   ['POST', '/plugin-console/tool-governance/group-adopt', { proposalId: 'not-a-proposal' }, 404, ['ok', 'error']],
   ['POST', '/plugin-console/tool-governance/group-rename', { id: 'nope', label: 'x' }, 400, ['ok', 'error']],
+  ['POST', '/plugin-console/tool-governance/group-delete', { id: 'nope' }, 400, ['ok', 'error']],
   ['POST', '/plugin-console/framework-core-plan', {}, 200, ['ok', 'rows', 'writable', 'note', 'frameworkRoot', 'frameworkPackages']],
   ['GET', '/plugin-console/tool-governance/evaluation', undefined, 200, ['ok', 'evaluation']],
   ['POST', '/plugin-console/tool-governance/evaluation', {}, 200, ['ok', 'evaluation']],
