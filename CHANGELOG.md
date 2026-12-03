@@ -2,6 +2,15 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.120 — 2026-12-03
+
+- **安装竞速双写防线 + 落地救援**（合作会话 5dfe98ce，commit `ae370fd`）：通道声称“装上了”之后**以正式安装位的事实验收**；
+  正式位缺失/半成品、而 `node_modules/.ignored` 有同名同版本副本时，自动移回正式位；复核失败按“本通道没装成”处理，
+  继续后续通道或 AI 兜底，绝不在错误位置报成功。
+- **新增** `lib/server/domain/install-target.js` + `tests/test-install-target.mjs`（30 条）；install / install-channels /
+  install-job / persist / plugin-actions / client 文案同步接入。
+- 未改 live profile；已知红 `test-real-source-install` ⑧ 属外部 registry 元数据探测（网络侧）。
+
 ## 0.5.119 — 2026-12-03
 
 - **修复：compat 模式误禁 `run_code`**。旧会话现在只观测、不做任何 deny（第三方也放行）；`run_code` 在任何模式下都不允许被治理策略拦掉。新增 `tests/test-compat-tools.mjs` 回归。
