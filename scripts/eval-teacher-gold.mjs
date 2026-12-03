@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { buildCatalog } from '../lib/server/agent/catalog.js'
 import { buildCapabilityCatalog, buildCapabilityGroups } from '../lib/server/agent/capability.js'
 import { selectActiveTools } from '../lib/server/agent/policy.js'
+import { detectSharedPool } from '../lib/server/agent/shared-pool.js'
 import { SCHEMAS, TASKS, CORE } from './eval-tasks.mjs'
 
 const BASE = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com'
@@ -25,6 +26,7 @@ function loadKey() {
 const catalog = buildCatalog(SCHEMAS)
 const capabilities = buildCapabilityCatalog(catalog)
 const groups = buildCapabilityGroups(capabilities)
+const SHARED = detectSharedPool({ groups, capabilities }).map((item) => item.name)
 const toolLines = [...catalog.values()].map((item) => item.name + ': ' + item.description).join('\n')
 const limitArg = process.argv.indexOf('--limit')
 const LIMIT = limitArg >= 0 ? Number(process.argv[limitArg + 1]) : TASKS.length
@@ -78,6 +80,11 @@ async function worker() {
     let gold = []
     let error = null
     try { gold = await askModel(task) } catch (err) { error = String(err && err.message ? err.message : err) }
+    const routerWithShared = selectActiveTools({
+      available: catalog, governanceTools: [], baselineTools: [], protectedTools: CORE, sharedTools: SHARED, hiddenTools: [],
+      maxActiveTools: 8, taskText: task.text, capabilities, capabilityGroups: groups,
+      capabilityOptions: { enabled: true, autoGroup: true, smartSelection: true, maxGroupTools: 6 },
+    })
     const router = selectActiveTools({
       available: catalog, governanceTools: [], baselineTools: [], protectedTools: CORE, hiddenTools: [],
       maxActiveTools: 8, taskText: task.text, capabilities, capabilityGroups: groups,
@@ -85,7 +92,9 @@ async function worker() {
     })
     const covered = gold.length > 0 && gold.every((name) => router.includes(name))
     results[index] = {
-      id: task.id, text: task.text, gold, router, covered, error,
+      id: task.id, text: task.text, gold, router, covered,
+      coveredWithShared: gold.length > 0 && gold.every((name) => routerWithShared.includes(name)),
+      error,
       missing: gold.filter((name) => !router.includes(name)),
       extraRounds: gold.length === 0 ? null : covered ? 0 : 2,
     }
@@ -98,6 +107,8 @@ const coveredCount = ok.filter((row) => row.covered).length
 const summary = {
   model: MODEL, tasks: results.length, answered: ok.length,
   coverage: results.length === 0 ? 0 : coveredCount / results.length,
+  sharedTools: SHARED,
+  coverageWithShared: results.length === 0 ? 0 : results.filter((row) => row?.coveredWithShared === true).length / results.length,
   avgGold: ok.length === 0 ? 0 : ok.reduce((sum, row) => sum + row.gold.length, 0) / ok.length,
   avgRouter: results.length === 0 ? 0 : results.reduce((sum, row) => sum + (row?.router.length ?? 0), 0) / results.length,
   extraRounds: ok.length === 0 ? null : ok.reduce((sum, row) => sum + row.extraRounds, 0) / ok.length,

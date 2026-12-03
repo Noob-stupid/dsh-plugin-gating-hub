@@ -11,6 +11,7 @@
 
 import { buildCatalog } from '../lib/server/agent/catalog.js'
 import { buildCapabilityCatalog, buildCapabilityGroups, matchCapabilityGroups } from '../lib/server/agent/capability.js'
+import { detectSharedPool } from '../lib/server/agent/shared-pool.js'
 import { selectActiveTools } from '../lib/server/agent/policy.js'
 
 import { SCHEMAS, TASKS, CORE } from './eval-tasks.mjs'
@@ -19,6 +20,8 @@ const catalog = buildCatalog(SCHEMAS)
 const capabilities = buildCapabilityCatalog(catalog)
 const groups = buildCapabilityGroups(capabilities)
 const allNames = [...catalog.keys()]
+const SHARED_POOL = detectSharedPool({ groups, capabilities, manual: [] })
+const SHARED_NAMES = SHARED_POOL.map((item) => item.name)
 const tasks = TASKS
 
 function schemaBytesOf(names) {
@@ -39,7 +42,7 @@ function randomSubset(taskId, count) {
 const groupCount = new Map()
 for (const group of groups) for (const member of group.members ?? []) groupCount.set(member.name, (groupCount.get(member.name) ?? 0) + 1)
 const SHARED = [...groupCount.entries()].filter(([, n]) => n >= 2).map(([name]) => name)
-const arms = { baseline: [], oracle: [], governed: [], expand: [], hybrid: [], random: [] }
+const arms = { baseline: [], oracle: [], governed: [], expand: [], hybrid: [], shared: [], random: [] }
 for (const task of tasks) {
   const governed = selectActiveTools({
     available: catalog, governanceTools: [], baselineTools: [], protectedTools: CORE, hiddenTools: [],
@@ -51,8 +54,9 @@ for (const task of tasks) {
   // 低置信扩组：命中组的所有成员都放进来（不只正分词），宁可多给也不漏。
   const expand = [...new Set([...governed, ...matched.slice(0, 2).flatMap((group) => (group.members ?? []).map((member) => member.name))])].filter((name) => catalog.has(name))
   const hybrid = [...new Set([...governed, ...SHARED])].filter((name) => catalog.has(name))
+  const sharedGoverned = [...new Set([...governed, ...SHARED_NAMES])].filter((name) => catalog.has(name))
   const oracle = task.expected
-  for (const [arm, selected] of Object.entries({ baseline: allNames, oracle, governed, expand, hybrid, random })) {
+  for (const [arm, selected] of Object.entries({ baseline: allNames, oracle, governed, expand, hybrid, shared: sharedGoverned, random })) {
     const hit = task.expected.filter((name) => selected.includes(name))
     const extraRounds = hit.length === task.expected.length ? 0 : 2
     arms[arm].push({
@@ -86,7 +90,8 @@ for (const [arm, m] of Object.entries(summary)) {
 console.log('')
 console.log('schema 降幅（governed vs baseline）:', ((1 - summary.governed.schemaBytes / base.schemaBytes) * 100).toFixed(1) + '%')
 console.log('缺工具任务数:', Object.entries(arms).map(([arm, rows]) => arm + '=' + rows.filter((row) => !row.covered).length).join(' '))
-console.log('共享池大小:', SHARED.length, '匹配组中位数:', (() => { const c = tasks.map((task) => matchCapabilityGroups(task.text, groups).length).sort((a, b) => a - b); return c[Math.floor(c.length / 2)] })())
+console.log('共享池大小:', SHARED_NAMES.length, SHARED_POOL.map((item) => item.name + '(' + item.reasons.join('/') + ')').join(' '))
+console.log('旧定义共享池大小:', SHARED.length, '匹配组中位数:', (() => { const c = tasks.map((task) => matchCapabilityGroups(task.text, groups).length).sort((a, b) => a - b); return c[Math.floor(c.length / 2)] })())
 for (const task of tasks) {
   const index = tasks.indexOf(task)
   if (!arms.governed[index].covered) console.log('MISS', task.id, 'expected=' + task.expected.join(','), 'missing=' + arms.governed[index].missing.join(','))

@@ -4,7 +4,11 @@
     "tasks": 20,
     "answered": 20,
     "coverage": 0.95,
-    "avgGold": 1.3,
+    "sharedTools": [
+      "hw_run_simulation"
+    ],
+    "coverageWithShared": 0.95,
+    "avgGold": 1.35,
     "avgRouter": 15.35,
     "extraRounds": 0.1
   },
@@ -36,6 +40,7 @@
         "mcp__openviking__grep"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -68,6 +73,7 @@
         "mcp__openviking__grep"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -99,6 +105,7 @@
         "mcp__openviking__grep"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -130,6 +137,7 @@
         "mcp__openviking__grep"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -161,6 +169,7 @@
         "hw_inject_fault"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -191,6 +200,7 @@
         "plugin_console_tool_activate"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -222,6 +232,7 @@
         "hw_inject_fault"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -253,6 +264,7 @@
         "hw_inject_fault"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -282,6 +294,7 @@
         "hw_network_set_reading"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -313,6 +326,7 @@
         "connection_work_status"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -344,6 +358,7 @@
         "connection_work_status"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -375,6 +390,7 @@
         "connection_work_status"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -407,6 +423,7 @@
         "connection_work_status"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -430,6 +447,7 @@
         "plugin_console_tool_activate"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -458,6 +476,7 @@
         "mcp__openviking__grep"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -466,7 +485,8 @@
       "id": "file-edit",
       "text": "把这个配置项改成新值",
       "gold": [
-        "edit"
+        "read",
+        "write"
       ],
       "router": [
         "read",
@@ -481,6 +501,7 @@
         "plugin_console_tool_activate"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -508,6 +529,7 @@
         "mcp__openviking__grep"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -532,6 +554,7 @@
         "connection_work_status"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
@@ -555,6 +578,7 @@
         "plugin_console_tool_activate"
       ],
       "covered": false,
+      "coveredWithShared": false,
       "error": null,
       "missing": [
         "plugin_console_auto_plan"
@@ -580,6 +604,7 @@
         "plugin_console_tool_activate"
       ],
       "covered": true,
+      "coveredWithShared": true,
       "error": null,
       "missing": [],
       "extraRounds": 0
