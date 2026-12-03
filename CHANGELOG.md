@@ -2,6 +2,16 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.119 — 2026-12-03
+
+- **修复：compat 模式误禁 `run_code`**。旧会话现在只观测、不做任何 deny（第三方也放行）；`run_code` 在任何模式下都不允许被治理策略拦掉。新增 `tests/test-compat-tools.mjs` 回归。
+- **共享池三态**：`shared / candidate（观察区）/ 回收`；跨 ≥2 项目簇且 ≥5 次调用才晋升，14 天未用回收，manual 永不回收。
+- **轨迹协作组**：同一会话反复共现的工具生成 `observed` 组，可与 taxonomy/auto 组重叠（多对多），是共享池主要来源。
+- **上限与优先级**：`maxSharedTools`（默认 8），按 manual > 跨组 > 跨领域 > 跨会话截断。
+- **实测**：真实模型三臂 A/B（20 任务 ×3 次）：baseline 91.7% / 1.083 轮 / 567 tokens；governed 95% / 1.05 轮 / 279 tokens（−50.8%）；共享池开/关无差异。
+- **工具与文档**：`eval-model-ab.mjs`、`eval-replay.mjs`、`trace-stats.mjs`；讨论记录、测试清单、路线评估。
+- 已知：聚类纯度 52.9%（合成）；真实轨迹 1 条；核心行对齐仍只读预览。
+
 ## 0.5.118-beta.1 — 2026-12-02
 
 - 修复 CI 版本断言：`test-install-self-overlay` ⑧ 现在接受合法的预发布版本（`1.2.3-beta.0`），不再把 beta 版本误判成夹具污染。
