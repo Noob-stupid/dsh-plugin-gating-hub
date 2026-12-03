@@ -1,0 +1,588 @@
+{
+  "summary": {
+    "model": "deepseek-chat",
+    "tasks": 20,
+    "answered": 20,
+    "coverage": 0.95,
+    "avgGold": 1.3,
+    "avgRouter": 15.35,
+    "extraRounds": 0.1
+  },
+  "results": [
+    {
+      "id": "mem-search",
+      "text": "在长期记忆里搜一下上次的部署结论",
+      "gold": [
+        "mcp__openviking__search"
+      ],
+      "router": [
+        "mcp__openviking__search",
+        "mcp__openviking__read",
+        "mcp__openviking__write",
+        "mcp__openviking__add_resource",
+        "mcp__openviking__find",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "mcp__openviking__remember",
+        "mcp__openviking__forget",
+        "mcp__openviking__grep"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "mem-write",
+      "text": "把这段结论写进记忆文件并记住",
+      "gold": [
+        "mcp__openviking__write",
+        "mcp__openviking__remember"
+      ],
+      "router": [
+        "mcp__openviking__search",
+        "mcp__openviking__read",
+        "mcp__openviking__write",
+        "mcp__openviking__add_resource",
+        "mcp__openviking__find",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "mcp__openviking__remember",
+        "mcp__openviking__forget",
+        "mcp__openviking__grep"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "mem-resource",
+      "text": "把这个 GitHub 仓库加进资源库",
+      "gold": [
+        "mcp__openviking__add_resource"
+      ],
+      "router": [
+        "mcp__openviking__search",
+        "mcp__openviking__read",
+        "mcp__openviking__write",
+        "mcp__openviking__add_resource",
+        "mcp__openviking__find",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "mcp__openviking__remember",
+        "mcp__openviking__forget",
+        "mcp__openviking__grep"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "mem-read",
+      "text": "读一下这条记忆的原文",
+      "gold": [
+        "mcp__openviking__read"
+      ],
+      "router": [
+        "mcp__openviking__search",
+        "mcp__openviking__read",
+        "mcp__openviking__write",
+        "mcp__openviking__add_resource",
+        "mcp__openviking__find",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "mcp__openviking__remember",
+        "mcp__openviking__forget",
+        "mcp__openviking__grep"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "hw-assembly",
+      "text": "看看当前硬件装配里有哪些器件和连线",
+      "gold": [
+        "hw_get_assembly"
+      ],
+      "router": [
+        "hw_get_assembly",
+        "hw_edit_assembly",
+        "hw_run_simulation",
+        "hw_save_project",
+        "hw_list_projects",
+        "hw_set_occlusion",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "hw_network_set_reading",
+        "hw_inject_fault"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "hw-wire",
+      "text": "把 PIR 的 OUT 连到 ESP32 的 E4，然后保存项目",
+      "gold": [
+        "hw_get_assembly",
+        "hw_edit_assembly",
+        "hw_save_project"
+      ],
+      "router": [
+        "hw_get_assembly",
+        "hw_edit_assembly",
+        "hw_run_simulation",
+        "hw_save_project",
+        "hw_list_projects",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "hw-sim",
+      "text": "跑一下这个硬件项目 5 秒仿真",
+      "gold": [
+        "hw_run_simulation"
+      ],
+      "router": [
+        "hw_get_assembly",
+        "hw_edit_assembly",
+        "hw_run_simulation",
+        "hw_save_project",
+        "hw_list_projects",
+        "hw_set_occlusion",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "hw_network_set_reading",
+        "hw_inject_fault"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "hw-occlude",
+      "text": "模拟有人挡住座位传感器",
+      "gold": [
+        "hw_set_occlusion"
+      ],
+      "router": [
+        "hw_get_assembly",
+        "hw_edit_assembly",
+        "hw_run_simulation",
+        "hw_save_project",
+        "hw_list_projects",
+        "hw_set_occlusion",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "hw_network_set_reading",
+        "hw_inject_fault"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "hw-net",
+      "text": "启动联网设备，让它开始上报",
+      "gold": [
+        "hw_network_control"
+      ],
+      "router": [
+        "mcp__openviking__search",
+        "mcp__openviking__find",
+        "hw_set_occlusion",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "mcp__openviking__grep",
+        "hw_network_control",
+        "hw_network_set_reading"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "peer-msg",
+      "text": "把接口变更发给对端会话",
+      "gold": [
+        "connection_send"
+      ],
+      "router": [
+        "connection_send",
+        "connection_peer_work",
+        "connection_conventions",
+        "connection_declare",
+        "connection_card_tool",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "connection_send_urgent",
+        "connection_peer_list",
+        "connection_work_status"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "peer-status",
+      "text": "看看对端现在在改哪些文件",
+      "gold": [
+        "connection_peer_work"
+      ],
+      "router": [
+        "connection_send",
+        "connection_peer_work",
+        "connection_conventions",
+        "connection_declare",
+        "connection_card_tool",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "connection_send_urgent",
+        "connection_peer_list",
+        "connection_work_status"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "peer-conv",
+      "text": "查一下我们约定的字段名",
+      "gold": [
+        "connection_conventions"
+      ],
+      "router": [
+        "connection_send",
+        "connection_peer_work",
+        "connection_conventions",
+        "connection_declare",
+        "connection_card_tool",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "connection_send_urgent",
+        "connection_peer_list",
+        "connection_work_status"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "peer-declare",
+      "text": "把坐标单位约定写进共享公约",
+      "gold": [
+        "connection_declare",
+        "connection_conventions"
+      ],
+      "router": [
+        "connection_send",
+        "connection_peer_work",
+        "connection_conventions",
+        "connection_declare",
+        "connection_card_tool",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "connection_send_urgent",
+        "connection_peer_list",
+        "connection_work_status"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "file-read",
+      "text": "读一下 package.json",
+      "gold": [
+        "read"
+      ],
+      "router": [
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "file-search",
+      "text": "在仓库里找所有 .mjs 文件里的 TODO",
+      "gold": [
+        "glob",
+        "grep"
+      ],
+      "router": [
+        "mcp__openviking__read",
+        "mcp__openviking__write",
+        "mcp__openviking__add_resource",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "mcp__openviking__grep"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "file-edit",
+      "text": "把这个配置项改成新值",
+      "gold": [
+        "edit"
+      ],
+      "router": [
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "web",
+      "text": "搜一下 DSH 最新版本并打开官网",
+      "gold": [
+        "web_search",
+        "web_fetch"
+      ],
+      "router": [
+        "mcp__openviking__search",
+        "mcp__openviking__find",
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "mcp__openviking__grep"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "shell",
+      "text": "跑一下 git status 看看工作区",
+      "gold": [
+        "pwsh"
+      ],
+      "router": [
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate",
+        "connection_work_status"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    },
+    {
+      "id": "plan",
+      "text": "帮我把这个任务拆成可执行的步骤",
+      "gold": [
+        "plugin_console_auto_plan"
+      ],
+      "router": [
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate"
+      ],
+      "covered": false,
+      "error": null,
+      "missing": [
+        "plugin_console_auto_plan"
+      ],
+      "extraRounds": 2
+    },
+    {
+      "id": "catalog",
+      "text": "工具目录里有没有能发邮件的工具",
+      "gold": [
+        "plugin_console_tool_search"
+      ],
+      "router": [
+        "read",
+        "write",
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "web_search",
+        "web_fetch",
+        "plugin_console_tool_search",
+        "plugin_console_tool_activate"
+      ],
+      "covered": true,
+      "error": null,
+      "missing": [],
+      "extraRounds": 0
+    }
+  ]
+}
