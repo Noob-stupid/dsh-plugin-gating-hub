@@ -1,0 +1,641 @@
+{
+  "baseline": [
+    {
+      "id": "mem-search",
+      "rounds": 2,
+      "tokens": 568,
+      "success": false,
+      "error": "searchCatalog(...).map is not a function",
+      "chosen": [
+        "mcp__openviking__search"
+      ]
+    },
+    {
+      "id": "mem-write",
+      "rounds": 1,
+      "tokens": 567,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "mcp__openviking__write",
+        "mcp__openviking__remember"
+      ]
+    },
+    {
+      "id": "mem-resource",
+      "rounds": 1,
+      "tokens": 566,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "mcp__openviking__add_resource"
+      ]
+    },
+    {
+      "id": "mem-read",
+      "rounds": 1,
+      "tokens": 564,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "mcp__openviking__read"
+      ]
+    },
+    {
+      "id": "hw-assembly",
+      "rounds": 1,
+      "tokens": 567,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly"
+      ]
+    },
+    {
+      "id": "hw-wire",
+      "rounds": 1,
+      "tokens": 577,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_edit_assembly",
+        "hw_save_project"
+      ]
+    },
+    {
+      "id": "hw-sim",
+      "rounds": 1,
+      "tokens": 568,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_run_simulation"
+      ]
+    },
+    {
+      "id": "hw-occlude",
+      "rounds": 1,
+      "tokens": 563,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ]
+    },
+    {
+      "id": "hw-net",
+      "rounds": 1,
+      "tokens": 565,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_network_control"
+      ]
+    },
+    {
+      "id": "peer-msg",
+      "rounds": 1,
+      "tokens": 565,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_send"
+      ]
+    },
+    {
+      "id": "peer-status",
+      "rounds": 1,
+      "tokens": 566,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_peer_work"
+      ]
+    },
+    {
+      "id": "peer-conv",
+      "rounds": 1,
+      "tokens": 564,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_conventions"
+      ]
+    },
+    {
+      "id": "peer-declare",
+      "rounds": 1,
+      "tokens": 566,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_conventions",
+        "connection_declare"
+      ]
+    },
+    {
+      "id": "file-read",
+      "rounds": 1,
+      "tokens": 562,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "read"
+      ]
+    },
+    {
+      "id": "file-search",
+      "rounds": 1,
+      "tokens": 570,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "glob",
+        "grep",
+        "read"
+      ]
+    },
+    {
+      "id": "file-edit",
+      "rounds": 1,
+      "tokens": 564,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "read",
+        "edit"
+      ]
+    },
+    {
+      "id": "web",
+      "rounds": 1,
+      "tokens": 568,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "web_search",
+        "web_fetch"
+      ]
+    },
+    {
+      "id": "shell",
+      "rounds": 1,
+      "tokens": 566,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "pwsh"
+      ]
+    },
+    {
+      "id": "plan",
+      "rounds": 2,
+      "tokens": 567,
+      "success": false,
+      "error": "searchCatalog(...).map is not a function",
+      "chosen": []
+    },
+    {
+      "id": "catalog",
+      "rounds": 1,
+      "tokens": 567,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "plugin_console_tool_search"
+      ]
+    }
+  ],
+  "governed": [
+    {
+      "id": "mem-search",
+      "rounds": 2,
+      "tokens": 337,
+      "success": false,
+      "error": "searchCatalog(...).map is not a function",
+      "chosen": [
+        "mcp__openviking__search"
+      ]
+    },
+    {
+      "id": "mem-write",
+      "rounds": 1,
+      "tokens": 336,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "mcp__openviking__write",
+        "mcp__openviking__remember"
+      ]
+    },
+    {
+      "id": "mem-resource",
+      "rounds": 1,
+      "tokens": 335,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "mcp__openviking__add_resource"
+      ]
+    },
+    {
+      "id": "mem-read",
+      "rounds": 1,
+      "tokens": 333,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ]
+    },
+    {
+      "id": "hw-assembly",
+      "rounds": 1,
+      "tokens": 311,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly"
+      ]
+    },
+    {
+      "id": "hw-wire",
+      "rounds": 1,
+      "tokens": 279,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_edit_assembly",
+        "hw_save_project"
+      ]
+    },
+    {
+      "id": "hw-sim",
+      "rounds": 1,
+      "tokens": 312,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_run_simulation"
+      ]
+    },
+    {
+      "id": "hw-occlude",
+      "rounds": 1,
+      "tokens": 307,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ]
+    },
+    {
+      "id": "hw-net",
+      "rounds": 1,
+      "tokens": 294,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_network_control"
+      ]
+    },
+    {
+      "id": "peer-msg",
+      "rounds": 1,
+      "tokens": 298,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_send"
+      ]
+    },
+    {
+      "id": "peer-status",
+      "rounds": 1,
+      "tokens": 299,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_peer_work"
+      ]
+    },
+    {
+      "id": "peer-conv",
+      "rounds": 1,
+      "tokens": 297,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_conventions"
+      ]
+    },
+    {
+      "id": "peer-declare",
+      "rounds": 1,
+      "tokens": 299,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_conventions",
+        "connection_declare"
+      ]
+    },
+    {
+      "id": "file-read",
+      "rounds": 1,
+      "tokens": 198,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "read"
+      ]
+    },
+    {
+      "id": "file-search",
+      "rounds": 1,
+      "tokens": 275,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "glob",
+        "grep"
+      ]
+    },
+    {
+      "id": "file-edit",
+      "rounds": 1,
+      "tokens": 200,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "glob",
+        "grep",
+        "read",
+        "edit"
+      ]
+    },
+    {
+      "id": "web",
+      "rounds": 1,
+      "tokens": 253,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "web_search",
+        "web_fetch"
+      ]
+    },
+    {
+      "id": "shell",
+      "rounds": 1,
+      "tokens": 213,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "pwsh"
+      ]
+    },
+    {
+      "id": "catalog",
+      "rounds": 1,
+      "tokens": 203,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "plugin_console_tool_search"
+      ]
+    },
+    {
+      "id": "plan",
+      "rounds": 1,
+      "tokens": 203,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "plugin_console_auto_plan"
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "id": "mem-search",
+      "rounds": 2,
+      "tokens": 350,
+      "success": false,
+      "error": "searchCatalog(...).map is not a function",
+      "chosen": [
+        "mcp__openviking__search"
+      ]
+    },
+    {
+      "id": "mem-write",
+      "rounds": 1,
+      "tokens": 349,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "mcp__openviking__write",
+        "mcp__openviking__remember"
+      ]
+    },
+    {
+      "id": "mem-resource",
+      "rounds": 1,
+      "tokens": 348,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "mcp__openviking__add_resource"
+      ]
+    },
+    {
+      "id": "mem-read",
+      "rounds": 1,
+      "tokens": 346,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ]
+    },
+    {
+      "id": "hw-assembly",
+      "rounds": 1,
+      "tokens": 311,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly"
+      ]
+    },
+    {
+      "id": "hw-wire",
+      "rounds": 1,
+      "tokens": 279,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_edit_assembly",
+        "hw_save_project"
+      ]
+    },
+    {
+      "id": "hw-sim",
+      "rounds": 1,
+      "tokens": 312,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_run_simulation"
+      ]
+    },
+    {
+      "id": "hw-occlude",
+      "rounds": 1,
+      "tokens": 307,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ]
+    },
+    {
+      "id": "hw-net",
+      "rounds": 1,
+      "tokens": 307,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "hw_network_control"
+      ]
+    },
+    {
+      "id": "peer-msg",
+      "rounds": 1,
+      "tokens": 311,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_send"
+      ]
+    },
+    {
+      "id": "peer-status",
+      "rounds": 1,
+      "tokens": 312,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_peer_work"
+      ]
+    },
+    {
+      "id": "peer-conv",
+      "rounds": 1,
+      "tokens": 310,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_conventions"
+      ]
+    },
+    {
+      "id": "peer-declare",
+      "rounds": 1,
+      "tokens": 312,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "connection_conventions",
+        "connection_declare"
+      ]
+    },
+    {
+      "id": "file-read",
+      "rounds": 1,
+      "tokens": 211,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "read"
+      ]
+    },
+    {
+      "id": "file-search",
+      "rounds": 1,
+      "tokens": 288,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "glob",
+        "grep"
+      ]
+    },
+    {
+      "id": "file-edit",
+      "rounds": 1,
+      "tokens": 213,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "glob",
+        "grep",
+        "read",
+        "edit"
+      ]
+    },
+    {
+      "id": "web",
+      "rounds": 1,
+      "tokens": 266,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "web_search",
+        "web_fetch"
+      ]
+    },
+    {
+      "id": "shell",
+      "rounds": 1,
+      "tokens": 226,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "pwsh"
+      ]
+    },
+    {
+      "id": "plan",
+      "rounds": 1,
+      "tokens": 216,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "plugin_console_auto_plan"
+      ]
+    },
+    {
+      "id": "catalog",
+      "rounds": 1,
+      "tokens": 216,
+      "success": true,
+      "error": null,
+      "chosen": [
+        "plugin_console_tool_search"
+      ]
+    }
+  ]
+}
