@@ -4,6 +4,7 @@ import { buildCapabilityCatalog, buildCapabilityGroups } from '../lib/server/age
 import { detectSharedPool, sharedNames } from '../lib/server/agent/shared-pool.js'
 import { selectActiveTools } from '../lib/server/agent/policy.js'
 import { buildObservedGroups, tracesFromEvents } from '../lib/server/agent/observed-groups.js'
+import { clusterTraces, projectCountsForTools } from '../lib/server/agent/project-clusters.js'
 
 // ① 跨组计数：同一工具出现在 >=2 个组 ⇒ 共享
 {
@@ -138,6 +139,37 @@ import { buildObservedGroups, tracesFromEvents } from '../lib/server/agent/obser
   const unlimited = detectSharedPool({ groups, capabilities, max: Number.POSITIVE_INFINITY })
   assert.equal(unlimited.length, 10)
   console.log('PASS ⑥b shared pool cap keeps the highest-signal tools (manual first)')
+}
+
+// ⑧ 项目簇：同一项目的多个会话归为一簇，跨项目才计数
+{
+  const traces = [
+    ['hw_a', 'hw_b'],
+    ['hw_a', 'hw_b'],
+    ['mem_x'],
+    ['mem_x'],
+  ]
+  const { clusters } = clusterTraces(traces, { threshold: 0.5 })
+  assert.equal(clusters.length, 2, '应归为两个项目簇：' + JSON.stringify(clusters))
+  const counts = projectCountsForTools(traces, clusters)
+  assert.equal(counts.get('hw_a'), 1, 'hw_a 只在一个项目簇')
+  assert.equal(counts.get('mem_x'), 1)
+  console.log('PASS ⑧ project clustering groups same-project sessions together')
+}
+
+// ⑨ 观察区：工具只在一个项目簇里 → candidate，不直接进共享池
+{
+  const now = Date.now()
+  const events = []
+  for (const agentId of ['s1', 's2', 's3']) {
+    for (let i = 0; i < 2; i += 1) events.push({ kind: 'execute', tool: 'hw_a', agentId, isError: false, at: now - 1000 })
+  }
+  const single = detectSharedPool({ events, projectCounts: new Map([['hw_a', 1]]), now })
+  assert.equal(single.length, 1)
+  assert.equal(single[0].state, 'candidate', '单项目多会话只进观察区')
+  const cross = detectSharedPool({ events, projectCounts: new Map([['hw_a', 2]]), now })
+  assert.equal(cross[0].state, 'shared', '跨两个项目才进共享池')
+  console.log('PASS ⑨ probation: one project stays candidate; two projects promote to shared')
 }
 
 // ⑦ 只出现一次的轨迹不成组（support 门槛）与空输入不炸
