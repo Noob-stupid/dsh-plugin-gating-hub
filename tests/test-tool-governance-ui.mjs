@@ -183,6 +183,7 @@ await checkAsync('③ 原生配置区渲染设置并真的保存', async () => {
   assert.deepEqual(call.body, {
     enabled: true,
     maxActiveTools: 12,
+  maxSharedTools: 8,
     hiddenTools: [],
     pinnedTools: [],
     optimizeDescriptions: true,

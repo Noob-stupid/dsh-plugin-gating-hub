@@ -91,6 +91,23 @@ import { buildObservedGroups, tracesFromEvents } from '../lib/server/agent/obser
   console.log('PASS ⑥ observed groups overlap taxonomy (many-to-many) and feed the shared pool')
 }
 
+// ⑥b 上限：最多保留 max 个，manual 优先，其余按跨组/领域/会话得分
+{
+  const capabilities = Array.from({ length: 10 }, (_, i) => ({ name: 't' + i }))
+  const groups = capabilities.flatMap((item) => [
+    { id: 'g1-' + item.name, members: [{ name: item.name }, { name: 't0' }] },
+    { id: 'g2-' + item.name, members: [{ name: item.name }, { name: 't0' }] },
+  ])
+  const pool = detectSharedPool({ groups, capabilities, manual: ['t9'], max: 3 })
+  assert.equal(pool.length, 3)
+  assert.equal(pool[0].name, 't9', 'manual 优先级最高')
+  assert.equal(pool[1].name, 't0', '跨组命中最多的排第二')
+  assert.ok(pool.every((item) => Number.isFinite(item.score)))
+  const unlimited = detectSharedPool({ groups, capabilities, max: Number.POSITIVE_INFINITY })
+  assert.equal(unlimited.length, 10)
+  console.log('PASS ⑥b shared pool cap keeps the highest-signal tools (manual first)')
+}
+
 // ⑦ 只出现一次的轨迹不成组（support 门槛）与空输入不炸
 {
   const once = buildObservedGroups({ traces: [['a', 'b']], capabilities: [{ name: 'a' }, { name: 'b' }] })
