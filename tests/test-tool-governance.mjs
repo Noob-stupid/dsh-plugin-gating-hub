@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: 临时配置目录和模拟 Host 工具注册表。
+ * [OUTPUT]: 工具治理策略、状态及目录更新的回归断言。
+ * [POS]: 验证工具治理运行时对调用方的行为。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -174,6 +180,28 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   check('tools change refreshes catalog', getToolGovernanceState().catalogCount >= 33, String(getToolGovernanceState().catalogCount))
   dispose()
   check('stop restores full view', registry.schemas(agent).length === 31, String(registry.schemas(agent).length))
+}
+
+{
+  const { ctx, emit, registry } = createHarness({ size: 0 })
+  const dispose = startToolGovernance(ctx)
+  check('empty catalog conflict count is zero', getToolGovernanceState().conflictCount === 0)
+  const register = (name) => registry.register({
+    name,
+    description: 'Inspect duplicate catalog records from the shared workspace',
+    parameters: { type: 'object', properties: {} },
+    output: { schema: { type: 'string' }, render: () => [] },
+    execute: async () => 'fixture',
+  })
+  register('similar_alpha')
+  const remove = register('similar_beta')
+  emit('tools/change')
+  check('state reports conflicts for the refreshed catalog', getToolGovernanceState().conflictCount === 1)
+  check('repeated reads keep the same conflict count', getToolGovernanceState().conflictCount === 1)
+  remove()
+  emit('tools/change')
+  check('removing a tool invalidates the old conflict count', getToolGovernanceState().conflictCount === 0)
+  dispose()
 }
 
 {
