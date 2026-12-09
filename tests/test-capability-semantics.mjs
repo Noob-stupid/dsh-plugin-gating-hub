@@ -241,3 +241,35 @@ const feedbackActive = selectActiveTools({
 assert.equal(feedbackActive.includes('water_model_optimizer'), true)
 assert.equal(feedbackActive.includes('spatial_grid_optimizer'), false)
 console.log('PASS ⑤ successful tools gain priority while repeatedly failing tools are deprioritized')
+
+// ⑧ 分组来源（origin/evidence）只做展示，但必须原样带到面板上
+{
+  const withOrigin = buildCapabilityGroups(capabilities, {
+    customGroups: [
+      { id: 'adopted-flow', label: '采纳组', members: ['web_search', 'water_model_optimizer'], origin: 'proposal', evidence: '相邻调用 2 个工具成组' },
+      { id: 'imported-flow', label: '导入组', members: ['web_search'], origin: 'import' },
+      { id: 'legacy-flow', label: '旧组', members: ['web_search'] },
+    ],
+  })
+  const adopted = withOrigin.find((group) => group.id === 'adopted-flow')
+  const imported = withOrigin.find((group) => group.id === 'imported-flow')
+  const legacy = withOrigin.find((group) => group.id === 'legacy-flow')
+  assert.equal(adopted.origin, 'proposal')
+  assert.equal(adopted.evidence, '相邻调用 2 个工具成组')
+  assert.equal(imported.origin, 'import')
+  assert.equal(imported.evidence, undefined)
+  assert.equal(legacy.origin, undefined)
+  // 来源不参与匹配：带来源与不带来源的同一批组，选中结果必须一致
+  const plain = buildCapabilityGroups(capabilities, {
+    customGroups: [
+      { id: 'adopted-flow', label: '采纳组', members: ['web_search', 'water_model_optimizer'] },
+      { id: 'imported-flow', label: '导入组', members: ['web_search'] },
+      { id: 'legacy-flow', label: '旧组', members: ['web_search'] },
+    ],
+  })
+  assert.deepEqual(
+    selectGroupCapabilities('水建模和空间建模', capabilities, withOrigin).names,
+    selectGroupCapabilities('水建模和空间建模', capabilities, plain).names,
+  )
+  console.log('PASS ⑧ group origin/evidence reach the panel without affecting selection')
+}

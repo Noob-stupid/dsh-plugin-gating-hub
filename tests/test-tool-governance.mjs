@@ -369,6 +369,20 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 }
 
 {
+  const written = writeToolGovernanceConfig({
+    capabilityGroups: [
+      { id: 'custom:adopted', label: '采纳组', members: ['tool_1'], origin: 'proposal', evidence: '相邻调用 2 个工具成组' },
+      { id: 'custom:imported', label: '导入组', members: ['tool_2'], origin: 'import' },
+      { id: 'custom:legacy', label: '旧组', members: ['tool_3'], origin: 'bogus', evidence: '   ' },
+    ],
+  })
+  const groups = written.config.capabilityGroups
+  check('group origin/evidence survive normalization', groups[0].origin === 'proposal' && groups[0].evidence === '相邻调用 2 个工具成组' && groups[1].origin === 'import', JSON.stringify(groups))
+  check('unknown origin and blank evidence are dropped', groups[2].origin === undefined && groups[2].evidence === undefined, JSON.stringify(groups[2]))
+  writeToolGovernanceConfig({ capabilityGroups: [] })
+}
+
+{
   const { ctx } = createHarness()
   const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   updateToolGovernanceConfig(configCtx, {
@@ -453,6 +467,40 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   check('suggest: existing composite names are filtered out', suggestComposites(events, { minCount: 2, composites: [{ name: items[0]?.name }] }).length === 0)
   const state = getToolGovernanceState()
   check('suggest: state exposes compositeSuggestions array', Array.isArray(state.compositeSuggestions))
+}
+
+
+{
+  // 面板带 sessionId 时必须取那一份状态，而不是永远拿第一个 Agent。
+  const { buildToolGovernanceState } = await import('../lib/server/agent/state.js')
+  const sessionOf = (mode, policy) => ({
+    seq: 2,
+    snapshotEvents: () => [{ type: 'sandbox/mode', data: { mode } }, { type: 'approval/policy', data: { policy } }],
+  })
+  const agentOf = (id, mode, policy) => ({ id, session: sessionOf(mode, policy), ctx: { get: () => null } })
+  const full = agentOf('sess-full', 'danger-full-access', 'never')
+  const workspace = agentOf('sess-workspace', 'workspace-write', 'ask')
+  const runtime = {
+    config: { enabled: true, capabilitySemantics: { followHostPermission: true }, composites: [] },
+    agentStates: new Map([
+      ['sess-full', { agent: full, legacy: false, available: new Set(), visibleNames: [], recent: [], activated: [], semanticsEnabled: true, capEnforced: true }],
+      ['sess-workspace', { agent: workspace, legacy: false, available: new Set(), visibleNames: [], recent: [], activated: [], semanticsEnabled: true, capEnforced: true }],
+    ]),
+    catalog: new Map(),
+    compositeDefinitions: new Map(),
+    compositeConflicts: [],
+    capabilityGroups: [],
+    sharedPool: [],
+    sharedCandidates: [],
+    sharedPoolTotal: 0,
+    telemetry: { recent: () => [], summary: () => ({}) },
+  }
+  const stored = { config: { enabled: true, capabilitySemantics: { followHostPermission: true }, descriptionOverrides: {} } }
+  const picked = buildToolGovernanceState(runtime, stored, [], 'sess-workspace')
+  check('state follows the requested sessionId', picked.selectedSessionId === 'sess-workspace' && picked.hostPermission === 'workspace', JSON.stringify({ selected: picked.selectedSessionId, host: picked.hostPermission }))
+  check('only the requested agent is marked selected', picked.agents.filter((item) => item.selected === true).map((item) => item.id).join(',') === 'sess-workspace', JSON.stringify(picked.agents.map((item) => [item.id, item.selected])))
+  const fallback = buildToolGovernanceState(runtime, stored, [])
+  check('without sessionId the first non-legacy agent is used', fallback.selectedSessionId === 'sess-full', String(fallback.selectedSessionId))
 }
 
 stopToolGovernance()

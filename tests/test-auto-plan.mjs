@@ -96,3 +96,117 @@ assert.equal(replanned.replanned, true)
 assert.equal(replanned.attempts, 2)
 assert.match(replanned.initialError, /web_search failed/u)
 console.log('PASS ⑤ a failed source triggers one fallback plan without that tool')
+
+// ⑥ 多轮重规划：连续失败两次后第三次成功；用完重试次数就停
+{
+  const catalog2 = buildCatalog([
+    { name: 'web_search', description: 'Search the web and return sources', parameters: { type: 'object', properties: { queries: { type: 'array' } }, required: ['queries'] } },
+    { name: 'web_search_alt', description: 'Search the web for alternative sources', parameters: { type: 'object', properties: { queries: { type: 'array' } }, required: ['queries'] } },
+    { name: 'web_search_third', description: 'Search the web with another engine', parameters: { type: 'object', properties: { queries: { type: 'array' } }, required: ['queries'] } },
+    { name: 'write', description: 'Write a document', parameters: { type: 'object', properties: { file_path: { type: 'string' }, content: { type: 'string' } }, required: ['file_path', 'content'] } },
+  ])
+  const capabilities2 = buildCapabilityCatalog(catalog2)
+  const makeRuntime = (maxReplans) => ({
+    status: 'running',
+    config: { capabilitySemantics: { planningMode: 'auto-safe', maxGroupTools: 6, maxReplans } },
+    capabilities: capabilities2,
+    capabilityGroups: buildCapabilityGroups(capabilities2),
+    compositeDefinitions: new Map(),
+  })
+  const makeTool = (runtime, failures) => {
+    let remaining = failures
+    const apply = (taskText, options = {}) => {
+      const planned = previewRuntimePlan(runtime, taskText, { excludeTools: options.excludeTools ?? [] })
+      runtime.compositeDefinitions.set(planned.composite.name, {
+        execute: async () => {
+          if (remaining > 0) {
+            remaining -= 1
+            return { ok: false, results: [{ tool: planned.composite.steps[0].tool, isError: true }] }
+          }
+          return { ok: true, results: [] }
+        },
+        output: { render: () => [{ type: 'text', text: 'done' }] },
+      })
+      return { ok: true }
+    }
+    return createAutoPlanTool(runtime, { applyPlan: apply })
+  }
+  const exec = { callId: 'root', token: Symbol('root'), signal: new AbortController().signal }
+
+  const recovered = await makeTool(makeRuntime(3), 2).execute({ taskText: '联网搜索生成调研报告', outputPath: 'D:/doc.md' }, exec)
+  assert.equal(recovered.ok, true)
+  assert.equal(recovered.attempts, 3)
+  assert.equal(recovered.replanned, true)
+  console.log('PASS ⑥ two consecutive failures still recover on the third attempt')
+
+  const exhausted = await makeTool(makeRuntime(2), 5).execute({ taskText: '联网搜索生成调研报告', outputPath: 'D:/doc.md' }, exec)
+  assert.equal(exhausted.ok, false)
+  assert.equal(exhausted.executed, true)
+  assert.ok(exhausted.attempts <= 3, `重试次数不应超过 maxReplans+1，实际 ${exhausted.attempts}`)
+  console.log('PASS ⑥b replanning stops at the configured retry budget')
+}
+
+// ⑦ 规划模式跟随 DSH 权限档位
+{
+  const { hostNeverAsks, hostPermissionOf, planningModeForHost } = await import('../lib/server/agent/host-permission.js')
+  const { planningModeFor } = await import('../lib/server/agent/auto-plan.js')
+  const agentOf = (events) => ({ id: 'a', session: { events } })
+  const runtimeOf = (semantics) => ({ config: { capabilitySemantics: semantics }, agentStates: new Map(), ctx: {} })
+
+  const readOnly = hostPermissionOf({}, agentOf([{ type: 'sandbox/mode', data: { mode: 'read-only' } }]))
+  assert.equal(readOnly.level, 'read-only')
+  assert.equal(planningModeForHost(readOnly), 'auto-read')
+  const workspace = hostPermissionOf({}, agentOf([{ type: 'sandbox/mode', data: { mode: 'workspace-write' } }, { type: 'approval/policy', data: { policy: 'ask' } }]))
+  assert.equal(planningModeForHost(workspace), 'auto-safe')
+  assert.equal(hostNeverAsks(workspace), false)
+  const full = hostPermissionOf({}, agentOf([{ type: 'sandbox/mode', data: { mode: 'danger-full-access' } }, { type: 'approval/policy', data: { policy: 'never' } }]))
+  assert.equal(planningModeForHost(full), 'auto-safe')
+  assert.equal(hostNeverAsks(full), true)
+
+  // 真实 Session 没有 events 数组，必须走 snapshotEvents()。
+  const snapshotAgent = {
+    id: 'a',
+    session: {
+      seq: 2,
+      snapshotEvents: () => [
+        { type: 'sandbox/mode', data: { mode: 'danger-full-access' } },
+        { type: 'approval/policy', data: { policy: 'never' } },
+      ],
+    },
+  }
+  const snapshot = hostPermissionOf({}, snapshotAgent)
+  assert.equal(snapshot.level, 'full')
+  assert.equal(hostNeverAsks(snapshot), true)
+
+  // 没有事件时读 sandboxPolicy / approval 的会话解析口。
+  const services = {
+    get: (name) => name === 'sandboxPolicy'
+      ? { resolve: () => ({ mode: 'workspace-write' }) }
+      : name === 'approval'
+        ? { config: { policy: 'ask' } }
+        : null,
+  }
+  const fromServices = hostPermissionOf(services, { id: 'b', session: { seq: 0, snapshotEvents: () => [] } })
+  assert.equal(fromServices.level, 'workspace')
+  assert.equal(fromServices.approval, 'ask')
+
+  // 只有 permission/preset 事件时，用预设表还原档位。
+  const presetCtx = {
+    get: (name) => name === 'permissionPresets'
+      ? { resolve: () => ({ sandbox: 'read-only', approval: 'ask' }) }
+      : null,
+  }
+  const fromPreset = hostPermissionOf(presetCtx, {
+    id: 'c',
+    session: { seq: 1, snapshotEvents: () => [{ type: 'permission/preset', data: { preset: 'read-only' } }] },
+  })
+  assert.equal(fromPreset.level, 'read-only')
+
+  assert.equal(planningModeFor(runtimeOf({ planningMode: 'suggest', followHostPermission: true }), snapshotAgent), 'auto-safe')
+
+  const agent = agentOf([{ type: 'sandbox/mode', data: { mode: 'read-only' } }])
+  assert.equal(planningModeFor(runtimeOf({ planningMode: 'suggest', followHostPermission: true }), agent), 'auto-read')
+  assert.equal(planningModeFor(runtimeOf({ planningMode: 'auto-safe', followHostPermission: false }), agent), 'auto-safe')
+  assert.equal(planningModeFor(runtimeOf({ planningMode: 'suggest', followHostPermission: true }), agentOf([])), 'suggest')
+  console.log('PASS ⑦ planning mode follows the DSH permission level unless the user opts out')
+}
