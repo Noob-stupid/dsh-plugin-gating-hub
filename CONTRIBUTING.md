@@ -39,6 +39,16 @@ node scripts/build-index.cjs --skills --limit=300
 
 **发布流程**（仅维护者）：bump 版本 → `CHANGELOG.md` 更新 → tag → `gh release create` → `npm publish`（`prepublishOnly` 会自动检查 package.json 无 BOM）。
 
+## 后续计划 Roadmap
+
+公开路线图见 [docs/roadmap.zh.md](docs/roadmap.zh.md)（English: [docs/ROADMAP.md](docs/ROADMAP.md)）。当前优先级：
+
+- **P0**：真实任务集 + 完整 Agent E2E、首次覆盖 100%、多模型 ×3；
+- **P1**：≥200 条真实轨迹与聚类调优、teacher–student 排序、核心行对齐 + PTC、子 Agent 治理；
+- **P2**：会话切换自动刷新、Schema 卡片显示全量对比、干净 profile smoke、长会话稳定性。
+
+欢迎按这些方向提 PR；带可判定成功条件的任务/轨迹价值最高。
+
 ## 行为准则
 
 参与交流请遵守 [行为准则](CODE_OF_CONDUCT.md)：友善、尊重、不问常识问题前先搜一下。

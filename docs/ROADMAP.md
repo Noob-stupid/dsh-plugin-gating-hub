@@ -1,0 +1,93 @@
+# Roadmap
+
+> Baseline: **v0.5.124** (2026-12-09). This document is the public plan behind the
+> "Contributing → Roadmap" section of the README. Progress numbers are self-assessed and
+> always paired with evidence; anything without evidence is written as "not verified".
+
+## 1. Where the project is
+
+| Workstream | Progress | Evidence |
+| --- | --- | --- |
+| Governance core (deny-only, compat, rollback, PTC attribution) | 92% | 15 governance suites + real host; sub-agent governance missing |
+| Auto execution & rollout | 85% | host-permission follow, bounded replans, per-session state; no full Agent E2E yet |
+| Capability collaboration groups | 88% | taxonomy/custom/observed groups, import/rename/delete, origin & evidence |
+| Shared pool | 75% | three states, four sources, project clusters; clustering purity 52.9% |
+| Reflection proposals | 80% | new/merge/remove + adopt; adoption-effect stats missing |
+| Evaluation | 70% | retrieval eval, DAG 22/22, teacher gold, 20-task model A/B; synthetic tasks |
+| Core-row alignment | 40% | read-only preview only; write path not implemented |
+| Learning loop (traces → routing) | 15% | collection scripts only; real traces still scarce |
+
+Recently landed in 0.5.124:
+
+- per-session governance state (`GET /tool-governance/state?sessionId=`) and a panel that
+  follows the currently open session;
+- real host-permission reading (`session.snapshotEvents()`, `sandboxPolicy.resolve`,
+  `approval.overrideOf`, `permissionPresets.resolve`);
+- panel shows visible / available tools (e.g. `42 / 71`) plus the governable count;
+- follow-permission mode: read-only → auto-read, workspace/full → auto-safe, approval
+  `never` → no extra prompt; when following is off the default is `auto-safe`;
+- group provenance (`origin`/`evidence`) persisted and shown as
+  "adopted from proposal / imported by hand / evidence".
+
+## 2. P0 — required before claiming an intelligence gain
+
+### P0-1 Real task suite + full Agent E2E
+
+- 20–50 tasks from real plugins (memory, hardware, connection, files, install flows), each
+  with a deterministic success check;
+- run baseline vs governed with a real model to completion; report success rate, rounds,
+  prompt tokens, cost and manual interventions;
+- **Acceptance**: a reproducible table with per-task results and confidence intervals,
+  checked into `docs/`, produced by a script in `scripts/`.
+
+Current status: only a retrieval-level evaluation and a 20-task selection A/B exist;
+neither is a full Agent E2E.
+
+### P0-2 First-pass coverage 100%
+
+- Current first-pass recall is 95%; the recurring miss is `mem-search` (the model picks
+  search or find but not both);
+- fix aliases / vocabulary, or add a low-confidence expansion path;
+- **Acceptance**: 20/20 tasks hit on the first try with the fixed task set.
+
+### P0-3 Multi-model verification
+
+- at least two models × three runs, report mean and range;
+- **Acceptance**: no model regresses on success rate; token reduction is reported per model.
+
+## 3. P1 — required to keep improving
+
+1. **Real traces ≥200** and project-cluster fingerprints; raise shared-pool purity from
+   52.9% to ≥70%.
+2. **Teacher–student ranking**: start from statistical weighting, then LTR on real traces.
+3. **Core-row alignment write path + PTC**: the only route to a large Schema reduction.
+   Today the live session saves ~35% (30 protected host tools dominate); target ≥70% with
+   core-row alignment, then move more native tools behind `run_code`.
+4. **Sub-agent governance**: today only the main Agent is governed.
+
+## 4. P2 — product and engineering
+
+- reload governance state automatically when the user switches sessions (the panel already
+  receives the session id; the missing piece is re-fetch on change);
+- show "estimated full-catalog size / actual reduction" on the Schema card instead of a
+  single byte count;
+- clean-profile install smoke test and a fully green CI;
+- long-session stability (telemetry growth, event replay, reconnects).
+
+## 5. Non-goals
+
+- We do not claim the plugin is an LLM router or that it raises model intelligence today;
+  the current evidence supports lower cost and stable success, not a proven capability gain.
+- We do not hide host core tools without the core-row alignment path.
+- We do not auto-apply reflection proposals; adoption stays a user action.
+
+## 6. How to help
+
+- Run the panel on a real project and send us the task, the tools it chose and what failed;
+- contribute a task with a deterministic check (P0-1 is the highest-value work);
+- share a collaboration group with its purpose and a verified task;
+- report a plugin whose descriptions mislead the selector.
+
+---
+
+*The Chinese version is [roadmap.zh.md](roadmap.zh.md).*

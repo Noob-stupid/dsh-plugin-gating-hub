@@ -8,7 +8,7 @@
 
 *Renamed from `dsh-plugin-hub` — old URLs redirect.*
 
-**Framework-upgrade safety and plugin-version gating for DSH.** A failed upgrade rolls back.
+**Framework-upgrade safety, plugin-version gating, and per-session tool governance/collaboration for DSH.** A failed upgrade rolls back.
 A framework changed by **any** update channel is still guarded. A version the host cannot
 take is refused, not installed.
 
@@ -33,6 +33,15 @@ dsh plugin --profile web add @noob-stupid/dsh-plugin-console
 Then restart the dsh service → refresh the page → **Settings → Plugins → Plugin Console**.
 
 ![Upgrade safety panel, expanded in place](docs/images/upgrade-safety-panel.png)
+
+## Demo
+
+Two short walkthroughs (Chinese / English) of the panel and tool governance:
+
+[中文演示](docs/videos/demo.zh.mp4) · [English walkthrough](docs/videos/demo.en.mp4)
+
+[![Watch the walkthrough](docs/images/tool-governance-ui-20261201.png)](docs/videos/demo.en.mp4)
+
 
 **Three hard guarantees**
 
@@ -164,6 +173,7 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 <details>
 <summary><b>📑 目录 / Table of Contents</b></summary>
 
+- [Demo](#demo)
 - [Highlights](#highlights)
 - [AI 赋能与服务器组件控制](#ai-赋能与服务器组件控制)
 - [Tool governance [tool govern]](#tool-governance-tool-govern)
@@ -181,6 +191,7 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 - [Known limitations](#known-limitations)
 - [Help & Ecosystem](#help--ecosystem)
 - [Contributing](#contributing)
+- [Roadmap](#roadmap)
 - [Changelog](#changelog)
 - [License](#license)
 </details>
@@ -239,9 +250,9 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 - Skips the restriction entirely when the catalog has fewer than 10 tools (the extra search/activate round-trip is not worth it at that size);
 - Models can search the full catalog with `plugin_console_tool_search` and activate hidden tools on the next step with `plugin_console_tool_activate`;
 - Governance tools use the `plugin_console_` namespace and check for name conflicts before registration, never replacing an existing tool;
-- The official plugin-details configuration card shows tool counts, active tools, Schema size, failed calls, and policy settings;
-- Includes a **retrieval-level golden-task evaluation** (10 tasks, baseline vs governed) showing recall, precision, active count and Schema reduction; this is not a model end-to-end A/B;
-- Includes a reproducible **real-model tool-selection A/B** (`scripts/eval-tool-governance-model.mjs`): first round baseline 6/6 vs governed 5/6, with prompt tokens 10,359 → 5,354 (-48.3%); it explicitly reports that governance did not improve capability in that round;
+- The official plugin-details configuration card shows **per-session** state: visible / available tools (e.g. `42 / 71`), governable count, Schema size, failed calls, and policy settings. The panel follows the currently open session through `GET /tool-governance/state?sessionId=...` and shows that session's short id;
+- Includes a **retrieval-level golden-task evaluation** (10 tasks, baseline vs governed, synthetic catalog) showing recall, precision, active count and Schema reduction; this is not a model end-to-end A/B;
+- Includes a reproducible **real-model tool-selection A/B** (`scripts/eval-model-ab.mjs`, 20 tasks × 3 runs, 3 arms): baseline 91.7% success / 1.083 rounds / 567 prompt tokens; governed 95.0% / 1.05 / 279 tokens (−50.8%). The sample is small and synthetic; it is not a full Agent E2E and is reported as such;
 - Disabling releases governance restrictions and restores the host's original tool view without uninstalling packages or modifying third-party tools.
 - Telemetry is redacted, persisted as JSONL, and rotated without storing raw arguments or outputs.
 - The Schema studio reports issues, previews descriptions, and applies approved description overrides.
@@ -249,17 +260,18 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 - M1 grouping is deterministic and does not call an LLM or embedding model. Low-confidence groups are not auto-expanded; local semantic embeddings and automatic task-to-DAG planning remain later work.
 - Smart selection uses task intent, aliases, collaboration-group cohesion, and existing policy priorities. Automatic grouping and smart selection are configurable in the native `[tool govern]` card.
 - Task templates can preview a cross-group collaboration DAG, check source/sink compatibility, and apply the generated composite only after explicit confirmation.
-- `plugin_console_auto_plan` adds suggest/auto-read/auto-safe execution modes. The default remains suggest-only; auto-read rejects write-capable plans, and auto-safe still routes writes through host approval. Repeated tool failures are deprioritized automatically.
-- Failed automatic plans can be retried once as a fallback DAG without the failed tool. Stable per-Agent rollout and optional failure-rate auto rollback are configurable in the native card.
+- `plugin_console_auto_plan` adds suggest/auto-read/auto-safe modes. By default it **follows the host permission level**: read-only → auto-read, workspace-write / danger-full-access → auto-safe; when the host approval policy is `never` the plugin adds no second prompt. With following turned off, the default is `auto-safe`. Auto-read rejects write-capable plans; repeated tool failures are deprioritized automatically.
+- Failed automatic plans are replanned without the failed tools, up to `maxReplans` (default 3). Stable per-Agent rollout and optional failure-rate auto rollback are configurable in the native card.
 - Declarative composites support input validation, placeholder mapping, confirmation, parallel groups, nested native execution, and fail-fast behavior.
 - Explicit `mode: "dag"` composites add capability bindings, dependency scheduling, parallel-safe execution, structured artifact handoff through `${steps.<id>.<artifact>}`, per-step timeouts, and retries only when `retrySafe: true`; existing sequence composites keep their original behavior.
-- **Panel interaction (2026-12-02)**: `[tool govern]` in the Feature pack only **opens the panel**; the on/off switch lives inside it, and the entry is ring-highlighted while enabled. The Schema studio is collapsible, and the same panel opens from *Built-in plugins → plugin-console details → Upgrade safety*.
+- **Panel interaction**: `[tool govern]` in the Feature pack only **opens the panel**; the on/off switch lives inside it. The first screen keeps the switch, effect numbers, a task preview and collaboration groups; advanced settings, Schema studio and custom groups are collapsed by default with explicit expand buttons. The same panel opens from *Built-in plugins → plugin-console details → Upgrade safety*.
 - **Capability groups**: automatic grouping is gated by package family, so tools from different plugins are never merged into a fake group; the same tool may belong to several groups; user-imported groups may span plugins (JSON).
-- **Reflection proposals**: telemetry produces new / merge / remove candidates with evidence (counts, overlap, sample size) and **only applies after adoption**; labels can be edited on adoption and custom groups can be renamed.
+- **Reflection proposals**: telemetry produces new / merge / remove candidates with evidence (counts, overlap, sample size) and **only applies after adoption**; labels can be edited on adoption, custom groups can be renamed or deleted, and adopted/imported groups keep their `origin` / `evidence` and show it in the panel.
 - **Missing plugins jump to market**: an imported group lists missing members with their package and a "Go to market" button that pre-fills the marketplace search.
 - **Core-row alignment (beta preview)**: after a framework upgrade, a read-only list compares official core rows from the profile and the cordis patch against the versions shipped by the current framework; this build writes nothing and applying is disabled until on-device verification.
 - **Shareable groups**: a group is a JSON object `{ id, label, members }` that can be pasted into another install; include its purpose and a verified task when sharing.
 - **Measured (2026-12-02)**: 80-tool baseline vs governed — recall 100%, precision 1.4%→15.5% (11.3×), Schema per task 19,040B→1,690B (−91.1%), policy p95 0.40ms; composite/DAG execution on a real ToolRuntime 22/22 (100%). Details: `docs/tool-governance-eval-20261202.zh.md`.
+- **Live numbers are smaller by design**: a real session still exposes ~30 protected host tools (read / write / pwsh / schedule / subagent …) that governance never hides, so the live Schema reduction is around 35% (e.g. 19,230 B vs an estimated 29,708 B), not the 90% seen when a task only needs a few plugin tools. Closing that gap needs core-row alignment or moving more native tools behind `run_code`.
 
 
 #### Sharing a collaboration group
@@ -800,6 +812,21 @@ Contributions of all kinds are welcome — issues, PRs, docs, translations.
 - **Code of Conduct**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - **Security policy**: [SECURITY.md](SECURITY.md) (report vulnerabilities privately)
 - **Issue templates**: bug reports & feature requests via the [new issue](https://github.com/Noob-stupid/dsh-plugin-gating-hub/issues/new/choose) page
+
+### Roadmap
+
+The public plan lives in [docs/ROADMAP.md](docs/ROADMAP.md). Priorities:
+
+| Priority | Item | Acceptance |
+| --- | --- | --- |
+| P0 | Real task suite + full Agent E2E (20–50 tasks) | per-task success / rounds / tokens / cost table |
+| P0 | First-pass coverage 95% → 100% (current miss: `mem-search`) | 20/20 first try |
+| P0 | Multi-model × 3 runs | no success-rate regression; token cut per model |
+| P1 | ≥200 real traces, cluster purity 52.9% → ≥70% | reproducible cluster report |
+| P1 | Teacher–student ranking (stats → LTR) | offline gain over the heuristic router |
+| P1 | Core-row alignment write path + PTC | live Schema reduction ≥70% |
+| P2 | Auto-refresh on session switch; Schema card shows baseline vs actual | panel follows the open session with no manual refresh |
+
 
 ---
 

@@ -8,7 +8,7 @@
 
 *原名 `dsh-plugin-hub`，已改名；旧链接 301 跳转有效。*
 
-**DSH 的框架升级安全 + 插件升级门控。** 升级失败自动回滚。**别的通道**改了框架也照样守门。
+**DSH 的框架升级安全 + 插件升级门控 + 按会话的工具治理/协作。** 升级失败自动回滚。**别的通道**改了框架也照样守门。
 宿主带不动的插件版本直接拒绝，不会装上。
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
@@ -32,6 +32,15 @@ dsh plugin --profile web add @noob-stupid/dsh-plugin-console
 然后重启 dsh 服务 → 刷新页面 → **设置 → 插件 → 插件控制台**。
 
 ![「升级安全」面板（就地展开）](docs/images/upgrade-safety-panel.png)
+
+## 演示视频
+
+中文 / English 两版面板与工具治理走查：
+
+[中文演示](docs/videos/demo.zh.mp4) · [English walkthrough](docs/videos/demo.en.mp4)
+
+[![观看演示](docs/images/tool-governance-ui-20261201.png)](docs/videos/demo.zh.mp4)
+
 
 **三条最硬的能力**
 
@@ -128,6 +137,7 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
 <details>
 <summary><b>📑 目录</b></summary>
 
+- [演示视频](#演示视频)
 - [核心优势](#核心优势)
 - [AI 赋能与服务器组件控制](#ai-赋能与服务器组件控制)
 - [工具治理 [tool govern]](#工具治理-tool-govern)
@@ -143,6 +153,7 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
 - [帮助 / Help](#帮助--help)
 - [生态与收录](#生态与收录)
 - [参与贡献](#参与贡献)
+- [后续计划](#后续计划)
 - [许可证](#许可证)
 </details>
 
@@ -194,9 +205,9 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
 - 工具总数少于 10 时直接跳过限制（这个规模下 search/activate 的额外往返不值得）；
 - 模型可通过 `plugin_console_tool_search` 搜索完整工具目录，并用 `plugin_console_tool_activate` 在下一步激活隐藏工具；
 - 治理工具统一使用 `plugin_console_` 命名空间，注册前检测重名，绝不覆盖已有工具；
-- 在官方插件详情页的原生配置卡中查看工具数、活跃工具数、Schema 大小、失败调用和策略设置；
-- 内置**检索层 golden task 评测**（10 条任务，baseline vs 治理后），显示 recall、precision、活跃数和 Schema 降幅；这不是模型端到端 A/B；
-- 内置可复现的**真实模型工具选择 A/B**（`scripts/eval-tool-governance-model.mjs`）：首轮 baseline 6/6、governed 5/6，prompt tokens 10,359 → 5,354（-48.3%）；如实报告该轮治理没有提升能力；
+- 在官方插件详情页的原生配置卡中查看**当前会话**的状态：可见 / 可用工具数（例如 `42 / 71`）、可治理数量、Schema 大小、失败调用和策略设置；面板通过 `GET /tool-governance/state?sessionId=...` 跟随当前打开的会话，并显示会话短 id；
+- 内置**检索层 golden task 评测**（10 条任务，baseline vs 治理后，合成目录），显示 recall、precision、活跃数和 Schema 降幅；这不是模型端到端 A/B；
+- 内置可复现的**真实模型工具选择 A/B**（`scripts/eval-model-ab.mjs`，20 任务 × 3 次、3 个臂）：baseline 成功率 91.7% / 1.083 轮 / 567 prompt tokens；governed 95.0% / 1.05 / 279 tokens（−50.8%）。样本仍小、任务为合成，**不是完整 Agent E2E**，报告里按此口径写；
 - 停用只释放治理限制并恢复宿主原始工具视图，不卸载包、不修改第三方工具。
 - 遥测事件脱敏落盘并自动轮转，不记录原始参数和输出。
 - Schema 优化工作室提供问题报告、描述预览和已批准的描述覆盖。
@@ -204,13 +215,13 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
 - M1 分组是确定性的，不调用 LLM 或 embedding；低置信度分组不会自动扩展，本地语义向量与任务到 DAG 的自动规划属于后续工作。
 - 智能选择综合任务意图、别名、协作组凝聚度和现有策略优先级；自动分组与智能选择可在原生 `[tool govern]` 卡片配置。
 - 任务模板可预览跨组协作 DAG、检查输入输出兼容性，只有在用户明确应用后才写入生成的 composite。
-- 新增 `plugin_console_auto_plan` 与 suggest/auto-read/auto-safe 模式：默认仍仅预览；auto-read 拒绝写能力；auto-safe 的写操作仍走宿主审批；持续失败的工具会自动降权。
-- 自动计划首次失败后可排除失败工具并执行一次 fallback DAG；原生卡片支持按 Agent 稳定灰度和失败率自动回滚。
+- 新增 `plugin_console_auto_plan` 与 suggest/auto-read/auto-safe 模式：默认**跟随宿主权限档位**——只读 → auto-read，workspace-write / danger-full-access → auto-safe；宿主审批策略为 `never` 时插件不再加一道询问。关闭跟随时默认 `auto-safe`。auto-read 拒绝写能力；持续失败的工具会自动降权。
+- 自动计划失败后会排除出错工具重新规划，最多 `maxReplans` 次（默认 3）；原生卡片支持按 Agent 稳定灰度和失败率自动回滚。
 - 支持声明式组合工具：输入校验、参数映射、确认点、并行分组、嵌套原生执行和失败停止。
 - 显式 `mode: "dag"` 组合新增能力绑定、依赖调度、并行安全执行、通过 `${steps.<id>.<artifact>}` 做结构化 artifact 交接、单步超时，以及仅限 `retrySafe: true` 的重试；旧 sequence 组合保持原行为。
-- **面板交互（2026-12-02）**：功能包里的 `[tool govern]` 只负责**打开面板**，开关在面板里；开启时入口按钮高亮一圈；Schema 优化工作室可收起/展开；同一面板也可从「内置插件 → plugin-console 详情 → 升级安全」打开。
+- **面板交互**：功能包里的 `[tool govern]` 只负责**打开面板**，开关在面板里；首屏保留开关、效果数字、任务试跑和协作组，高级设置 / Schema 工作室 / 自定义组默认折叠且都有展开入口；同一面板也可从「内置插件 → plugin-console 详情 → 升级安全」打开。
 - **能力协作组**：自动分组按“同包家族”做纯度闸门（不会把不同插件的工具凑成假组合）；同一工具可同时属于多个组；自定义组允许跨插件导入（JSON）。
-- **反思建议**：从脱敏遥测推导 new / merge / remove 三类候选变更（带次数/重叠率/样本量证据），**只在用户采纳后**才写入配置；采纳时可改名，自定义组也可随时改名。
+- **反思建议**：从脱敏遥测推导 new / merge / remove 三类候选变更（带次数/重叠率/样本量证据），**只在用户采纳后**才写入配置；采纳时可改名，自定义组可改名或删除，采纳 / 导入的组会保留 `origin` / `evidence` 并在面板标注来源。
 - **缺失插件直达市场**：导入自定义组时，缺失成员会列出所属包名，并带「去市场」按钮——切到插件市场并预填搜索词。
 - **核心行版本对齐（beta 预览）**：框架升级后，只读列出 profile 依赖与补丁里的官方核心行，对比当前框架自带版本；本版不写文件，执行能力待真机实测后开放。
 - **共享池**：跨组/跨领域/跨会话复用的工具常驻可见、不占 active 名额，避免被藏进某个特化组后反复补搜；显式 hidden 仍优先。
@@ -220,6 +231,7 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
 - **共享池上限与回收**：默认上限 8（0–32），按 manual > 跨组 > 跨领域 > 跨会话打分截断；跨会话需 ≥3 会话且 ≥5 次调用；非 manual 工具超过 `sharedDecayDays`（默认 14 天）未使用会被回收回特化组。可用 `scripts/trace-stats.mjs` 查看轨迹是否够评估。
 - **分享协作组**：组就是一段 JSON（`{ id, label, members }`），可直接贴给别人导入；建议同时附上用途说明与已验证的任务。
 - **实测（2026-12-02）**：80 工具基线 vs 治理——recall 100%、precision 1.4%→15.5%（11.3×）、每任务 Schema 19,040B→1,690B（−91.1%）、策略 p95 0.40ms；组合/DAG 在真实 ToolRuntime 下 22/22（100%）。口径见 `docs/tool-governance-eval-20261202.zh.md`。
+- **真实会话的降幅更小是结构性的**：宿主始终暴露约 30 个受保护核心工具（read / write / pwsh / schedule / subagent …），治理不会隐藏它们，所以 live 的 Schema 降幅约 35%（例如 19,230 B vs 估算全量 29,708 B），不是“只选几个插件工具”时的 90%。要补这个差距，需要核心行对齐或把更多原生工具搬到 `run_code` 后面。
 
 
 #### 分享协作组
@@ -641,6 +653,21 @@ node scripts/fw-preflight.mjs --repair    # 按 lock 的 integrity 从**本地 n
 - **行为准则**：[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - **安全政策**：[SECURITY.md](SECURITY.md)（漏洞私下报告）
 - **Issue 模板**：从 [新建 Issue](https://github.com/Noob-stupid/dsh-plugin-gating-hub/issues/new/choose) 页面选择 Bug / 功能建议
+
+### 后续计划
+
+公开计划见 [docs/roadmap.zh.md](docs/roadmap.zh.md)，优先级如下：
+
+| 优先级 | 事项 | 验收标准 |
+| --- | --- | --- |
+| P0 | 真实任务集 + 完整 Agent E2E（20–50 个任务） | 逐任务成功率 / 轮数 / token / 成本表 |
+| P0 | 首次覆盖 95% → 100%（当前 miss：`mem-search`） | 20/20 首次命中 |
+| P0 | 多模型 × 3 次 | 无成功率回退；token 降幅按模型报告 |
+| P1 | 真实轨迹 ≥200 条，聚类纯度 52.9% → ≥70% | 可复现的聚类报告 |
+| P1 | teacher–student 排序（统计 → LTR） | 相对启发式路由的离线增益 |
+| P1 | 核心行对齐写入路径 + PTC | live Schema 降幅 ≥70% |
+| P2 | 切换会话自动刷新；Schema 卡片显示全量 vs 实际 | 面板无需手动刷新即跟随当前会话 |
+
 
 ---
 
