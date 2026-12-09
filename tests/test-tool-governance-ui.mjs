@@ -137,6 +137,12 @@ function mount(react, exports, component) {
       button.props.onClick()
       return flatten(tree)
     },
+    clickProp: (prop) => {
+      const node = flatten(tree).nodes.find((item) => item.props?.[prop] !== undefined)
+      if (node === undefined) throw new Error(`missing node with ${prop}`)
+      node.props.onClick()
+      return flatten(tree)
+    },
   }
 }
 
@@ -177,11 +183,17 @@ await checkAsync('③ 原生配置区渲染设置并真的保存', async () => {
   const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
   const flat = panel.view()
   assert.ok(flat.texts.includes('[tool govern]'))
+  assert.ok(flat.texts.includes('toolGovernHeading'), '缺少人话标题')
   assert.ok(flat.texts.includes('toolGovernSchemaTitle'))
-  assert.ok(flat.texts.includes('toolGovernCapabilityTitle'))
-  assert.ok(flat.texts.includes('toolGovernCompositeTitle'))
-  assert.ok(flat.nodes.some((node) => node.tag === 'input' && node.props.type === 'number'))
-  assert.ok(flat.nodes.some((node) => node.tag === 'textarea'))
+  assert.ok(flat.texts.includes('toolGovernGroupsTitle'))
+  assert.ok(flat.texts.includes('toolGovernTryTitle'))
+  assert.ok(flat.nodes.some((node) => node.tag === 'textarea'), '首屏应有任务输入框')
+  // 组合工具 / 数值输入 / 保存按钮都在默认收起的「高级设置」里
+  assert.ok(!flat.texts.includes('toolGovernCompositeTitle'), '高级设置应默认收起')
+  panel.clickProp('data-advanced-fold')
+  const opened = panel.view()
+  assert.ok(opened.texts.includes('toolGovernCompositeTitle'))
+  assert.ok(opened.nodes.some((node) => node.tag === 'input' && node.props.type === 'number'))
   panel.click('toolGovernSave')
   await new Promise((resolve) => setImmediate(resolve))
   const call = [...fetchLog].reverse().find((item) => item.path === '/plugin-console/tool-governance/config')
@@ -194,7 +206,7 @@ await checkAsync('③ 原生配置区渲染设置并真的保存', async () => {
     hiddenTools: [],
     pinnedTools: [],
     optimizeDescriptions: true,
-        capabilitySemantics: { autoGroup: true, smartSelection: true, planningMode: 'suggest', rolloutPercent: 100, autoRollback: false },
+        capabilitySemantics: { autoGroup: true, smartSelection: true, planningMode: 'auto-safe', followHostPermission: true, maxReplans: 3, rolloutPercent: 100, autoRollback: false },
   })
 })
 
@@ -228,6 +240,7 @@ await checkAsync('④b 内置插件（bundle 配置卡）里能打开同一个�
 
 await checkAsync('④c 自定义协作组可导入，缺失成员给出包名', async () => {
   const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+  panel.clickProp('data-custom-fold')
   const input = panel.view().nodes.find((node) => node.props?.['data-group-import-input'] === 'true')
   assert.ok(input, '缺少协作组导入输入框')
   input.props.onChange({ target: { value: JSON.stringify({ id: 'my-flow', label: '我的流程', members: ['hw_get_assembly', 'mcp__openviking__write'] }) } })
@@ -252,6 +265,7 @@ await checkAsync('④d 自定义协作组可删除（只删分组）', async () 
   assert.ok(toggle, '缺少开关按钮')
   toggle.props.onClick()
   await new Promise((resolve) => setTimeout(resolve, 100))
+  panel.clickProp('data-custom-fold')
   const button = panel.view().nodes.find((node) => node.props?.['data-group-delete'] === 'custom:my-flow')
   assert.ok(button, '缺少自定义组删除按钮')
   button.props.onClick()

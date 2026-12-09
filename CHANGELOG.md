@@ -2,6 +2,21 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.124 — 2026-12-09
+
+- **修复：宿主权限档位读不到**。真实 Session 没有 `events` 数组，改走 `snapshotEvents()`，并补 `ctx.sandboxPolicy.resolve({session})`、
+  `approval.overrideOf()`、`permissionPresets.resolve()` 三层兜底；面板不再显示“读不到宿主档位”。
+- **按会话展示治理状态**：`GET /tool-governance/state?sessionId=` 精确返回该会话的档位、模式与 Agent 标记；
+  面板用 `useSessions`（主视图 retain 的会话）跟随当前打开会话，标题显示会话短 id；无 sessionId 时回退首个非 legacy 会话。
+- **面板人性化**：可见工具分母改为“可用”而不是“可治理目录”（42/71），并标注“可治理 41 个”；
+  跟随档位关闭时默认 `auto-safe`；安全规划文案改为“写操作交宿主把关；完全权限直接执行”。
+- **自动执行**：跟随宿主权限（只读→只读自动；workspace/full→安全自动；审批 never 时不再重复询问）；
+  失败后按 `maxReplans` 剔除出错工具重新规划。
+- **组来源**：采纳/导入的自定义组记录 `origin/evidence` 并在面板标注“采纳自建议/手动导入/依据”。
+- 面板重排：首屏保留开关、效果数字、任务试跑、协作组；高级设置/自定义组默认折叠，截断列表都有展开入口。
+- 回归：治理、auto-plan、scope、UI、scale、bench、host、能力组、共享池、路由契约、i18n、架构、compat 共 13 套全绿；
+  新增按 sessionId 选状态的单测（full/workspace 两会话）。
+
 ## 0.5.123 — 2026-12-04
 
 - **合入 PR #33（xwc2020-2）：冲突统计改为按需计算**。工具注册表刷新（启动、`tools/change`）不再同步跑两两冲突扫描，
