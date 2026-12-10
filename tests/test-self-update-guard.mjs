@@ -796,6 +796,33 @@ if (GUARD_TAR_OK) {
     JSON.stringify({ method: res.method, spec: res.spec, installed: res.installedVersion, command: String(res.command).slice(0, 60) }))
 }
 
+
+// ── ⑰c 真机回归：pnpm 把旧备份挪进 node_modules/.ignored 后，保留策略必须跨两个落点生效 ──────────
+{
+  const { profileDir, pkgDir } = makeProfile('su-ignored-prune')
+  const parent = dirname(pkgDir)
+  const ignored = join(profileDir, 'node_modules', '.ignored', '@noob-stupid')
+  const prefix = `${basename(pkgDir)}${guard.PRE_UPDATE_SUFFIX}`
+  const touchBackup = (root, stamp) => {
+    const dir = join(root, `${prefix}${stamp}`)
+    mkdirSync(join(dir, 'lib'), { recursive: true })
+    writeFixture(join(dir, 'package.json'), '{}\n')
+    return dir
+  }
+  touchBackup(parent, '1000000000001')
+  touchBackup(parent, '1000000000002')
+  touchBackup(ignored, '1000000000003')
+  touchBackup(ignored, '1000000000004')
+  const pruned = guard.pruneSelfBackups(pkgDir, { keep: 1 })
+  const left = [
+    ...readdirSync(parent).filter((n) => n.startsWith(prefix)),
+    ...readdirSync(ignored).filter((n) => n.startsWith(prefix)),
+  ].sort()
+  check('⑰c ★ pnpm .ignored 里的旧备份也参与保留策略（只留最新一份，跨两个落点）',
+    left.length === 1 && left[0] === `${prefix}1000000000004` && pruned.removed.length === 3,
+    JSON.stringify({ left, removed: pruned.removed, kept: pruned.kept }))
+}
+
 // ── ⑱ 收尾自检：夹具绝不能污染仓库自身（真事故：pkgDir 为空时 join('') 变相对路径，写坏插件入口）──────
 // 现场（2026-11-03）：`landSelfVersion('', …)` 把 `package.json` / `lib/index.js` 写进了**仓库根**，
 // 于是 `test-route-inventory` / `test-compat-pending-records` 报 `mod.apply is not a function`。

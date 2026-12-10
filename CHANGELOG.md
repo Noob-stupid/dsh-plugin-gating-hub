@@ -2,6 +2,15 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.125 — 2026-12-10
+
+- **修复 #34：pre-update 备份被 pnpm 挪进 `node_modules/.ignored` 后 `pruneSelfBackups` 扫不到**。
+  保留策略现在把「正式位 + `.ignored` 隔离区」合并排序，按 `KEEP_BACKUPS` 统一裁剪；
+  pnpm 的 `nodeLinker: hoisted` 下不再每次更新多留一份旧备份。
+- `install-recovery` 的「最新备份」查找同样覆盖 `.ignored`，回滚/救援不再只看正式位。
+- 备份保留逻辑抽到 `lib/server/domain/self-backup-retention.js`，避免 `self-update-guard.js` 超过 600 行架构门禁。
+- 回归：新增 ⑰c（正式位 2 份 + `.ignored` 2 份 → 只留最新 1 份）；自更新/安装恢复/自更新回退/覆盖/架构 6 套全绿。
+
 ## 0.5.124 — 2026-12-09
 
 - **修复：宿主权限档位读不到**。真实 Session 没有 `events` 数组，改走 `snapshotEvents()`，并补 `ctx.sandboxPolicy.resolve({session})`、
