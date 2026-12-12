@@ -1,9 +1,10 @@
 // 框架升级适配逻辑验证：备份快照 + 版本变化检测 + 补丁状态
-import { createRequire } from 'node:module'
+import { syncBuiltinESMExports } from 'node:module'
+import childProcess from 'node:child_process'
+import { mock } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { existsSync, rmSync, utimesSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -11,27 +12,32 @@ import { fileURLToPath } from 'node:url'
 const ROOT = dirname(fileURLToPath(import.meta.url))
 process.env.DSH_HOME = process.env.DSH_TEST_HOME ?? join(ROOT, '.testdir', 'fw-home')
 const home = process.env.DSH_HOME
-// 该测试需要真实 DSH 框架（@deepseek-ai/dsh 从真实 profile 的 node_modules 解析出版本）；
-// CI 无本机 profile 时跳过而非红灯。
-const os = await import('node:os')
-const realProfile = process.env.DSH_PROFILE_DIR ?? join(os.homedir(), '.dsh', 'profiles', 'web')
-const realCordis = join(realProfile, 'cordis.yml')
-if (!existsSync(realCordis)) {
-  console.log(`SKIP 需要真实 profile（${realCordis}）——CI 环境跳过；本机安装 DSH 后可直接运行`)
-  process.exit(0)
-}
 await rm(home, { recursive: true, force: true })
-// 模拟 profile
-await mkdir(`${home}/profiles/web`, { recursive: true })
+// 版本和安装布局都由夹具给出，避免本机恰好装着旧版本，或源码链接解析到 node_modules 之外。
+const profile = join(home, 'profiles', 'web')
+const fwRoot = join(profile, 'node_modules')
+const dsh = join(fwRoot, '@deepseek-ai', 'dsh')
+const fwVersion = '0.2.2-rc.5'
+await mkdir(join(dsh, 'dsh-app-boot', 'lib'), { recursive: true })
+await writeFile(join(dsh, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh', version: fwVersion }))
+// 让框架补丁定位留在夹具中，不回退到本机的 npx 缓存。
+await writeFile(join(dsh, 'dsh-app-boot', 'lib', 'index.js'), '// fixture\n')
+await writeFile(join(profile, 'cordis.yml'), '# fixture\n')
 await writeFile(`${home}/profiles/web/cordis.patch.yml`, '- insert:\n    - id: x\n      name: \'x\'\n', 'utf8')
 await writeFile(`${home}/profiles/web/package.json`, '{"name":"web","dsh":{"profile":{"bundles":["a"]}}}', 'utf8')
-// 模拟已记录版本（旧版 rc.5 → 现在 rc.6 = 升级）
+// 模拟已记录的旧版
 await mkdir(`${home}/plugin-console`, { recursive: true })
 // 0.5.111：备份是 managed 才做的事；observer 只读检测、不备份。本套测的是 managed 的备份行为。
 await writeFile(`${home}/plugin-console/compat-mode.json`, JSON.stringify({ mode: 'managed', source: 'manual' }), 'utf8')
 await writeFile(`${home}/plugin-console/framework-state.json`, JSON.stringify({ lastVersion: '0.1.0-rc.5', backupAt: 0 }), 'utf8')
 
-const require = createRequire(import.meta.url)
+// 状态自愈会调用 schtasks 清理计划任务。模拟空列表，测试不得影响本机任务。
+const execFile = childProcess.execFile
+mock.method(childProcess, 'execFile', (file, ...args) => {
+  if (file === 'schtasks') return args.at(-1)(null, '', '')
+  return execFile(file, ...args)
+})
+syncBuiltinESMExports()
 const mod = await import(new URL('../lib/index.js', import.meta.url).href)
 
 const fakeEntries = [
@@ -39,9 +45,7 @@ const fakeEntries = [
   { id: 'include:schedule', options: { name: '@deepseek-ai/dsh-schedule' }, disabled: false, fiber: { state: 2 } },
 ]
 const ctx = {
-  // baseUrl 用真实 profile（@deepseek-ai/dsh 从真实 node_modules 链解析出版本）；
-  // DSH_HOME 已指到临时目录，备份/状态文件写临时位置，不污染真实环境
-  baseUrl: pathToFileURL(realCordis).href,
+  baseUrl: pathToFileURL(join(profile, 'cordis.yml')).href,
   loader: { entries: () => fakeEntries },
   webServer: { register: (r) => { globalThis.__route = r; return () => {} } },
   effect: (fn) => { fn() },
@@ -63,7 +67,7 @@ function check(label, cond, extra) { console.log(`${cond ? 'PASS' : 'FAIL'} ${la
 const r = await call('GET', '/plugin-console/state')
 check('state 200', r.status === 200)
 check('framework present', r.json?.framework !== null && typeof r.json?.framework?.version === 'string', JSON.stringify(r.json?.framework))
-check('upgraded detected (rc.5 → current)', r.json?.framework?.upgraded === true, `from=${r.json?.framework?.from} to=${r.json?.framework?.version}`)
+check('upgraded detected (old → current)', r.json?.framework?.upgraded === true && r.json.framework.version === fwVersion, `from=${r.json?.framework?.from} to=${r.json?.framework?.version}`)
 check('backup dir created', typeof r.json?.framework?.backupDir === 'string' && existsSync(`${home}/plugin-console/framework-backups/${r.json.framework.version}/cordis.patch.yml`), r.json?.framework?.backupDir)
 
 // 2. 插件清单备份
@@ -89,13 +93,6 @@ check('崩溃前阶段被透出（界面据此显示已完成步骤）', rs.json
 check('消息里不再混入 stage= 字段', typeof rs.json?.message === 'string' && !rs.json.message.includes('stage=') && rs.json.message.includes('异常终止'), rs.json?.message)
 
 // 5b. 旧格式（没有 stage）但框架本体已在目标版本 → 也要能判定「其实升上去了」
-const require2 = createRequire(join(realProfile, 'package.json'))
-const dshPkg = require2.resolve('@deepseek-ai/dsh/package.json')
-// 兼容两种安装布局：pnpm（有 .pnpm）与 hoisted/npx（没有 .pnpm，node_modules 直接含 @deepseek-ai/dsh）。
-// 目标都是“含 @deepseek-ai/dsh/package.json 的那层 node_modules”。
-let fwRoot = dirname(dirname(dirname(dshPkg)))
-while (fwRoot !== dirname(fwRoot) && !existsSync(join(fwRoot, '@deepseek-ai', 'dsh', 'package.json'))) fwRoot = dirname(fwRoot)
-const fwVersion = JSON.parse(await readFile(dshPkg, 'utf8')).version
 await writeFile(statusFile, 'failed|升级脚本异常终止：无法将参数绑定到参数"Path"，因为该参数是空值。', 'utf8')
 await writeFile(rollbackFile, JSON.stringify({ from: '0.1.5-rc.1', to: fwVersion, fwRoot, at: Date.now() }), 'utf8')
 rs = await call('GET', '/plugin-console/framework-upgrade-status')
@@ -118,7 +115,7 @@ check('客户端对「本体已升级」给出说明文案', clientSrc.includes(
 await writeFile(statusFile, 'idle|', 'utf8')
 const chk1 = await call('POST', '/plugin-console/framework-check', {})
 check('framework-check 200', chk1.status === 200 && chk1.json?.ok === true, `status=${chk1.status}`)
-check('返回本机已装框架版本', typeof chk1.json?.current === 'string' && chk1.json.current === fwVersion, `current=${chk1.json?.current} 实际=${fwVersion}`)
+check('返回测试环境已装框架版本', chk1.json?.current === fwVersion, `current=${chk1.json?.current} 实际=${fwVersion}`)
 check('返回 latest / next 字段', (chk1.json?.latest === null || typeof chk1.json?.latest === 'string') && (chk1.json?.next === null || typeof chk1.json?.next === 'string'), `latest=${chk1.json?.latest} next=${chk1.json?.next}`)
 check('升级目标只能取自 latest/next', chk1.json?.target === null || chk1.json?.target === chk1.json?.latest || chk1.json?.target === chk1.json?.next, `target=${chk1.json?.target}`)
 const chk2 = await call('POST', '/plugin-console/framework-check', {})

@@ -228,6 +228,21 @@ console.log('\n=== ⑧ 纯判据（离线真值表）===')
   const { SCANNER_VERSION, isSelfInflictedSource, isStaleVerdict, planVerdictRefresh, verdictView } = await import('../lib/server/domain/compat-verdict.js')
   const { SCAN_CRITERIA_VERSION } = await import('../lib/server/domain/settings-api-scan.js')
   check('⑧ 判据版本戳与扫描模块同源', SCANNER_VERSION === SCAN_CRITERIA_VERSION, SCANNER_VERSION)
+  check('⑧ 旧范围判据的结论须复核', isStaleVerdict({ scanVerdict: { version: 'dsh-settings-scan/2' } }))
+  const { refreshCompatPendingVerdicts } = await import('../lib/server/domain/compat-verdict.js')
+  const { checkPluginFrameworkCompat } = await import('../lib/server/domain/compat.js')
+  const deps = {
+    memo: new Map(),
+    resolvePkg: () => join(profileDir, 'node_modules', '@fake', 'already-fresh', 'package.json'),
+    readPkg: () => ({ version: '2.0.0', engines: { dsh: '>=0.3.0' } }),
+    check: checkPluginFrameworkCompat,
+  }
+  const recheck = (frameworkVersion, expected) => refreshCompatPendingVerdicts({
+    pending: { frameworkVersion, pending: [{ rowId: 'same', moduleName: '@fake/unchanged', check: expected }] },
+    file: join(HOME, 'plugin-console', 'memo-test.json'), deps,
+  }).entries[0]
+  check('⑧ 同一插件在不同框架版本下不能复用旧判定',
+    recheck('0.2.2', 'fail').decision === 'fail' && recheck('0.3.0', 'pass').decision === 'pass')
   check('⑧ 无戳 = 旧判据结论；带当前戳 = 新鲜',
     isStaleVerdict({ check: 'fail' }) === true && isStaleVerdict({ scanVerdict: { version: SCANNER_VERSION } }) === false)
   check('⑧ 自伤来源判据（只有我们写的禁用才给一键解锁）',
