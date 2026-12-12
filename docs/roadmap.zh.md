@@ -36,6 +36,8 @@
 
 现状：只有检索层评测和 20 任务的选择 A/B，两者都不是完整 Agent E2E。
 
+种子任务集：[`docs/task-cards-20261212.zh.md`](task-cards-20261212.zh.md)（20 张，从真实会话挖掘，尚未执行）。
+
 ### P0-2 首次覆盖 100%
 
 - 当前首次召回 95%，反复出现的 miss 是 `mem-search`（模型只选 search 或 find 之一）；

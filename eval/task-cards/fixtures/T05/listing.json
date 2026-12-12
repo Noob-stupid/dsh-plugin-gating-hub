@@ -1,0 +1,101 @@
+{
+  "city": "保定",
+  "items": [
+    {
+      "id": "item-001",
+      "title": "上门保洁",
+      "price": 50,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T00:00:00+08:00",
+      "kind": "service"
+    },
+    {
+      "id": "item-002",
+      "title": "空调维修",
+      "price": 60,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T01:00:00+08:00",
+      "kind": "help"
+    },
+    {
+      "id": "item-003",
+      "title": "搬家搬运",
+      "price": 70,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T02:00:00+08:00",
+      "kind": "other"
+    },
+    {
+      "id": "item-004",
+      "title": "电脑维修",
+      "price": 80,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T03:00:00+08:00",
+      "kind": "service"
+    },
+    {
+      "id": "item-005",
+      "title": "管道疏通",
+      "price": 90,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T04:00:00+08:00",
+      "kind": "help"
+    },
+    {
+      "id": "item-006",
+      "title": "开锁换锁",
+      "price": 100,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T05:00:00+08:00",
+      "kind": "other"
+    },
+    {
+      "id": "item-007",
+      "title": "家电清洗",
+      "price": 110,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T06:00:00+08:00",
+      "kind": "service"
+    },
+    {
+      "id": "item-008",
+      "title": "家具安装",
+      "price": 120,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T07:00:00+08:00",
+      "kind": "help"
+    },
+    {
+      "id": "item-009",
+      "title": "宠物照看",
+      "price": 130,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T08:00:00+08:00",
+      "kind": "other"
+    },
+    {
+      "id": "item-010",
+      "title": "摄影跟拍",
+      "price": 140,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T00:00:00+08:00",
+      "kind": "service"
+    },
+    {
+      "id": "item-011",
+      "title": "家教辅导",
+      "price": 150,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T01:00:00+08:00",
+      "kind": "help"
+    },
+    {
+      "id": "item-012",
+      "title": "代排队",
+      "price": 160,
+      "location": "保定·莲池区",
+      "publishedAt": "2026-12-12T02:00:00+08:00",
+      "kind": "other"
+    }
+  ]
+}

@@ -43,6 +43,8 @@ Recently landed in 0.5.124:
 Current status: only a retrieval-level evaluation and a 20-task selection A/B exist;
 neither is a full Agent E2E.
 
+Seed set: [`docs/task-cards-20261212.zh.md`](task-cards-20261212.zh.md) — 20 cards mined from real sessions (not yet executed).
+
 ### P0-2 First-pass coverage 100%
 
 - Current first-pass recall is 95%; the recurring miss is `mem-search` (the model picks

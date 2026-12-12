@@ -1,0 +1,444 @@
+[
+  {
+    "task": "T05",
+    "run": 1,
+    "arm": "baseline",
+    "solve": {
+      "ok": true,
+      "steps": 4,
+      "tokens": 6043,
+      "tools": [
+        "pwsh",
+        "read",
+        "pwsh",
+        "read"
+      ],
+      "final": "已生成 `output.json`：数组共 12 条（≥10），每条含 id/title/price/location，数据来自 listing.json 的 items，无缺失字段，UTF-8 无 BOM。\n\nDONE"
+    },
+    "grade": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "output.json 存在",
+          "ok": true,
+          "detail": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T05-mha1Jg\\output.json"
+        },
+        {
+          "name": "是数组",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "至少 10 条",
+          "ok": true,
+          "detail": "count=12"
+        },
+        {
+          "name": "字段完整",
+          "ok": true,
+          "detail": "{\"id\":\"item-001\",\"title\":\"上门保洁\",\"price\":50,\"location\":\"保定·莲池区\"}"
+        },
+        {
+          "name": "id 唯一",
+          "ok": true,
+          "detail": "unique=12"
+        }
+      ]
+    },
+    "artifact": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T05-mha1Jg"
+  },
+  {
+    "task": "T05",
+    "run": 2,
+    "arm": "baseline",
+    "solve": {
+      "ok": true,
+      "steps": 3,
+      "tokens": 3813,
+      "tools": [
+        "pwsh",
+        "read",
+        "pwsh"
+      ],
+      "final": "已生成 output.json：共 12 条记录，每条都包含 id、title、price、location 四个字段，没有缺失，中文编码正常。\n\nDONE"
+    },
+    "grade": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "output.json 存在",
+          "ok": true,
+          "detail": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T05-1PHyWf\\output.json"
+        },
+        {
+          "name": "是数组",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "至少 10 条",
+          "ok": true,
+          "detail": "count=12"
+        },
+        {
+          "name": "字段完整",
+          "ok": true,
+          "detail": "{\"id\":\"item-001\",\"title\":\"上门保洁\",\"price\":50,\"location\":\"保定·莲池区\"}"
+        },
+        {
+          "name": "id 唯一",
+          "ok": true,
+          "detail": "unique=12"
+        }
+      ]
+    },
+    "artifact": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T05-1PHyWf"
+  },
+  {
+    "task": "T05",
+    "run": 3,
+    "arm": "baseline",
+    "solve": {
+      "ok": true,
+      "steps": 4,
+      "tokens": 6237,
+      "tools": [
+        "pwsh",
+        "read",
+        "pwsh",
+        "read"
+      ],
+      "final": "已生成 `output.json`：数组共 12 条（≥10），每条含 `id`、`title`、`price`、`location`，数据取自 `listing.json` 的 `items`，字段完整无缺失，UTF-8 无 BOM。\n\nDONE"
+    },
+    "grade": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "output.json 存在",
+          "ok": true,
+          "detail": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T05-Qamf1M\\output.json"
+        },
+        {
+          "name": "是数组",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "至少 10 条",
+          "ok": true,
+          "detail": "count=12"
+        },
+        {
+          "name": "字段完整",
+          "ok": true,
+          "detail": "{\"id\":\"item-001\",\"title\":\"上门保洁\",\"price\":50,\"location\":\"保定·莲池区\"}"
+        },
+        {
+          "name": "id 唯一",
+          "ok": true,
+          "detail": "unique=12"
+        }
+      ]
+    },
+    "artifact": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T05-Qamf1M"
+  },
+  {
+    "task": "T09",
+    "run": 1,
+    "arm": "baseline",
+    "solve": {
+      "ok": true,
+      "steps": 3,
+      "tokens": 2620,
+      "tools": [
+        "write",
+        "pwsh"
+      ],
+      "final": "已创建 `resume.md`（1215 字符），包含 `# 姓名`、`## 教育`、`## 技能`、`## 项目` 四个部分，并含邮箱与 GitHub 链接。\n\nDONE"
+    },
+    "grade": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "resume.md 存在",
+          "ok": true,
+          "detail": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T09-lEaNKR\\resume.md"
+        },
+        {
+          "name": "包含教育",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "包含技能",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "包含项目",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "包含邮箱或 GitHub 联系方式",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "页数代理 1–2 页",
+          "ok": true,
+          "detail": "breaks=0"
+        },
+        {
+          "name": "正文非空",
+          "ok": true,
+          "detail": "chars=1037"
+        }
+      ]
+    },
+    "artifact": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T09-lEaNKR"
+  },
+  {
+    "task": "T09",
+    "run": 2,
+    "arm": "baseline",
+    "solve": {
+      "ok": true,
+      "steps": 3,
+      "tokens": 2584,
+      "tools": [
+        "write",
+        "pwsh"
+      ],
+      "final": "已创建 `resume.md`（1134 字符），包含 `# 姓名`、`## 教育`、`## 技能`、`## 项目`，并含邮箱与 GitHub 链接。\n\nDONE"
+    },
+    "grade": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "resume.md 存在",
+          "ok": true,
+          "detail": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T09-g9sSyq\\resume.md"
+        },
+        {
+          "name": "包含教育",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "包含技能",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "包含项目",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "包含邮箱或 GitHub 联系方式",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "页数代理 1–2 页",
+          "ok": true,
+          "detail": "breaks=0"
+        },
+        {
+          "name": "正文非空",
+          "ok": true,
+          "detail": "chars=976"
+        }
+      ]
+    },
+    "artifact": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T09-g9sSyq"
+  },
+  {
+    "task": "T09",
+    "run": 3,
+    "arm": "baseline",
+    "solve": {
+      "ok": true,
+      "steps": 3,
+      "tokens": 2599,
+      "tools": [
+        "write",
+        "pwsh"
+      ],
+      "final": "已写入 `resume.md`（1149 字符，含 `# 姓名`、`## 教育`、`## 技能`、`## 项目`，并包含邮箱与 GitHub 链接）。\n\nDONE"
+    },
+    "grade": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "resume.md 存在",
+          "ok": true,
+          "detail": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T09-wL6x5c\\resume.md"
+        },
+        {
+          "name": "包含教育",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "包含技能",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "包含项目",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "包含邮箱或 GitHub 联系方式",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "页数代理 1–2 页",
+          "ok": true,
+          "detail": "breaks=0"
+        },
+        {
+          "name": "正文非空",
+          "ok": true,
+          "detail": "chars=969"
+        }
+      ]
+    },
+    "artifact": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T09-wL6x5c"
+  },
+  {
+    "task": "T12",
+    "run": 1,
+    "arm": "baseline",
+    "solve": {
+      "ok": true,
+      "steps": 5,
+      "tokens": 4694,
+      "tools": [
+        "pwsh",
+        "pwsh",
+        "write",
+        "pwsh"
+      ],
+      "final": "已生成 greeting.json，3 条均满足：包含对应岗位关键词、长度 8–120 字、无手机号/邮箱。\n\nDONE"
+    },
+    "grade": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "greeting.json 存在",
+          "ok": true,
+          "detail": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T12-PBqAkr\\greeting.json"
+        },
+        {
+          "name": "是数组",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "3 条招呼",
+          "ok": true,
+          "detail": "count=3"
+        },
+        {
+          "name": "每条含岗位关键词、8–120 字、不含联系方式",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    "artifact": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T12-PBqAkr"
+  },
+  {
+    "task": "T12",
+    "run": 2,
+    "arm": "baseline",
+    "solve": {
+      "ok": true,
+      "steps": 6,
+      "tokens": 5948,
+      "tools": [
+        "pwsh",
+        "pwsh",
+        "pwsh",
+        "write",
+        "pwsh"
+      ],
+      "final": "已生成 greeting.json，3 条均满足：长度 78–88 字（在 8–120 内）、分别命中各自 keywords、无手机号/邮箱。\n\nDONE"
+    },
+    "grade": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "greeting.json 存在",
+          "ok": true,
+          "detail": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T12-SeGPPP\\greeting.json"
+        },
+        {
+          "name": "是数组",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "3 条招呼",
+          "ok": true,
+          "detail": "count=3"
+        },
+        {
+          "name": "每条含岗位关键词、8–120 字、不含联系方式",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    "artifact": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T12-SeGPPP"
+  },
+  {
+    "task": "T12",
+    "run": 3,
+    "arm": "baseline",
+    "solve": {
+      "ok": true,
+      "steps": 5,
+      "tokens": 5928,
+      "tools": [
+        "read",
+        "read",
+        "write",
+        "pwsh",
+        "pwsh"
+      ],
+      "final": "已写入 greeting.json，校验通过：3 条，长度分别为 66/57/53 字，均命中对应岗位关键词，无手机号或邮箱。\n\nDONE"
+    },
+    "grade": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "greeting.json 存在",
+          "ok": true,
+          "detail": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T12-XCLxOS\\greeting.json"
+        },
+        {
+          "name": "是数组",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "3 条招呼",
+          "ok": true,
+          "detail": "count=3"
+        },
+        {
+          "name": "每条含岗位关键词、8–120 字、不含联系方式",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    "artifact": "C:\\Users\\花火\\AppData\\Local\\Temp\\agent-task-T12-XCLxOS"
+  }
+]

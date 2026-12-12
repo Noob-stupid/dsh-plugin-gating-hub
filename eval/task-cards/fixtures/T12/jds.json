@@ -1,0 +1,29 @@
+[
+  {
+    "id": "jd-1",
+    "title": "Python 后端开发实习生",
+    "keywords": [
+      "Python",
+      "Flask",
+      "MySQL"
+    ]
+  },
+  {
+    "id": "jd-2",
+    "title": "前端开发实习生",
+    "keywords": [
+      "Vue",
+      "JavaScript",
+      "CSS"
+    ]
+  },
+  {
+    "id": "jd-3",
+    "title": "AI 应用开发实习生",
+    "keywords": [
+      "Python",
+      "LLM",
+      "RAG"
+    ]
+  }
+]

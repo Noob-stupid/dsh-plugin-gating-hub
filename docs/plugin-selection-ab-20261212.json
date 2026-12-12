@@ -1,0 +1,264 @@
+{
+  "tasks": [
+    {
+      "id": "P01",
+      "text": "检查当前虚拟装配里 PIR 传感器接到 ESP32 的哪些脚，并给出接线结论",
+      "expected": [
+        "hw_get_assembly"
+      ]
+    },
+    {
+      "id": "P02",
+      "text": "从长期记忆里检索上次关于发布流程的结论，并引用对应记忆文件",
+      "expected": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ]
+    },
+    {
+      "id": "P03",
+      "text": "列出当前 profile 已安装的插件并检查是否有可更新项",
+      "expected": [
+        "plugin_manager"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "P01",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 313,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 313,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 313,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 177,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 177,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 177,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 309,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 309,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 309,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 174,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 174,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 306,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 174,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 128,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 306,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 306,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 128,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 128,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "n": 9,
+      "success": 1,
+      "rounds": 1,
+      "tokens": 309
+    },
+    "governed": {
+      "n": 9,
+      "success": 1,
+      "rounds": 1,
+      "tokens": 160
+    }
+  }
+}
