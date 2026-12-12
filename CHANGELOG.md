@@ -2,6 +2,15 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.126 — 2026-12-12
+
+- **修复中文「任务看板」意图不命中**：`catalog.js` 补别名（看板 / 待办 / 任务安排 → task / board / todo / taskboard）。
+  这是首轮 10 任务插件域 A/B 暴露的真实缺口：governed 3/3 失败；修复后重跑 100%。
+- **评测与任务集**：新增 20 张真实任务卡（T01–T20）、5 张卡的判据 harness、最小 Agent runner、
+  10 任务插件域 A/B；结果见 `docs/eval-first-round-20261212.md`。
+- **判据兼容**：模型用 PowerShell 写出的 JSON 可能带 BOM，grader 已去 BOM。
+- 回归：新增 ⑨（中文任务看板 → task_board_create）；治理/能力语义/架构守卫全绿。
+
 ## 0.5.125 — 2026-12-10
 
 - **修复 #34：pre-update 备份被 pnpm 挪进 `node_modules/.ignored` 后 `pruneSelfBackups` 扫不到**。
