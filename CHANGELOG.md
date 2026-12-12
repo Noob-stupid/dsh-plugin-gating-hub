@@ -2,6 +2,17 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.127 — 2026-12-12
+
+- **合入框架 semver / 升级目标 / 锁文件修复**（分支 `fix/framework-semver-gates`）：
+  - 完整比较预发布号，支持通配符、部分版本、预发布区间与 `||`；
+  - 自动/手动升级目标统一受注册表候选列表约束；
+  - `workspace:` / `file:` / `link:` 等非 registry 依赖不再误判为不兼容；
+  - pnpm lock 的 peer 后缀不再造成版本漂移；
+  - 兼容结论缓存按框架版本隔离。
+- **测试隔离**：framework 升级测试清掉宿主继承的 `ELECTRON_RUN_AS_NODE`，按独立 web 实例跑，不再被误判为桌面端托管（37/37 通过）。
+- README 增加贡献者头像墙。
+
 ## 0.5.126 — 2026-12-12
 
 - **修复中文「任务看板」意图不命中**：`catalog.js` 补别名（看板 / 待办 / 任务安排 → task / board / todo / taskboard）。
