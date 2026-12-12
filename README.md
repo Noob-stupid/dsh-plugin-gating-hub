@@ -813,6 +813,12 @@ Contributions of all kinds are welcome — issues, PRs, docs, translations.
 - **Security policy**: [SECURITY.md](SECURITY.md) (report vulnerabilities privately)
 - **Issue templates**: bug reports & feature requests via the [new issue](https://github.com/Noob-stupid/dsh-plugin-gating-hub/issues/new/choose) page
 
+### Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Noob-stupid/dsh-plugin-gating-hub&max=100)](https://github.com/Noob-stupid/dsh-plugin-gating-hub/graphs/contributors)
+
+Thanks to everyone who filed issues, sent PRs, shared task traces or improved docs.
+
 ### Roadmap
 
 The public plan lives in [docs/ROADMAP.md](docs/ROADMAP.md). Priorities:

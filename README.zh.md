@@ -654,6 +654,12 @@ node scripts/fw-preflight.mjs --repair    # 按 lock 的 integrity 从**本地 n
 - **安全政策**：[SECURITY.md](SECURITY.md)（漏洞私下报告）
 - **Issue 模板**：从 [新建 Issue](https://github.com/Noob-stupid/dsh-plugin-gating-hub/issues/new/choose) 页面选择 Bug / 功能建议
 
+### 贡献者
+
+[![Contributors](https://contrib.rocks/image?repo=Noob-stupid/dsh-plugin-gating-hub&max=100)](https://github.com/Noob-stupid/dsh-plugin-gating-hub/graphs/contributors)
+
+感谢每一位提 issue、发 PR、分享任务轨迹或改进文档的人。
+
 ### 后续计划
 
 公开计划见 [docs/roadmap.zh.md](docs/roadmap.zh.md)，优先级如下：
