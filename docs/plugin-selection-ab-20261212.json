@@ -76,30 +76,6 @@
     {
       "id": "P01",
       "arm": "baseline",
-      "run": 3,
-      "rounds": 1,
-      "tokens": 380,
-      "success": true,
-      "chosen": [
-        "hw_get_assembly"
-      ],
-      "error": null
-    },
-    {
-      "id": "P01",
-      "arm": "baseline",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 380,
-      "success": true,
-      "chosen": [
-        "hw_get_assembly"
-      ],
-      "error": null
-    },
-    {
-      "id": "P01",
-      "arm": "baseline",
       "run": 2,
       "rounds": 1,
       "tokens": 380,
@@ -123,8 +99,32 @@
     },
     {
       "id": "P01",
-      "arm": "governed",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 380,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "baseline",
       "run": 3,
+      "rounds": 1,
+      "tokens": 380,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "governed",
+      "run": 2,
       "rounds": 1,
       "tokens": 223,
       "success": true,
@@ -136,7 +136,7 @@
     {
       "id": "P01",
       "arm": "governed",
-      "run": 2,
+      "run": 3,
       "rounds": 1,
       "tokens": 223,
       "success": true,
@@ -148,7 +148,7 @@
     {
       "id": "P02",
       "arm": "baseline",
-      "run": 2,
+      "run": 1,
       "rounds": 1,
       "tokens": 376,
       "success": true,
@@ -161,20 +161,7 @@
     {
       "id": "P02",
       "arm": "baseline",
-      "run": 3,
-      "rounds": 1,
-      "tokens": 376,
-      "success": true,
-      "chosen": [
-        "mcp__openviking__search",
-        "mcp__openviking__read"
-      ],
-      "error": null
-    },
-    {
-      "id": "P02",
-      "arm": "baseline",
-      "run": 1,
+      "run": 2,
       "rounds": 1,
       "tokens": 376,
       "success": true,
@@ -199,6 +186,19 @@
     },
     {
       "id": "P02",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 376,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
       "arm": "governed",
       "run": 2,
       "rounds": 1,
@@ -220,18 +220,6 @@
       "chosen": [
         "mcp__openviking__search",
         "mcp__openviking__read"
-      ],
-      "error": null
-    },
-    {
-      "id": "P03",
-      "arm": "baseline",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 373,
-      "success": true,
-      "chosen": [
-        "plugin_manager"
       ],
       "error": null
     },
@@ -250,7 +238,7 @@
     {
       "id": "P03",
       "arm": "baseline",
-      "run": 3,
+      "run": 1,
       "rounds": 1,
       "tokens": 373,
       "success": true,
@@ -273,10 +261,10 @@
     },
     {
       "id": "P03",
-      "arm": "governed",
+      "arm": "baseline",
       "run": 3,
       "rounds": 1,
-      "tokens": 128,
+      "tokens": 373,
       "success": true,
       "chosen": [
         "plugin_manager"
@@ -287,6 +275,33 @@
       "id": "P03",
       "arm": "governed",
       "run": 2,
+      "rounds": 1,
+      "tokens": 128,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 377,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_network_set_reading",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "governed",
+      "run": 3,
       "rounds": 1,
       "tokens": 128,
       "success": true,
@@ -305,21 +320,6 @@
       "chosen": [
         "hw_get_assembly",
         "hw_set_occlusion",
-        "hw_network_set_reading",
-        "hw_run_simulation"
-      ],
-      "error": null
-    },
-    {
-      "id": "P04",
-      "arm": "baseline",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 377,
-      "success": true,
-      "chosen": [
-        "hw_get_assembly",
-        "hw_set_occlusion",
         "hw_run_simulation"
       ],
       "error": null
@@ -327,7 +327,7 @@
     {
       "id": "P04",
       "arm": "governed",
-      "run": 1,
+      "run": 2,
       "rounds": 1,
       "tokens": 240,
       "success": true,
@@ -347,7 +347,6 @@
       "chosen": [
         "hw_get_assembly",
         "hw_set_occlusion",
-        "hw_network_set_reading",
         "hw_run_simulation"
       ],
       "error": null
@@ -355,21 +354,7 @@
     {
       "id": "P04",
       "arm": "governed",
-      "run": 2,
-      "rounds": 1,
-      "tokens": 240,
-      "success": true,
-      "chosen": [
-        "hw_get_assembly",
-        "hw_set_occlusion",
-        "hw_run_simulation"
-      ],
-      "error": null
-    },
-    {
-      "id": "P04",
-      "arm": "governed",
-      "run": 3,
+      "run": 1,
       "rounds": 1,
       "tokens": 240,
       "success": true,
@@ -388,6 +373,33 @@
       "tokens": 370,
       "success": true,
       "chosen": [
+        "hw_get_assembly",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 240,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 213,
+      "success": true,
+      "chosen": [
         "hw_run_simulation"
       ],
       "error": null
@@ -406,30 +418,6 @@
     },
     {
       "id": "P05",
-      "arm": "governed",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 213,
-      "success": true,
-      "chosen": [
-        "hw_run_simulation"
-      ],
-      "error": null
-    },
-    {
-      "id": "P05",
-      "arm": "governed",
-      "run": 2,
-      "rounds": 1,
-      "tokens": 213,
-      "success": true,
-      "chosen": [
-        "hw_run_simulation"
-      ],
-      "error": null
-    },
-    {
-      "id": "P05",
       "arm": "baseline",
       "run": 3,
       "rounds": 1,
@@ -453,21 +441,21 @@
       "error": null
     },
     {
-      "id": "P06",
-      "arm": "baseline",
+      "id": "P05",
+      "arm": "governed",
       "run": 2,
       "rounds": 1,
-      "tokens": 372,
+      "tokens": 213,
       "success": true,
       "chosen": [
-        "hw_save_project"
+        "hw_run_simulation"
       ],
       "error": null
     },
     {
       "id": "P06",
       "arm": "baseline",
-      "run": 1,
+      "run": 2,
       "rounds": 1,
       "tokens": 372,
       "success": true,
@@ -490,8 +478,32 @@
     },
     {
       "id": "P06",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 372,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
       "arm": "governed",
       "run": 1,
+      "rounds": 1,
+      "tokens": 215,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "governed",
+      "run": 3,
       "rounds": 1,
       "tokens": 215,
       "success": true,
@@ -513,14 +525,14 @@
       "error": null
     },
     {
-      "id": "P06",
-      "arm": "governed",
-      "run": 3,
+      "id": "P07",
+      "arm": "baseline",
+      "run": 1,
       "rounds": 1,
-      "tokens": 215,
+      "tokens": 370,
       "success": true,
       "chosen": [
-        "hw_save_project"
+        "mcp__openviking__write"
       ],
       "error": null
     },
@@ -563,7 +575,7 @@
     {
       "id": "P07",
       "arm": "governed",
-      "run": 1,
+      "run": 3,
       "rounds": 1,
       "tokens": 168,
       "success": true,
@@ -574,20 +586,8 @@
     },
     {
       "id": "P07",
-      "arm": "baseline",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 370,
-      "success": true,
-      "chosen": [
-        "mcp__openviking__write"
-      ],
-      "error": null
-    },
-    {
-      "id": "P07",
       "arm": "governed",
-      "run": 3,
+      "run": 1,
       "rounds": 1,
       "tokens": 168,
       "success": true,
@@ -599,7 +599,19 @@
     {
       "id": "P08",
       "arm": "baseline",
-      "run": 2,
+      "run": 1,
+      "rounds": 1,
+      "tokens": 373,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "baseline",
+      "run": 3,
       "rounds": 1,
       "tokens": 373,
       "success": true,
@@ -623,19 +635,7 @@
     {
       "id": "P08",
       "arm": "baseline",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 373,
-      "success": true,
-      "chosen": [
-        "connection_peer_work"
-      ],
-      "error": null
-    },
-    {
-      "id": "P08",
-      "arm": "baseline",
-      "run": 3,
+      "run": 2,
       "rounds": 1,
       "tokens": 373,
       "success": true,
@@ -694,18 +694,6 @@
     },
     {
       "id": "P09",
-      "arm": "governed",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 175,
-      "success": true,
-      "chosen": [
-        "blender_rt_worker"
-      ],
-      "error": null
-    },
-    {
-      "id": "P09",
       "arm": "baseline",
       "run": 3,
       "rounds": 1,
@@ -719,7 +707,7 @@
     {
       "id": "P09",
       "arm": "governed",
-      "run": 2,
+      "run": 1,
       "rounds": 1,
       "tokens": 175,
       "success": true,
@@ -729,14 +717,14 @@
       "error": null
     },
     {
-      "id": "P10",
-      "arm": "baseline",
-      "run": 1,
+      "id": "P09",
+      "arm": "governed",
+      "run": 2,
       "rounds": 1,
-      "tokens": 371,
+      "tokens": 175,
       "success": true,
       "chosen": [
-        "task_board_create"
+        "blender_rt_worker"
       ],
       "error": null
     },
@@ -755,6 +743,18 @@
     {
       "id": "P10",
       "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 371,
+      "success": true,
+      "chosen": [
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "baseline",
       "run": 3,
       "rounds": 1,
       "tokens": 371,
@@ -767,7 +767,7 @@
     {
       "id": "P10",
       "arm": "baseline",
-      "run": 2,
+      "run": 1,
       "rounds": 1,
       "tokens": 371,
       "success": true,
@@ -779,26 +779,24 @@
     {
       "id": "P10",
       "arm": "governed",
-      "run": 1,
-      "rounds": 2,
-      "tokens": 226,
-      "success": false,
+      "run": 2,
+      "rounds": 1,
+      "tokens": 122,
+      "success": true,
       "chosen": [
-        "read",
-        "write"
+        "task_board_create"
       ],
       "error": null
     },
     {
       "id": "P10",
       "arm": "governed",
-      "run": 2,
-      "rounds": 2,
-      "tokens": 226,
-      "success": false,
+      "run": 1,
+      "rounds": 1,
+      "tokens": 122,
+      "success": true,
       "chosen": [
-        "read",
-        "write"
+        "task_board_create"
       ],
       "error": null
     },
@@ -806,12 +804,11 @@
       "id": "P10",
       "arm": "governed",
       "run": 3,
-      "rounds": 2,
-      "tokens": 226,
-      "success": false,
+      "rounds": 1,
+      "tokens": 122,
+      "success": true,
       "chosen": [
-        "read",
-        "write"
+        "task_board_create"
       ],
       "error": null
     }
@@ -825,9 +822,9 @@
     },
     "governed": {
       "n": 30,
-      "success": 0.9,
-      "rounds": 1.1,
-      "tokens": 194
+      "success": 1,
+      "rounds": 1,
+      "tokens": 183
     }
   }
 }

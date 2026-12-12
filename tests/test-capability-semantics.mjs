@@ -273,3 +273,24 @@ console.log('PASS ⑤ successful tools gain priority while repeatedly failing to
   )
   console.log('PASS ⑧ group origin/evidence reach the panel without affecting selection')
 }
+
+// ⑨ 中文「任务看板」意图能命中 task_board_create（2026-12-12，P10 回归）
+{
+  const boardSchemas = [
+    { name: 'task_board_create', description: 'Create a task board task (task / board / todo)', parameters: { type: 'object', properties: {}, additionalProperties: false } },
+    { name: 'read', description: 'Read a workspace file', parameters: { type: 'object', properties: {}, additionalProperties: false } },
+    { name: 'write', description: 'Write a workspace file', parameters: { type: 'object', properties: {}, additionalProperties: false } },
+    { name: 'pwsh', description: 'Run a PowerShell command', parameters: { type: 'object', properties: {}, additionalProperties: false } },
+  ]
+  const boardCatalog = buildCatalog(boardSchemas)
+  const boardCapabilities = buildCapabilityCatalog(boardCatalog)
+  const boardGroups = buildCapabilityGroups(boardCapabilities)
+  const selected = selectActiveTools({
+    available: boardCatalog, governanceTools: [], baselineTools: [], protectedTools: ['read'], hiddenTools: [],
+    maxActiveTools: 5, taskText: '在任务看板里新建一个任务，安排后续测试',
+    capabilities: boardCapabilities, capabilityGroups: boardGroups,
+    capabilityOptions: { enabled: true, autoGroup: true, smartSelection: true, maxGroupTools: 4 },
+  })
+  assert.ok(selected.includes('task_board_create'), '任务看板意图没有选中 task_board_create：' + selected.join(','))
+  console.log('PASS ⑨ Chinese task-board intent selects task_board_create')
+}
