@@ -1,3 +1,5 @@
+// 测试固定为独立 `dsh web` 实例：清掉宿主继承的 Electron 标记，避免被判定为桌面端托管。
+delete process.env.ELECTRON_RUN_AS_NODE
 // 非 win32 平台守卫测试（2026-09-29 改错）——「一键框架升级/回滚」在非 Windows 上必须**明确拒绝**，
 // 绝不"假成功"。
 //

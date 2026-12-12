@@ -1,3 +1,5 @@
+// 测试固定为独立 `dsh web` 实例：清掉宿主继承的 Electron 标记，避免被判定为桌面端托管。
+delete process.env.ELECTRON_RUN_AS_NODE
 // 框架升级适配逻辑验证：备份快照 + 版本变化检测 + 补丁状态
 import { syncBuiltinESMExports } from 'node:module'
 import childProcess from 'node:child_process'
