@@ -110,6 +110,17 @@ const STALE_LOCK = [
   })
   check('★ diffLockfile：specifier 相同但**钉住的版本不满足清单**也算陈旧（version-mismatch）',
     versionOnly.versionMismatch.length === 1 && versionOnly.upToDate === false, JSON.stringify(versionOnly.versionMismatch))
+  const peerLock = (spec, installed = '1.2.3') => diffLockfile({
+    manifestText: JSON.stringify({ dependencies: { x: spec } }),
+    lockText: `importers:\n  .:\n    dependencies:\n      x:\n        specifier: '${spec}'\n        version: 1.2.3(@scope/peer@2.0.0)(other@3.0.0)\n`,
+    installed: { x: installed },
+  })
+  const peers = peerLock('^1.2.0')
+  check('pnpm 的 peer 后缀不应导致版本不满足或磁盘漂移，诊断保留原值',
+    peers.upToDate && peers.drift.length === 0 && peers.deps[0].lockVersion === '1.2.3(@scope/peer@2.0.0)(other@3.0.0)')
+  check('忽略 peer 后缀后仍能识别真正的版本不满足和漂移',
+    peerLock('^2.0.0').versionMismatch.length === 1 && peerLock('^1.2.0', '1.2.4').drift.length === 1)
+  check('通配版本也参与范围匹配', specSatisfiedBy('*', '1.2.3') && specSatisfiedBy('x', '1.2.3') && !specSatisfiedBy('*', 'invalid'))
   const drift = diffLockfile({ manifestText: MANIFEST, lockText: STALE_LOCK, installed: { 'left-pad': '1.2.0' } })
   check('diffLockfile：磁盘上装的版本 != lock 钉住的版本 → drift（"装了但没写进 lock"）',
     drift.drift.length === 1 && drift.drift[0].name === 'left-pad' && drift.drift[0].installed === '1.2.0', JSON.stringify(drift.drift))

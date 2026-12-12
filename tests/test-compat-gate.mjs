@@ -36,6 +36,24 @@ eq('~1.2.0 includes 1.2.9', semverRangeMatch('1.2.9', '~1.2.0'), true)
 eq('~1.2.0 excludes 1.3.0', semverRangeMatch('1.3.0', '~1.2.0'), false)
 eq('1.2.3-rc.1 excluded by ^1.2.0', semverRangeMatch('1.2.3-rc.1', '^1.2.0'), false)
 eq('^1.2.0 includes 1.9.0', semverRangeMatch('1.9.0', '^1.2.0'), true)
+for (const [version, range, expected] of [
+  ['0.2.2', '0.2.x', true], ['0.3.0', '0.2.*', false], ['1.8.4', '1.X', true],
+  ['0.2.2', '0.2', true], ['0.2.2', '= 0.2', true], ['0.2.2', '<=0.2', true],
+  ['0.2.2', '>0.2', false], ['0.3.0', '>0.2', true], ['0.2.0', '<0.2', false],
+  ['0.2.2', '^0', true], ['1.0.0', '^0', false], ['0.0.5', '^0.0', true],
+  ['0.1.0', '^0.0', false], ['0.0.6', '^0.0.5', false],
+  ['0.2.2', '>= 0.2.0 < 0.3.0', true], ['0.3.0', '>= 0.2.0, < 0.3.0', false],
+  ['0.2.2', '0.2.0 - 0.2.2', true], ['0.2.4', '0.1 - 0.2', true], ['0.3.0', '0.1 - 0.2', false],
+  ['0.2.2-rc.5', '>=0.2.2-rc.1 <0.2.2', true], ['0.2.2-rc.5', '>=0.2.2-rc.6 <0.2.2', false],
+  ['0.2.3-rc.5', '>=0.2.2-rc.1 <0.3.0', false], ['0.2.2-rc.5', '*', false],
+  ['0.2.2-rc.5', '>=0.2.2-rc.6 || <0.2.2', false],
+  ['0.2.2', '>=0.3.0 || invalid', false], ['0.2.2', '0.2.2oops', false],
+  ['0.2.2', '0.1.x || >= 0.2.0, < 0.3.0', true], ['0.2.2+build.1', '0.2.2+build.2', true],
+]) eq(`${version} satisfies ${range}`, semverRangeMatch(version, range), expected)
+eq('declared 0.2.x accepts a patch release candidate', checkPluginFrameworkCompat({ engines: { dsh: '0.2.x' } }, '0.2.2-rc.5').decision, 'pass')
+eq('declared 0.2.x still rejects 0.3.x', checkPluginFrameworkCompat({ engines: { dsh: '0.2.x' } }, '0.3.0-rc.1').decision, 'fail')
+eq('dependency with a bounded prerelease range', checkPluginFrameworkCompat({ peerDependencies: { '@deepseek-ai/dsh': '>=0.2.2-rc.1 <0.2.2' } }, '0.2.2-rc.5').decision, 'unknown')
+eq('non-registry dependency is not evidence of incompatibility', checkPluginFrameworkCompat({ dependencies: { '@deepseek-ai/dsh': 'workspace:*' } }, '0.2.2').decision, 'unknown')
 eq('check fail on old dsh-settings range', checkPluginFrameworkCompat({ dependencies: { '@deepseek-ai/dsh-settings': '^0.1.1-rc.2' } }, '0.1.2-rc.1').decision, 'fail')
 eq('check unknown when range satisfied', checkPluginFrameworkCompat({ dependencies: { '@deepseek-ai/dsh-settings': '^0.1.2-rc.1' } }, '0.1.2-rc.1').decision, 'unknown')
 eq('check pass on declared engines', checkPluginFrameworkCompat({ dsh: { engines: { framework: '>=0.1.2' } } }, '0.1.2-rc.1').decision, 'pass')

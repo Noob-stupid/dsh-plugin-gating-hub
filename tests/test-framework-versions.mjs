@@ -37,6 +37,23 @@ const check = (label, cond, extra) => {
 
 // ── ① helper：候选列表 ───────────────────────────────────────────────────────
 const { frameworkUpgradeCandidates } = await import('../lib/server/infra/semver.js')
+const { resolveFrameworkUpgradePlan } = await import('../lib/server/domain/framework.js')
+
+// 镜像的 dist-tags 可能滞后、重名或指向未收录的版本。默认目标也必须是列表里的升级。
+const planFor = (current, tags, published = Object.values(tags)) => resolveFrameworkUpgradePlan({
+	current,
+	fetchJson: async () => ({ 'dist-tags': tags, versions: Object.fromEntries(published.map((v) => [v, {}])) }),
+})
+const olderBeta = await planFor('0.2.2-rc.1', { latest: '0.2.2-beta.9' })
+check('beta.9 低于 rc.1，不能在候选为空时提示降级', olderBeta.versions.length === 0 && olderBeta.target === null)
+const newerRc = await planFor('0.2.2-beta.9', { latest: '0.2.2-beta.9', next: '0.2.2-rc.1' })
+check('rc.1 高于 beta.9，预发布序号不能覆盖渠道顺序', newerRc.target === '0.2.2-rc.1')
+const aliases = await planFor('0.2.1', { next: '0.2.2', latest: '0.2.2' })
+check('同版多标签时 latest 优先，与默认项一致', aliases.versions[0]?.channel === 'latest' && aliases.versions[0]?.isLatest && aliases.tagDefault === aliases.target)
+const staleTag = await planFor('0.2.1', { latest: '0.3.0', next: '0.2.2' }, ['0.2.2'])
+check('latest 缺失于注册表版本列表时回退到已发布的 next', staleTag.target === '0.2.2')
+check('没有已发布的目标时不自动升级', (await planFor('0.2.1', { latest: '0.3.0' }, [])).target === null)
+check('latest 仍优先于更新的 next', (await planFor('0.2.1', { latest: '0.2.2', next: '0.3.0-rc.1' })).target === '0.2.2')
 
 const META = {
 	'dist-tags': { latest: '0.1.5-rc.3', next: '0.1.7-rc.1', alpha: '0.1.7-alpha.2' },
@@ -97,6 +114,16 @@ const call = async (method, path, body) => {
 	try { json = r.body === null || r.body === undefined ? null : JSON.parse(r.body) } catch {}
 	return { status: r.status, json, raw: r.body }
 }
+
+// 固定元数据覆盖真实检查路由，镜像不可达时也能验证默认目标和候选列表一致。
+const { routeFrameworkCheck } = await import('../lib/server/routes/framework.js')
+const preview = fakeRes()
+await routeFrameworkCheck({}, preview, {
+	ctx, body: { refresh: true },
+	deps: { fetchJson: async () => ({ ...META, 'dist-tags': { latest: '0.1.5-beta.9', next: '0.1.5-rc.3' } }) },
+})
+const checked = JSON.parse(preview.body)
+check('/framework-check 跳过老 beta，返回候选内的 next', checked.target === '0.1.5-rc.3' && checked.versions.some((v) => v.version === checked.target))
 
 const chk = await call('POST', '/plugin-console/framework-check', { refresh: true })
 check('/framework-check 返回 200', chk.status === 200, `status=${chk.status}`)
