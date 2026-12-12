@@ -92,7 +92,7 @@ async function worker() {
       const firstOk = task.expected.every((name) => chosen.includes(name)) && chosen.every((name) => visible.includes(name))
       if (!firstOk) {
         rounds = 2
-        const search = searchCatalog(catalog, task.text, 10).map((entry) => entry.name)
+        const search = searchCatalog(catalog, task.text, 10).items.map((entry) => entry.name)
         const second = await ask(task, visible, search)
         tokens += second.tokens
         chosen = second.tools

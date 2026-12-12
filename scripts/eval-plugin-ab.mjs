@@ -29,6 +29,10 @@ const defs = [
   ['mcp__openviking__write', '写入 OpenViking 长期记忆', 'memory'],
   ['connection_send', '向另一个会话发送消息', 'connection'],
   ['connection_card_tool', '读取连接卡片', 'connection'],
+  ['connection_peer_work', '查看其他会话当前在改什么、进行到哪一步', 'connection'],
+  ['hw_set_occlusion', '遮挡或移开 PIR 器件并把影响沿实际接线传导到联网设备', 'hardware'],
+  ['hw_network_set_reading', '设置联网设备的物理读数并等待上报', 'hardware'],
+  ['task_board_create', '创建任务看板任务（看板 / 待办 / 任务安排）', 'taskboard'],
   ['plugin_manager', '列出/启用/禁用/安装 profile 插件', 'plugin'],
   ['skill', '加载一个技能说明', 'skill'],
   ['blender_rt_worker', '执行 Blender 无头会话代码', 'blender'],
@@ -49,6 +53,13 @@ const TASKS = [
   { id: 'P01', text: '检查当前虚拟装配里 PIR 传感器接到 ESP32 的哪些脚，并给出接线结论', expected: ['hw_get_assembly'] },
   { id: 'P02', text: '从长期记忆里检索上次关于发布流程的结论，并引用对应记忆文件', expected: ['mcp__openviking__search', 'mcp__openviking__read'] },
   { id: 'P03', text: '列出当前 profile 已安装的插件并检查是否有可更新项', expected: ['plugin_manager'] },
+  { id: 'P04', text: '遮挡接在 GPIO23 的 PIR，验证联网设备读数是否沿接线变化', expected: ['hw_set_occlusion'] },
+  { id: 'P05', text: '在虚拟硬件上运行这个项目仿真并查看日志', expected: ['hw_run_simulation'] },
+  { id: 'P06', text: '把这个软硬件项目图纸保存下来，之后要能重新导入', expected: ['hw_save_project'] },
+  { id: 'P07', text: '把这次发布结论写入长期记忆，方便以后检索', expected: ['mcp__openviking__write'] },
+  { id: 'P08', text: '看看对端会话现在在改哪些文件、进行到哪一步', expected: ['connection_peer_work'] },
+  { id: 'P09', text: '在 Blender 无头会话里执行一段 Python 脚本并返回结果', expected: ['blender_rt_worker'] },
+  { id: 'P10', text: '在任务看板里新建一个任务，安排后续测试', expected: ['task_board_create'] },
 ]
 function router(taskText) {
   return selectActiveTools({
@@ -58,6 +69,7 @@ function router(taskText) {
   })
 }
 for (const t of TASKS) console.error(t.id, 'governed=', router(t.text).join(','))
+if (process.env.DRY === '1') process.exit(0)
 
 function toolList(names) {
   return names.map((name) => '- ' + name + ': ' + (catalog.get(name)?.description ?? '')).join('\n')
@@ -97,7 +109,7 @@ async function worker() {
       tokens += first.tokens; chosen = first.tools
       if (!item.task.expected.every((n) => chosen.includes(n))) {
         rounds = 2
-        const search = searchCatalog(catalog, item.task.text, 10).map((e) => e.name)
+        const search = searchCatalog(catalog, item.task.text, 10).items.map((entry) => entry.name)
         const second = await ask(item.task, visible, search)
         tokens += second.tokens; chosen = second.tools
       }

@@ -11,7 +11,7 @@
 ## 后续已补（2026-12-12）
 
 - 已接最小 Agent runner（`scripts/eval-agent-tasks.mjs`），T05/T09/T12 各跑 3 次：**9/9 通过**；
-- 另做了插件域**工具选择** A/B（`scripts/eval-plugin-ab.mjs`）：baseline 309 → governed 160 prompt tokens（−48.2%），成功率/轮数不变；
+- 另做了插件域**工具选择** A/B（`scripts/eval-plugin-ab.mjs`，10 个任务）：baseline 374 → governed 194 prompt tokens（−48.1%），但成功率 100% → 90%（P10 任务看板 3/3 失败），轮数 1.00 → 1.10；
 - 完整结果见 [eval-first-round-20261212.md](eval-first-round-20261212.md)。
 
 ## 仍然没做

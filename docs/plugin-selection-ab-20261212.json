@@ -21,15 +21,64 @@
       "expected": [
         "plugin_manager"
       ]
+    },
+    {
+      "id": "P04",
+      "text": "遮挡接在 GPIO23 的 PIR，验证联网设备读数是否沿接线变化",
+      "expected": [
+        "hw_set_occlusion"
+      ]
+    },
+    {
+      "id": "P05",
+      "text": "在虚拟硬件上运行这个项目仿真并查看日志",
+      "expected": [
+        "hw_run_simulation"
+      ]
+    },
+    {
+      "id": "P06",
+      "text": "把这个软硬件项目图纸保存下来，之后要能重新导入",
+      "expected": [
+        "hw_save_project"
+      ]
+    },
+    {
+      "id": "P07",
+      "text": "把这次发布结论写入长期记忆，方便以后检索",
+      "expected": [
+        "mcp__openviking__write"
+      ]
+    },
+    {
+      "id": "P08",
+      "text": "看看对端会话现在在改哪些文件、进行到哪一步",
+      "expected": [
+        "connection_peer_work"
+      ]
+    },
+    {
+      "id": "P09",
+      "text": "在 Blender 无头会话里执行一段 Python 脚本并返回结果",
+      "expected": [
+        "blender_rt_worker"
+      ]
+    },
+    {
+      "id": "P10",
+      "text": "在任务看板里新建一个任务，安排后续测试",
+      "expected": [
+        "task_board_create"
+      ]
     }
   ],
   "results": [
     {
       "id": "P01",
       "arm": "baseline",
-      "run": 2,
+      "run": 3,
       "rounds": 1,
-      "tokens": 313,
+      "tokens": 380,
       "success": true,
       "chosen": [
         "hw_get_assembly"
@@ -41,7 +90,7 @@
       "arm": "baseline",
       "run": 1,
       "rounds": 1,
-      "tokens": 313,
+      "tokens": 380,
       "success": true,
       "chosen": [
         "hw_get_assembly"
@@ -51,33 +100,9 @@
     {
       "id": "P01",
       "arm": "baseline",
-      "run": 3,
-      "rounds": 1,
-      "tokens": 313,
-      "success": true,
-      "chosen": [
-        "hw_get_assembly"
-      ],
-      "error": null
-    },
-    {
-      "id": "P01",
-      "arm": "governed",
       "run": 2,
       "rounds": 1,
-      "tokens": 177,
-      "success": true,
-      "chosen": [
-        "hw_get_assembly"
-      ],
-      "error": null
-    },
-    {
-      "id": "P01",
-      "arm": "governed",
-      "run": 3,
-      "rounds": 1,
-      "tokens": 177,
+      "tokens": 380,
       "success": true,
       "chosen": [
         "hw_get_assembly"
@@ -89,7 +114,31 @@
       "arm": "governed",
       "run": 1,
       "rounds": 1,
-      "tokens": 177,
+      "tokens": 223,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 223,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 223,
       "success": true,
       "chosen": [
         "hw_get_assembly"
@@ -101,20 +150,7 @@
       "arm": "baseline",
       "run": 2,
       "rounds": 1,
-      "tokens": 309,
-      "success": true,
-      "chosen": [
-        "mcp__openviking__search",
-        "mcp__openviking__read"
-      ],
-      "error": null
-    },
-    {
-      "id": "P02",
-      "arm": "baseline",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 309,
+      "tokens": 376,
       "success": true,
       "chosen": [
         "mcp__openviking__search",
@@ -127,7 +163,33 @@
       "arm": "baseline",
       "run": 3,
       "rounds": 1,
-      "tokens": 309,
+      "tokens": 376,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 376,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 174,
       "success": true,
       "chosen": [
         "mcp__openviking__search",
@@ -166,32 +228,7 @@
       "arm": "baseline",
       "run": 1,
       "rounds": 1,
-      "tokens": 306,
-      "success": true,
-      "chosen": [
-        "plugin_manager"
-      ],
-      "error": null
-    },
-    {
-      "id": "P02",
-      "arm": "governed",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 174,
-      "success": true,
-      "chosen": [
-        "mcp__openviking__search",
-        "mcp__openviking__read"
-      ],
-      "error": null
-    },
-    {
-      "id": "P03",
-      "arm": "governed",
-      "run": 1,
-      "rounds": 1,
-      "tokens": 128,
+      "tokens": 373,
       "success": true,
       "chosen": [
         "plugin_manager"
@@ -203,7 +240,7 @@
       "arm": "baseline",
       "run": 2,
       "rounds": 1,
-      "tokens": 306,
+      "tokens": 373,
       "success": true,
       "chosen": [
         "plugin_manager"
@@ -215,7 +252,7 @@
       "arm": "baseline",
       "run": 3,
       "rounds": 1,
-      "tokens": 306,
+      "tokens": 373,
       "success": true,
       "chosen": [
         "plugin_manager"
@@ -225,7 +262,7 @@
     {
       "id": "P03",
       "arm": "governed",
-      "run": 2,
+      "run": 1,
       "rounds": 1,
       "tokens": 128,
       "success": true,
@@ -243,22 +280,554 @@
       "success": true,
       "chosen": [
         "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 128,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 377,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_network_set_reading",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 377,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 240,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 377,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_network_set_reading",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 240,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 240,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 370,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 370,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 213,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 213,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 370,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 213,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 372,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 372,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 372,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 215,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 215,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 215,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 370,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 370,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 168,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 168,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 370,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 168,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 373,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 173,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 373,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 373,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 173,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 173,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 375,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 375,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 175,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 375,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 175,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "baseline",
+      "run": 1,
+      "rounds": 1,
+      "tokens": 371,
+      "success": true,
+      "chosen": [
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 175,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "baseline",
+      "run": 3,
+      "rounds": 1,
+      "tokens": 371,
+      "success": true,
+      "chosen": [
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "baseline",
+      "run": 2,
+      "rounds": 1,
+      "tokens": 371,
+      "success": true,
+      "chosen": [
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "governed",
+      "run": 1,
+      "rounds": 2,
+      "tokens": 226,
+      "success": false,
+      "chosen": [
+        "read",
+        "write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "governed",
+      "run": 2,
+      "rounds": 2,
+      "tokens": 226,
+      "success": false,
+      "chosen": [
+        "read",
+        "write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "governed",
+      "run": 3,
+      "rounds": 2,
+      "tokens": 226,
+      "success": false,
+      "chosen": [
+        "read",
+        "write"
       ],
       "error": null
     }
   ],
   "summary": {
     "baseline": {
-      "n": 9,
+      "n": 30,
       "success": 1,
       "rounds": 1,
-      "tokens": 309
+      "tokens": 374
     },
     "governed": {
-      "n": 9,
-      "success": 1,
-      "rounds": 1,
-      "tokens": 160
+      "n": 30,
+      "success": 0.9,
+      "rounds": 1.1,
+      "tokens": 194
     }
   }
 }
