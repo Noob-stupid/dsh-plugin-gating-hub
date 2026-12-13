@@ -26,6 +26,7 @@ jobs:
       - run: npm install --global pnpm@11.25.0 --ignore-scripts
       - run: node tests/test-clean-profile.mjs
       - run: node tests/test-watchdog-ui-probe.mjs
+      - run: node tests/test-core-alignment.mjs
 
   test:
     runs-on: ubuntu-latest
