@@ -184,6 +184,16 @@ import { clusterTraces, projectCountsForTools } from '../lib/server/agent/projec
 {
   const { createTelemetry } = await import('../lib/server/agent/telemetry.js')
   const telemetry = createTelemetry({ maxEvents: 300 })
+  const agent = { id: 'fixture' }
+  telemetry.beginTask(agent, 'baseline')
+  telemetry.start({ agent, callId: 'a' })
+  telemetry.beginTask(agent, 'governed')
+  telemetry.start({ agent, callId: 'b' })
+  const b = telemetry.finish({ agent, callId: 'b' }, {})
+  const a = telemetry.finish({ agent, callId: 'a' }, {})
+  assert.equal(a.mode, 'baseline')
+  assert.equal(b.mode, 'governed')
+  assert.notEqual(a.episodeId, b.episodeId)
   for (let id = 0; id < 450; id++) telemetry.start({ callId: id })
   assert.equal(telemetry.finish({ callId: 0 }, {}).durationMs, null)
   for (let i = 0; i < 310; i++) {
