@@ -62,6 +62,7 @@ console.log('共享池           :', shared.join(',') || '(空)')
 console.log('观察区           :', candidates.join(',') || '(空)')
 
 const checks = [
+  ['自动聚类纯度达到 70% 且没有拆成大量单会话簇', purity >= 0.7 && clusters.length === new Set(labels).size],
   ['read 跨 4 项目入池', shared.includes('read')],
   ['web_search 跨 3 项目入池', shared.includes('web_search')],
   ['hw_edit_assembly 只在 A：留观察区', candidates.includes('hw_edit_assembly')],

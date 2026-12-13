@@ -180,3 +180,24 @@ import { clusterTraces, projectCountsForTools } from '../lib/server/agent/projec
   assert.deepEqual(sharedNames(null), [])
   console.log('PASS ⑦ single-occurrence trace does not form a group; empty input is safe')
 }
+
+{
+  const { createTelemetry } = await import('../lib/server/agent/telemetry.js')
+  const telemetry = createTelemetry({ maxEvents: 300 })
+  for (let id = 0; id < 450; id++) telemetry.start({ callId: id })
+  assert.equal(telemetry.finish({ callId: 0 }, {}).durationMs, null)
+  for (let i = 0; i < 310; i++) {
+    const cwd = process.cwd() + '/private-' + (i % 2)
+    const agent = { session: { header: { cwd } } }
+    telemetry.record({ kind: 'execute', tool: 'shared', agentId: 'id-' + i % 4, ...telemetry.finish({ agent, callId: i }, {}) })
+  }
+  const events = telemetry.recent(500)
+  assert.equal(events.length, 300)
+  assert.ok(!JSON.stringify(events).includes('private-') && !JSON.stringify(events).includes('projectKey'))
+  const traces = tracesFromEvents(events, { withProjects: true })
+  assert.equal(traces[0].projectKey, traces[2].projectKey)
+  assert.notEqual(traces[0].projectKey, traces[1].projectKey)
+  assert.deepEqual(clusterTraces(traces).clusters, [[0, 2], [1, 3]])
+  assert.equal(clusterTraces([['mail', 'search'], ['calendar', 'search'], ['z'], ['w']]).clusters.length, 4)
+  console.log('PASS bounded telemetry and private session fingerprints')
+}
