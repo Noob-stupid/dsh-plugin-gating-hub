@@ -433,6 +433,46 @@ await checkAsync('⑰ full-result artifacts are marked sensitive without exposin
   assert.equal('data' in result.results[0], false)
 })
 
+await checkAsync('单次 DAG 交接按会话和产物隔离，不导出完整结果', async () => {
+  const { mkdtempSync, rmSync, existsSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const { tmpdir } = await import('node:os')
+  const { armHandoff, receiveHandoff, cancelHandoff } = await import('../lib/server/agent/handoff.js')
+  const previous = process.env.DSH_HOME
+  const home = mkdtempSync(join(tmpdir(), 'dsh-handoff-'))
+  process.env.DSH_HOME = home
+  try {
+    const runtime = makeRuntime()
+    const config = { name: 'plugin_console_transfer', description: 'test', mode: 'dag', inputs: {},
+      steps: [{ id: 'one', tool: 'read_issue', args: {}, requires: [], produces: { data: 'value', raw: 'result' } }] }
+    const tool = createCompositeTool(runtime, config)
+    const input = { from: 'agent-1', to: 'agent-2', composite: config.name, step: 'one', field: 'data', confirmed: true }
+    await tool.execute({}, exec())
+    assert.equal(existsSync(join(home, 'plugin-console', 'handoffs')), false)
+    assert.throws(() => armHandoff({ ...input, confirmed: false }))
+    const a = armHandoff(input)
+    assert.throws(() => armHandoff(input), /EEXIST/)
+    await tool.execute({}, { ...exec(), agent: { id: 'another' } })
+    assert.throws(() => receiveHandoff(a.ticket, input.to), /ENOENT/)
+    await tool.execute({}, exec())
+    assert.throws(() => receiveHandoff(a.ticket, 'another'), /Destination mismatch/)
+    assert.deepEqual(receiveHandoff(a.ticket, input.to), { ok: true })
+    assert.throws(() => receiveHandoff(a.ticket, input.to), /ENOENT/)
+    const b = armHandoff({ ...input, field: 'raw' })
+    assert.equal((await tool.execute({}, exec())).ok, true)
+    assert.match(runtime.lastError, /Ineligible/)
+    assert.throws(() => receiveHandoff(b.ticket, input.to), /ENOENT/)
+    cancelHandoff({ ...input, ...b })
+    const c = armHandoff(input)
+    await tool.execute({}, exec())
+    assert.throws(() => receiveHandoff(c.ticket, input.to, Date.now() + 86400001), /Expired/)
+  } finally {
+    if (previous === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = previous
+    rmSync(home, { recursive: true, force: true })
+  }
+})
+
 await checkAsync('⑱ DAG cancellation is bounded when a sibling never settles', async () => {
   const runtime = makeRuntime()
   runtime.tools.register({
