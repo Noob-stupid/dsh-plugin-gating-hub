@@ -211,6 +211,19 @@ console.log('\n=== ④ 批量清理：只清 stale，真 pending 与 adopted 一
   check('没有可清理时零写盘（文件字节保持不变）', sha256(PENDING_FILE) === sha)
 }
 
+console.log('\n=== ④b 全部删除：清空记录，补丁与插件逐字节不变 ===')
+{
+  writeFixture()
+  const patchBefore = { sha: sha256(PATCH_FILE), stat: statOf(PATCH_FILE) }
+  const r = await call('POST', '/plugin-console/compat-gate', { action: 'forget-all' })
+  check('POST {action:forget-all} → 200 且删掉全部 24 条', r.status === 200 && r.json?.removedCount === 24, `status=${r.status} removed=${r.json?.removedCount}`)
+  check('全部删除后记录文件 pending 为空', readFixture().pending.length === 0, JSON.stringify(readFixture().pending?.length))
+  check('全部删除也留了备份', typeof r.json?.backup === 'string' && existsSync(r.json.backup), String(r.json?.backup))
+  check('补丁文件一个字节都没动', sha256(PATCH_FILE) === patchBefore.sha && statOf(PATCH_FILE).mtimeMs === patchBefore.stat.mtimeMs)
+  const again = await call('POST', '/plugin-console/compat-gate', { action: 'forget-all' })
+  check('空记录再点全部删除：changed:false 且零写盘', again.status === 200 && again.json?.changed === false && again.json?.removedCount === 0)
+}
+
 console.log('\n=== ⑤ 坏文件：读降级为空结构，删除**拒绝覆盖**（保住用户数据）===')
 {
   const broken = '{ 这不是 JSON '

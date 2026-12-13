@@ -572,6 +572,33 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   check('without sessionId the first non-legacy agent is used', fallback.selectedSessionId === 'sess-full', String(fallback.selectedSessionId))
 }
 
+{
+  // 采纳 merge 提议：路由应把并集组写入配置，且采纳后同一提议不再出现。
+  const { routeToolGovernanceGroupAdopt } = await import('../lib/server/routes/tool-governance.js')
+  const { ctx } = createHarness()
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+  updateToolGovernanceConfig(ctx, {
+    capabilitySemantics: { autoGroup: false },
+    capabilityGroups: [
+      { id: 'custom:a', label: 'A', members: ['tool_1', 'tool_2', 'tool_3'] },
+      { id: 'custom:b', label: 'B', members: ['tool_2', 'tool_3', 'tool_4'] },
+    ],
+  })
+  const state = getToolGovernanceState()
+  const merge = (state.groupProposals ?? []).find((item) => item.kind === 'merge')
+  check('custom groups with overlap produce a merge proposal', merge !== undefined, JSON.stringify((state.groupProposals ?? []).map((p) => p.kind + ':' + p.id)))
+  let result = null
+  if (merge) {
+    const res = { writeHead(code) { this.code = code }, end() {} }
+    await routeToolGovernanceGroupAdopt({}, res, { ctx, body: { proposalId: merge.id, label: 'AB' } })
+    result = { code: res.code, groups: getToolGovernanceState().config.capabilityGroups, proposals: getToolGovernanceState().groupProposals ?? [] }
+  }
+  check('merge proposal adopt route writes the union group', result?.code === 200 && result.groups.some((group) => group.label === 'AB' && group.members.join(',') === 'tool_1,tool_2,tool_3,tool_4'), JSON.stringify(result?.groups))
+  check('adopted merge proposal does not come back', result !== null && !result.proposals.some((item) => item.id === merge.id), JSON.stringify((result?.proposals ?? []).map((p) => p.id)))
+  updateToolGovernanceConfig(ctx, { capabilityGroups: [], capabilitySemantics: { autoGroup: true } })
+  dispose()
+}
+
 stopToolGovernance()
 rmSync(home, { recursive: true, force: true })
 console.log(failed === 0 ? '\nALL PASS' : `\n${failed} FAILED`)
