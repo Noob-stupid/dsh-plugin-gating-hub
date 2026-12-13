@@ -293,6 +293,12 @@ jobs:
           node tests/test-framework-diagnosis.mjs
           node tests/test-tool-governance.mjs
           node tests/test-capability-semantics.mjs
+          node tests/test-plugin-evaluation.mjs
+          node tests/test-task-evidence.mjs
+          node tests/test-shared-pool.mjs
+          node scripts/eval-replay.mjs
+          node scripts/eval-plugin-ab.mjs
+          node scripts/eval-agent-matrix.mjs
           node tests/test-tool-planner.mjs
           node tests/test-auto-plan.mjs
           node tests/test-rollout.mjs
