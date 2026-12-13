@@ -431,5 +431,34 @@ await checkAsync('工具执行后只在对应条目给“建议标记完成”�
     { content: '导出 GLB', status: 'completed' },
   ])
 })
+await checkAsync('模式只按当前会话显示：别的会话 compat 不把本会话染成兼容', async () => {
+  const backupAgents = state.agents
+  const backupMode = state.mode
+  try {
+    state.mode = 'compat'
+    state.agents = [
+      { id: 's-live', selected: true, mode: 'full', legacySession: false, activeTools: [], recentTools: [], activatedTools: [], availableCount: 1, activeCount: 0, todos: [] },
+      { id: 's-old', selected: false, mode: 'compat', legacySession: true, activeTools: [], recentTools: [], activatedTools: [], availableCount: 1, activeCount: 0, todos: [] },
+    ]
+    let panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+    panel.clickProp('data-tool-govern-toggle')
+    for (let tick = 0; tick < 4; tick += 1) await new Promise((resolve) => setImmediate(resolve))
+    let flat = panel.view()
+    assert.equal(flat.nodes.some((node) => node.props?.['data-tool-govern-compat'] === 'true'), false, '本会话 full 却显示了兼容提示')
+    assert.equal(flat.buttons.some((button) => button.props?.['data-session-upgrade'] === 'true'), false, '本会话 full 却出现了升级按钮')
+    state.agents[0].mode = 'compat'
+    state.agents[0].legacySession = true
+    panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+    panel.clickProp('data-tool-govern-toggle')
+    for (let tick = 0; tick < 4; tick += 1) await new Promise((resolve) => setImmediate(resolve))
+    flat = panel.view()
+    assert.ok(flat.nodes.some((node) => node.props?.['data-tool-govern-compat'] === 'true'), '本会话 compat 却没有兼容提示')
+    assert.ok(flat.buttons.some((button) => button.props?.['data-session-upgrade'] === 'true'), '本会话 compat 却没有升级按钮')
+  } finally {
+    state.mode = backupMode
+    state.agents = backupAgents
+  }
+})
+
 console.log(`\n${passed} passed`)
 process.exit(process.exitCode ?? 0)

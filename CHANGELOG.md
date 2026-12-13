@@ -9,6 +9,7 @@ All notable changes to dsh-plugin-hub.
   - `restrict()` 的错误文案兼容 `unknown inherited tool`；拿不到 scoped ctx 时如实回退为「未收窄」，不再谎报可见面。
   - 治理工具与组合工具全部走同一份 include 注册表；关闭治理/旧会话时对每个 Agent 隐藏，不产生注册抖动。
 - **会话模式不再被插件重载打回 compat**：新增 `plugin-console/session-modes.json`，按框架版本记住每个会话的 full/compat；同框架重载沿用上次模式，只有框架换代才整体回落。面板在 compat 会话上提供「升级本会话」按钮（`POST /tool-governance/session-mode`，只影响当前会话）。
+- **模式提示按会话**：兼容提示/「升级本会话」只认当前选中的会话，不再因为别的旧会话是 compat 就把本会话也显示成兼容；升级后重载保持 full。
 - **TODO 联动补全**：计划步骤写成中文动作（组 label / capability / 工具前缀，认不出就“第 N 步”，不再甩 tool_7）；面板写入清单后给模型一次性 user 提醒（带稳定 id，只消费一次）；工具执行成功后只给“建议标记完成”，点击才改那一条，绝不自动写。
 - **选型优先级（同事复现包）**：按 `DSH工具选择实验复现包` 的批评修正 —— 显式 `activatedTools` 先占位，任务匹配在 `recentTools` 之前保留最多 4 个名额，`recentTools` 只取最近 2 个。复跑：原句 13/13、改写 7/13、显式硬件 3/3·6/6·9/9 保持、仅近期记录 3/8→7/8；9 个显式激活后只剩 3 个名额（12 上限的容量事实），反向记忆请求仍如实报 `deferred`，不再用 7/8 宣称生产力提升。复现包固化在 `eval/routing-repro/` + `tests/test-routing-repro.mjs`。
 - **会话绑定与权限**：面板改用官方 `uiSession.current`（主视图当前会话）绑定，不再靠遍历 `retainedBy` 猜；每个会话的权限（沙箱 + 审批 + 预设）单独解析，指定会话没有 Agent 时显示「未知」而不是退回部署默认。标题标签显示「会话 短id · 权限」，并新增「宿主权限」统计卡。
