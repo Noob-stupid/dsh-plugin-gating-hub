@@ -135,6 +135,10 @@ try {
   assert.equal(state.status, 'running')
   assert.equal(state.agents.length, 1)
   assert.ok(state.catalogCount >= 88, `catalogCount=${state.catalogCount}`)
+  const usage = state.schemaUsage
+  assert.ok(usage?.fullBytes > usage?.visibleBytes && usage.visibleBytes >= usage.reservedBytes)
+  assert.equal(usage.visibleBytes, ctx.tools.schemas(agent).reduce((bytes, tool) => bytes + Buffer.byteLength(JSON.stringify(tool.parameters ?? {})), 0))
+  console.log('MEASURE initial host fixture', JSON.stringify(usage))
 
   const agent2 = { id: 'host-smoke-agent-2' }
   scope2 = createScope(ctx, agent2)
