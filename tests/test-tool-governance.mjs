@@ -396,6 +396,28 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 }
 
 {
+  const { routeToolGovernanceGroupRename } = await import('../lib/server/routes/tool-governance.js')
+  const { ctx, agent, emit } = createHarness()
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+  const group = { id: 'custom:keep', label: 'test', members: ['tool_1'], origin: 'proposal', adoptedAt: 1 }
+  updateToolGovernanceConfig(ctx, { capabilityGroups: [group] })
+  emit('tools/result', { agent, callId: 'first', name: 'tool_1' }, { isError: true })
+  const sample = getToolGovernanceState().proposalUsage[0]
+  check('proposal activity counts results once', sample?.after.calls === 1 && sample.after.failures === 1 && sample.before.calls === 0)
+  const edit = async (members) => {
+    const res = { writeHead(code) { this.code = code }, end() {} }
+    await routeToolGovernanceGroupRename({}, res, { ctx, body: { id: group.id, label: group.label, previousMembers: group.members, members } })
+    return res.code
+  }
+  check('empty or unknown members cannot erase a group', await edit([]) === 400 && await edit(['not_installed']) === 400)
+  check('members saved, provenance kept and stale edit rejected', await edit(['tool_2', 'tool_3']) === 200
+    && await edit(['tool_4']) === 409 && getToolGovernanceState().config.capabilityGroups[0].members.join() === 'tool_2,tool_3'
+    && getToolGovernanceState().config.capabilityGroups[0].origin === 'proposal' && getToolGovernanceState().proposalUsage.length === 0)
+  updateToolGovernanceConfig(ctx, { capabilityGroups: [] })
+  dispose()
+}
+
+{
   const written = writeToolGovernanceConfig({ maxActiveTools: 2, hiddenTools: ['bad name'] })
   check('invalid config values return warnings', written.warnings.length >= 2 && written.config.maxActiveTools === 4, JSON.stringify(written.warnings))
   updateToolGovernanceConfig(configCtx, { enabled: false, maxActiveTools: 2, hiddenTools: ['bad name'] })

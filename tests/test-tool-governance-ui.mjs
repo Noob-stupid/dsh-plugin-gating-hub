@@ -61,7 +61,7 @@ const state = {
   error: null,
   conflicts: [],
   conflictCount: 0,
-  config: { enabled: true, maxActiveTools: 12, baselineTools: [], pinnedTools: [], hiddenTools: [], optimizeDescriptions: true, capabilitySemantics: { enabled: true, autoGroup: true, smartSelection: true, planningMode: 'suggest', rolloutPercent: 100, autoRollback: false, minConfidence: 0.65, maxGroupTools: 6 } },
+  config: { enabled: true, capabilityGroups: [{ id: 'custom:my-flow', label: '我的流程', members: ['one', 'two'] }], maxActiveTools: 12, baselineTools: [], pinnedTools: [], hiddenTools: [], optimizeDescriptions: true, capabilitySemantics: { enabled: true, autoGroup: true, smartSelection: true, planningMode: 'suggest', rolloutPercent: 100, autoRollback: false, minConfidence: 0.65, maxGroupTools: 6 } },
   catalogCount: 42,
   capabilityGroups: [
     { id: 'geoscience-modeling', label: '地球科学建模', confidence: 0.9, members: [{ name: 'water_model_optimizer' }, { name: 'spatial_grid_optimizer' }] },
@@ -89,6 +89,7 @@ function installHost() {
     if (path === '/plugin-console/tool-governance/state') return reply(state)
     if (path === '/plugin-console/tool-governance/plan') return reply({ ok: true, plan: samplePlan, state })
     if (path === '/plugin-console/tool-governance/config') return reply({ ...state, enabled: body.enabled, config: { ...state.config, ...body } })
+    if (path === '/plugin-console/tool-governance/group-rename') return reply({ ok: true, state })
     if (path === '/plugin-console/tool-governance/group-delete') {
       return reply({ ok: true, deleted: body.id, state })
     }
@@ -256,6 +257,21 @@ await checkAsync('④c 自定义协作组可导入，缺失成员给出包名', 
   // fake 词典返回 key 本身（不含占位符），所以这里只钉"走了缺失分支"；包名映射由 group-import 单测覆盖。
   assert.ok(String(note.props?.children ?? '').includes('toolGovernGroupImportMissing'), '缺失分支没有生效')
   assert.ok(panel.view().buttons.some((button) => button.props?.['data-market-jump'] !== undefined), '缺失成员没有「去市场」按钮')
+})
+
+await checkAsync('编辑协作组成员须明确保存', async () => {
+  const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+  panel.clickProp('data-tool-govern-toggle')
+  await new Promise((resolve) => setImmediate(resolve))
+  panel.clickProp('data-custom-fold')
+  panel.view().buttons.find((b) => b.props['data-edit-members']).props.onClick()
+  const start = fetchLog.length
+  panel.view().nodes.find((n) => n.props['data-member-tool'] === 'two').props.onChange()
+  assert.equal(fetchLog.length, start)
+  panel.click('toolGovernMemberSave')
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(fetchLog[start].body.members, ['one'])
+  assert.deepEqual(fetchLog[start].body.previousMembers, ['one', 'two'])
 })
 
 await checkAsync('④d 自定义协作组可删除（只删分组）', async () => {
