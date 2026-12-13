@@ -534,6 +534,13 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   const picked = buildToolGovernanceState(runtime, stored, [], 'sess-workspace')
   check('state follows the requested sessionId', picked.selectedSessionId === 'sess-workspace' && picked.hostPermission === 'workspace', JSON.stringify({ selected: picked.selectedSessionId, host: picked.hostPermission }))
   check('only the requested agent is marked selected', picked.agents.filter((item) => item.selected === true).map((item) => item.id).join(',') === 'sess-workspace', JSON.stringify(picked.agents.map((item) => [item.id, item.selected])))
+  const focused = runtime.agentStates.get('sess-workspace')
+  focused.available = new Map([['shown', { schemaBytes: 80 }], ['hidden', { schemaBytes: 120 }]])
+  focused.visibleNames = ['shown']
+  const usage = buildToolGovernanceState(runtime, stored, [], 'sess-workspace').schemaUsage
+  check('per-session schema byte reduction compares the same catalog', usage.visibleBytes === 80 && usage.fullBytes === 200 && usage.reduction === 60)
+  const gone = buildToolGovernanceState(runtime, stored, [], 'expired')
+  check('unknown session never borrows another session statistics or permissions', gone.schemaUsage === null && !gone.agents.some((a) => a.selected) && gone.hostPermission !== 'full')
   const fallback = buildToolGovernanceState(runtime, stored, [])
   check('without sessionId the first non-legacy agent is used', fallback.selectedSessionId === 'sess-full', String(fallback.selectedSessionId))
 }

@@ -295,5 +295,38 @@ await checkAsync('④ 工具治理面板有明确的开启/关闭按钮和状态
   assert.deepEqual(call.body, { enabled: !isOn })
 })
 
+await checkAsync('切换会话重新读取状态，晚到的旧响应不得覆盖新会话及其 Schema', async () => {
+  const { react, exports } = client
+  react.__reset()
+  react.__setRerender(null)
+  const original = globalThis.fetch
+  const effects = []
+  react.useEffect = (fn, deps) => { if (deps?.length === 1) effects.push(fn) }
+  const pending = new Map()
+  globalThis.fetch = (path) => new Promise((resolve) => pending.set(path, (data) => resolve({ ok: true, status: 200, json: async () => data })))
+  let id = 'first'
+  react.__setCurrent(() => exports.ToolGovernanceSection({ t, sessionId: id }))
+  try {
+    react.__render()
+    const cleanup = effects.shift()()
+    cleanup()
+    id = 'second/+'
+    react.__render()
+    effects.shift()()
+    const reply = (name, visibleBytes) => pending.get('/plugin-console/tool-governance/state?sessionId=' + encodeURIComponent(name))({
+      ...state, selectedSessionId: name,
+      agents: [{ id: 'other', availableCount: 121 }, { id: name, selected: true, activeCount: 3, availableCount: 9 }],
+      schemaUsage: { fullBytes: 1000, visibleBytes, reduction: 75 },
+    })
+    reply(id, 250)
+    await new Promise((resolve) => setImmediate(resolve))
+    reply('first', 999)
+    await new Promise((resolve) => setImmediate(resolve))
+    const flat = flatten(react.__render())
+    assert.ok(flat.texts.includes('3 / 9') && flat.texts.includes('250 B') && !flat.texts.includes('999 B'))
+    assert.equal(flat.nodes.find((n) => n.tag === 'progress')?.props.value, 75)
+  } finally { globalThis.fetch = original }
+})
+
 console.log(`\n${passed} passed`)
 process.exit(process.exitCode ?? 0)
