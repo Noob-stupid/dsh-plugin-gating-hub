@@ -259,6 +259,18 @@ await checkAsync('④c 自定义协作组可导入，缺失成员给出包名', 
   assert.ok(panel.view().buttons.some((button) => button.props?.['data-market-jump'] !== undefined), '缺失成员没有「去市场」按钮')
 })
 
+await checkAsync('关联视图单击分组只显示该组，清空后恢复', async () => {
+  const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+  panel.clickProp('data-tool-govern-toggle')
+  await new Promise((resolve) => setImmediate(resolve))
+  panel.click('toolGovernGraph')
+  assert.equal(panel.view().nodes.filter((node) => node.props['data-connection']).length, 2)
+  panel.click('我的流程')
+  assert.ok(!panel.view().texts.includes('地球科学建模'))
+  panel.click('toolGovernAll')
+  assert.ok(panel.view().texts.includes('地球科学建模'))
+})
+
 await checkAsync('编辑协作组成员须明确保存', async () => {
   const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
   panel.clickProp('data-tool-govern-toggle')
