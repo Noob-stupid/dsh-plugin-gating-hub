@@ -9,12 +9,15 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { externalTasks, gradeEvidence } from './task-evidence.mjs'
+import { evaluateGoldenTasks } from '../lib/server/agent/evaluator.js'
 import { spawnSync } from 'node:child_process'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = join(HERE, '..')
 const FIX = join(REPO, 'eval', 'task-cards', 'fixtures')
-const TASKS = ['T05', 'T09', 'T12', 'T18', 'T19']
+const REFERENCE = ['T05', 'T09', 'T12', 'T15', 'T16', 'T18', 'T19', 'T20']
+const TASKS = [...REFERENCE, ...externalTasks].sort()
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8').replace(/^\uFEFF/u, ''))
 const ok = (name, cond, detail) => ({ name, ok: cond === true, detail: detail ?? '' })
@@ -85,6 +88,34 @@ function runTest(rel, needles, id) {
 }
 
 function grade(id, artifact) {
+  if (externalTasks.includes(id)) return gradeEvidence(id, artifact)
+  if (id === 'T15') {
+    const checks = ['tool-governance', 'tool-governance-scope', 'tool-governance-host', 'route-inventory'].map((suite) =>
+      runTest('tests/test-' + suite + '.mjs', ['PASS'], id))
+    return result(id, checks.flatMap((r) => r.checks))
+  }
+  if (id === 'T16') {
+    const checks = runTest('tests/test-tool-governance-ui.mjs', ['PASS'], id).checks
+    const { summary } = evaluateGoldenTasks()
+    checks.push(ok('具备召回率、精确率与参数字节数', [summary.recall, summary.precision, summary.governedSchemaBytes].every(Number.isFinite)))
+    checks.push(ok('路线图存在', existsSync(join(REPO, 'docs', 'roadmap.zh.md'))))
+    return result(id, checks)
+  }
+  if (id === 'T20') {
+    const checks = []
+    for (const name of ['README.zh.md', 'README.md', 'CONTRIBUTING.md']) {
+      const text = readFileSync(join(REPO, name), 'utf8')
+      if (name.startsWith('README')) {
+        checks.push(ok(name + ' demo', text.includes('demo.zh.mp4') && text.includes('demo.en.mp4')))
+        checks.push(ok(name + ' P0–P2', ['P0', 'P1', 'P2'].every((p) => text.includes('| ' + p))))
+      }
+      checks.push(ok(name + ' roadmap', /docs\/roadmap(?:\.zh)?\.md/iu.test(text)))
+      const relative = [...text.matchAll(/\]\(([^)\s]+)\)/gu)].map((m) => m[1].split('#')[0]).filter((p) => p && !/^[a-z]+:/iu.test(p))
+      const missing = relative.filter((p) => !existsSync(join(REPO, p)))
+      checks.push(ok(name + ' 本地链接', missing.length === 0, missing.join(', ')))
+    }
+    return result(id, checks)
+  }
   if (id === 'T05') return gradeT05(artifact)
   if (id === 'T09') return gradeT09(artifact)
   if (id === 'T12') return gradeT12(artifact)
@@ -122,7 +153,7 @@ if (args.includes('--reference')) {
   const root = mkdtempSync(join(tmpdir(), 'task-cards-'))
   const rows = []
   try {
-    for (const id of TASKS) {
+    for (const id of REFERENCE) {
       const dir = join(root, id)
       mkdirSync(dir, { recursive: true })
       referenceArtifact(id, dir)
@@ -132,12 +163,13 @@ if (args.includes('--reference')) {
     }
   } finally { rmSync(root, { recursive: true, force: true }) }
   const pass = rows.filter((r) => r.ok).length
-  console.log('\nREFERENCE ' + pass + '/' + rows.length)
+  console.log('\nREFERENCE ' + pass + '/' + rows.length + ' | 另有 ' + externalTasks.length + ' 张需要外部证据')
   process.exit(pass === rows.length ? 0 : 1)
 }
 const one = flag('--task')
 const artifact = flag('--artifact')
 if (one !== undefined && artifact !== undefined) {
+  if (!TASKS.includes(one)) { console.error('Unknown task'); process.exit(2) }
   const r = grade(one, artifact)
   printResult(r, args.includes('--json'))
   process.exit(r.ok ? 0 : 1)
@@ -145,9 +177,10 @@ if (one !== undefined && artifact !== undefined) {
 const root = flag('--artifact-root')
 if (args.includes('--all') && root !== undefined) {
   const rows = TASKS.map((id) => grade(id, join(root, id)))
-  for (const r of rows) printResult(r, args.includes('--json'))
+  if (!args.includes('--json')) for (const r of rows) printResult(r, false)
   const pass = rows.filter((r) => r.ok).length
-  console.log('\nALL ' + pass + '/' + rows.length)
+  const blocked = rows.filter((r) => r.blocked).length
+  console.log(args.includes('--json') ? JSON.stringify({ pass, blocked, rows }) : '\nALL ' + pass + '/' + rows.length + ', blocked=' + blocked)
   process.exit(pass === rows.length ? 0 : 1)
 }
 console.error('用法: --list | --reference | --task T05 --artifact <dir> | --all --artifact-root <dir>')
