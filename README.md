@@ -720,3 +720,149 @@ A row can be off for different reasons, and the panel distinguishes them:
 - **disabled by this console's patch** — removing the patch block enables it normally;
 - **disabled by the plugin or the framework default** — the console can only write an explicit
   `disabled: false` override, which is what the **forced on by patch** badge refers to;
+- **force-enable had no effect** — the override exists but the row still is not running, and no peer veto
+  explains it. That override can be revoked from the row.
+
+### Operational details
+
+- Market enrichment runs behind a single limiter: four concurrent requests, one in flight per URL, a
+  ten-minute memory for failures and a five-minute success cache. A batch of unreachable mirrors therefore
+  cannot saturate the connection or delay installs.
+- `Disk audit` lists what occupies `<DSH_HOME>/plugin-console` and deletes only after an explicit
+  confirmation. The framework rollback point counts as protected.
+- The gate panel shows the current pending adaptations up front and keeps its history collapsed.
+
+</details>
+
+<details>
+<summary><b>Known limitations</b></summary>
+
+## Known limitations
+
+- Startup no longer scans the system `TEMP` directory for `.trash-*` leftovers (issue #29). Only the
+  profile `node_modules`, repos, and skills roots are scanned; a hand-made `.trash-*` under `%TEMP%`
+  is not auto-cleaned.
+- Host code changes require a **service restart**; client changes only need a page refresh.
+  - On a **desktop-hosted** instance the console **refuses** to restart and says so: the official path is to
+    fully quit and reopen the client. It never kills or spawns a process there — a manual relaunch would
+    fight the host for the port and produce "The application could not start or stopped unexpectedly".
+  - On a **standalone (web) instance** the restart button is available: it relaunches detached, waits for
+    the port to free, and lets the old process exit gracefully. The toolbar entry is rendered only where it
+    can work — a desktop-hosted instance does not show it.
+- Live GitHub search depends on GitHub reachability (browser-direct + server fallback;
+  during network-blackout windows retry later);
+- Version detection works for npm-published packages; skill-type repos have no version concept;
+- The static index is capped (500 plugins / 300 skills per build); authors bump their star
+  count or wait for the 6h CI cycle to enter the index;
+- Skills are discovered by `dsh-skill-filesystem` — if the current profile does not enable
+  that plugin, installed skills stay dormant until it is enabled and DSH restarted.
+- The runtime guard covers **WebSocket retries** and **short `setInterval` polling** only.
+  Longer polling (1s+), `requestAnimationFrame` loops, renderer long tasks, and work inside
+  workers are outside its scope; the event-loop sampler reports server-side drift but does not
+  cancel arbitrary work.
+- The version-change gate can only disable rows it can resolve and that are toggleable; protected
+  and framework-owned rows stay enabled and rely on rollback. A scan with `0 fail` correctly
+  produces an empty pending list.
+- The preset-contract check reports the **installed** official package, not the registry's latest
+  version, and never rewrites presets automatically.
+- DAG composites are declarative, not an autonomous task planner. Parallel execution still requires
+  the host to classify a capability as parallel-safe; artifacts live in memory for the duration of
+  one composite call, and retries require explicit `retrySafe: true`.
+- Artifact values are passed to downstream tool arguments when referenced, so the host's normal tool
+  argument logging still applies. Full results are marked `sensitive` and cannot be transferred.
+  [Local one-time handoff](docs/local-handoff.zh.md) requires explicit opt-in for one field. DAG configuration is not safely
+  downgradable to a build that only understands sequence composites.
+
+---
+
+</details>
+
+## Help & Ecosystem
+
+- **Panel missing**: restart dsh → refresh → Settings → Plugins → Plugin Console.
+- **Toggle does nothing**: infrastructure rows are "Protected" (by design); normal toggles
+  take effect via HMR within 1-3s.
+- **Compatibility warning**: a breaking upstream release arrived; see Compatibility.
+- **Search empty/fails**: GitHub uses browser-direct (falls back to the server channel);
+  Gitee is direct-repo mode (enter `owner/repo`); check custom-source URL/headers; retry
+  during network blackout windows.
+- **★ filter empty**: ★ shows only `dsh plugin add`-installable packages (official +
+  subpackage-bundle aggregates); markers are backfilled in 1-3s — no false "none" report.
+- **Install fails**: confirm the repo has package.json and the package is published; npm
+  failures fall back to git install; switch the primary source if npmmirror is unstable.
+- **Skill not found by DSH**: enable `@deepseek-ai/dsh-skill-filesystem` in the profile
+  (`cordis.yml`) and restart; skills live in `~/.dsh/skills/<name>/`.
+
+---
+
+## Ecosystem & discoverability
+
+- Listed on [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) (the community main list) and [DSH Directory](https://dsh.directory);
+- This hub's own auto-collection index (500+ plugins / 300 skills, refreshed by CI every 6h) includes **any** repo tagged `dsh-plugin` / `agent-skills` / `claude-skills` / `dsh-skill` — tag your repo and it appears in the market automatically, no application needed;
+- If you build DSH plugins, this panel is your distribution channel: one-click install for every user of the hub.
+
+## Support
+
+If this panel saves you time or makes DSH more fun to use:
+
+- ⭐ **Star this repo** — it directly helps more DSH users find it;
+- Share it with DSH users or in DSH communities;
+- Submit your own plugin (tag it `dsh-plugin`) to grow the ecosystem;
+- Found a bug or want a feature? [Open an issue](https://github.com/Noob-stupid/dsh-plugin-gating-hub/issues).
+
+---
+
+## Contributing
+
+Contributions of all kinds are welcome — issues, PRs, docs, translations.
+
+- **Guidelines**: [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Code of Conduct**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Security policy**: [SECURITY.md](SECURITY.md) (report vulnerabilities privately)
+- **Issue templates**: bug reports & feature requests via the [new issue](https://github.com/Noob-stupid/dsh-plugin-gating-hub/issues/new/choose) page
+
+### Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Noob-stupid/dsh-plugin-gating-hub&max=100)](https://github.com/Noob-stupid/dsh-plugin-gating-hub/graphs/contributors)
+
+Thanks to everyone who filed issues, sent PRs, shared task traces or improved docs.
+
+### Roadmap
+
+The public plan lives in [docs/ROADMAP.md](docs/ROADMAP.md). Priorities:
+
+| Priority | Item | Acceptance |
+| --- | --- | --- |
+| P0 | Real task suite + full Agent E2E (20–50 tasks) | per-task success / rounds / tokens / cost table |
+| P0 | Fixed retrieval suite now covers 20/20 on the first pass | verify actual model choices |
+| P0 | Multi-model × 3 runs | no success-rate regression; token cut per model |
+| P1 | ≥200 real traces, cluster purity 52.9% → ≥70% | reproducible cluster report |
+| P1 | Teacher–student ranking (stats → LTR) | offline gain over the heuristic router |
+| P1 | Core-row alignment write path + PTC | live Schema reduction ≥70% |
+| P2 | Auto-refresh on session switch; Schema card shows baseline vs actual | panel follows the open session with no manual refresh |
+
+
+---
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## License
+
+MIT
+
+---
+
+---
+
+## Preview (experimental · not for production)
+
+The layered-refactor preview lives in its **own repository**: [**`Noob-stupid/dsh-plugin-hub-refactor`**](https://github.com/Noob-stupid/dsh-plugin-hub-refactor)
+
+- **What it is**: the monolithic `lib/index.js` (8547 lines) split into layers — `lib/index.js` **141 lines** + `lib/server/**` **38 modules**; **feature-equivalent to `0.3.57`**, maintainability only;
+- **Verified**: 19 test suites green · 8 architecture-guard assertions · **route inventory identical** (`status` + response fields) against the stable build;
+- **Not yet exercised**: real framework upgrade / rollback, restart guardian, component start/stop, real AI run, Gitee OAuth (~10–25% long-tail risk, subjective);
+- **For everyday use** stick to the **latest npm release** of `@noob-stupid/dsh-plugin-console` (`npm view @noob-stupid/dsh-plugin-console version`), or `main` of this repo.
