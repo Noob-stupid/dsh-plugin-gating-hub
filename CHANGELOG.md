@@ -2,6 +2,23 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.128 — 2026-12-13
+
+- **适配 DSH 0.3.0-rc.1：工具治理重新启动（本轮重点）**。0.3.0 移除了 `ctx.tools.schemas()` 与 `register(tool,{when})`，旧启动门直接停在 `waiting`。
+  - 新增 `lib/server/agent/host-tools.js`：目录取 unscoped `getAll()`，作用域取 `names(agent).known`，条件可见改成 `include()` 一个按 Agent 过滤的注册表（等价官方 `AgentToolRegistry`，不依赖跨包 import）。
+  - `restrict()` 的错误文案兼容 `unknown inherited tool`；拿不到 scoped ctx 时如实回退为「未收窄」，不再谎报可见面。
+  - 治理工具与组合工具全部走同一份 include 注册表；关闭治理/旧会话时对每个 Agent 隐藏，不产生注册抖动。
+- **会话模式不再被插件重载打回 compat**：新增 `plugin-console/session-modes.json`，按框架版本记住每个会话的 full/compat；同框架重载沿用上次模式，只有框架换代才整体回落。面板在 compat 会话上提供「升级本会话」按钮（`POST /tool-governance/session-mode`，只影响当前会话）。
+- **TODO 联动补全**：计划步骤写成中文动作（组 label / capability / 工具前缀，认不出就“第 N 步”，不再甩 tool_7）；面板写入清单后给模型一次性 user 提醒（带稳定 id，只消费一次）；工具执行成功后只给“建议标记完成”，点击才改那一条，绝不自动写。
+- **选型优先级（同事复现包）**：按 `DSH工具选择实验复现包` 的批评修正 —— 显式 `activatedTools` 先占位，任务匹配在 `recentTools` 之前保留最多 4 个名额，`recentTools` 只取最近 2 个。复跑：原句 13/13、改写 7/13、显式硬件 3/3·6/6·9/9 保持、仅近期记录 3/8→7/8；9 个显式激活后只剩 3 个名额（12 上限的容量事实），反向记忆请求仍如实报 `deferred`，不再用 7/8 宣称生产力提升。复现包固化在 `eval/routing-repro/` + `tests/test-routing-repro.mjs`。
+- **会话绑定与权限**：面板改用官方 `uiSession.current`（主视图当前会话）绑定，不再靠遍历 `retainedBy` 猜；每个会话的权限（沙箱 + 审批 + 预设）单独解析，指定会话没有 Agent 时显示「未知」而不是退回部署默认。标题标签显示「会话 短id · 权限」，并新增「宿主权限」统计卡。
+- **名单有规矩**：可见工具按「核心 / 治理 / MCP / 第三方」分组，每组默认 6 个、可展开；任务清单按「进行中/待办」计数，已完成折叠，条目带序号；计划写入清单仍二次确认。
+- **设置入口迁移**：官方在 0.2.2-rc.3 删除了 `settings.plugins.tab`。控制台改挂 `settings.section`，在设置左侧新增独立一栏「插件管理」；「升级安全」仍走 `plugins.bundle.config`。
+- **树状 TODO 联动**：读取会话的 `todo/write` 事件（与官方 `todos` 投影同口径，`turn/start` 清空）。未完成项作为工具选择的补充任务上下文（长指令不覆盖）；治理面板展示当前清单，并可「用清单当任务」载入试一试。只读，绝不替模型改写清单。
+- **强联动（同版追加）**：计划可一键写进会话任务清单（`POST /tool-governance/todos`，已有未完成项时二次确认后才覆盖）；每条未完成 TODO 带「选工具」，直接为这条任务预览/激活能力；可见工具名单支持「复制名单」与「对比上次」（快照按会话存 localStorage）。
+- **AI 兜底安装 / AI 赋能**：子代理调用从 `subagents.start(provider, req)` 改为 `subagents.startActivation({ provider, prompt, parent, signal, delivery:'parent', maxDepth })`，结果读 `activation.result`，超时调 `dispose()`；不再依赖已改名的 `settleRun`。
+- **测试**：新增 `tests/test-tool-governance-host-api03.mjs`（无 `schemas()` 的 0.3 假宿主）、`test-client-section.mjs`、`test-todo-link.mjs`。治理 8 套、UI/i18n/架构守卫全绿；`runtime.js` 拆出 `governance-tools.js` / `todo-link.js` 以守住单文件 ≤600 行。
+
 ## 0.5.127 — 2026-12-12
 
 - **合入框架 semver / 升级目标 / 锁文件修复**（分支 `fix/framework-semver-gates`）：

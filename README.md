@@ -265,6 +265,9 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 - Declarative composites support input validation, placeholder mapping, confirmation, parallel groups, nested native execution, and fail-fast behavior.
 - Explicit `mode: "dag"` composites add capability bindings, dependency scheduling, parallel-safe execution, structured artifact handoff through `${steps.<id>.<artifact>}`, per-step timeouts, and retries only when `retrySafe: true`; existing sequence composites keep their original behavior.
 - **Panel interaction**: `[tool govern]` in the Feature pack only **opens the panel**; the on/off switch lives inside it. The first screen keeps the switch, effect numbers, a task preview and collaboration groups; advanced settings, Schema studio and custom groups are collapsed by default with explicit expand buttons. The same panel opens from *Built-in plugins → plugin-console details → Upgrade safety*.
+- **Session mode survives reloads**: each session's full/compat mode is remembered per framework version, so reloading the plugin no longer demotes an open session; a compat session can be upgraded in place from the panel.
+- **Selection priority**: explicitly activated tools take slots first; current-task matches reserve up to four slots ahead of recency; recent successes are capped at two. Anything beyond the 12-tool cap is reported as `deferred` — coverage alone is never presented as productivity.
+- **Todo-list link**: reads the session's `todo_write` list (the same `todos` projection the chat panel shows); unfinished items inform task matching, and the panel lists them with "use list as task" plus a per-item "pick tools". Writing is **explicit**: a plan can be written into the list (`POST /tool-governance/todos`, with a second confirmation before overwriting unfinished items); nothing is rewritten in the background. The visible-tool list can be copied and compared with the previous snapshot.
 - **Capability groups**: automatic grouping is gated by package family, so tools from different plugins are never merged into a fake group; the same tool may belong to several groups; user-imported groups may span plugins (JSON).
 - **Reflection proposals**: telemetry produces new / merge / remove candidates with evidence (counts, overlap, sample size) and **only applies after adoption**; labels can be edited on adoption, custom groups can be renamed or deleted, and adopted/imported groups keep their `origin` / `evidence` and show it in the panel.
 - **Missing plugins jump to market**: an imported group lists missing members with their package and a "Go to market" button that pre-fills the marketplace search.
@@ -609,17 +612,18 @@ spawns a process and never grabs a port** (that is exactly what produces
 
 ## Framework compatibility
 
-Measured on isolated instances (fresh `DSH_HOME`, real HTTP probes) — **supported: framework ≥ `0.1.5-rc.2`**, no workarounds needed.
+Measured on isolated instances (fresh `DSH_HOME`, real HTTP probes) — **supported: framework ≥ `0.1.5-rc.2`**. Since 0.3.0 the plugin uses the new tool API and settings layout, with no workarounds.
 
-| | 0.1.7-rc.2 (current) | 0.1.5-rc.2 / 0.1.2-rc.1 |
+| | 0.3.0-rc.1 (current) | 0.2.2-rc.2 and earlier |
 |---|---|---|
-| Official plugins page (`@deepseek-ai/dsh-client-ui-plugin-manager`) | present | **not shipped by the framework at all** |
-| The official-style **Upgrade safety** entry | shown (hosted in that page's own `plugins.bundle.config` slot) | not shown — there is no page to host it |
-| Classic **Plugins** tab (`settings.plugins.tab`) | shown | **shown** |
-| Server-side features (upgrade / rollback / gating / marketplace) | all available | **all available** (every route answered 200 in the matrix) |
-| Errors | none | **none** (the slot registration degrades silently) |
+| Tool governance (host tools API) | works: `getAll()/names()` + an `include()` per-Agent registry | works: `schemas()` + `register(tool,{when})` |
+| Console entry | **its own "Plugin manager" item in Settings** (`settings.section`) | Settings → Built-in plugins tab (`settings.plugins.tab`) |
+| Official-style **Upgrade safety** entry | shown (`plugins.bundle.config`) | shown (same slot) |
+| Todo-list link | reads `todo_write` / the `todos` projection; shown in the panel and loadable as a task | — |
+| Server-side features (upgrade / rollback / gating / marketplace) | all available | all available (every route answered 200 in the matrix) |
+| Errors | none | none (the slot registration degrades silently) |
 
-So on an older framework the plugin is **the old UI with the full feature set** — the new entry simply has nowhere to live. It never white-screens and never throws.
+On an older framework the plugin is **the old UI with the full feature set**; on 0.3.0 it moves to the new entry points without losing features. It never white-screens and never throws.
 
 Verification matrix, raw logs and the one framework-side caveat (`0.1.2-rc.1` ships `patchReload: "live"` for a web tree without the HMR service → boot exits 1 after ~10s; unrelated to this plugin) are recorded in `.testdir/fw-old-matrix/report.md`.
 ### Version-change auto-block

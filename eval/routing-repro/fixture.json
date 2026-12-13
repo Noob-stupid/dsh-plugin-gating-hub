@@ -1,0 +1,635 @@
+{
+  "source": "ace3b2bfd076aa9851fafe34f95e50bcb3364c70",
+  "pairs": [
+    {
+      "id": "mem-search",
+      "text": "在长期记忆里搜一下上次的部署结论",
+      "expected": [
+        "mcp__openviking__search",
+        "mcp__openviking__find"
+      ],
+      "paraphrase": "从之前保存的知识库里检索一下部署结论"
+    },
+    {
+      "id": "mem-write",
+      "text": "把这段结论写进记忆文件并记住",
+      "expected": [
+        "mcp__openviking__write",
+        "mcp__openviking__remember"
+      ],
+      "paraphrase": "替我长期保存这条笔记，下次还能回想起来"
+    },
+    {
+      "id": "mem-resource",
+      "text": "把这个 GitHub 仓库加进资源库",
+      "expected": [
+        "mcp__openviking__add_resource"
+      ],
+      "paraphrase": "收录这个网址到我的资料库"
+    },
+    {
+      "id": "mem-read",
+      "text": "读一下这条记忆的原文",
+      "expected": [
+        "mcp__openviking__read"
+      ],
+      "paraphrase": "按 URI 打开笔记全文"
+    },
+    {
+      "id": "hw-assembly",
+      "text": "看看当前硬件装配里有哪些器件和连线",
+      "expected": [
+        "hw_get_assembly"
+      ],
+      "paraphrase": "列一下现在板子上都接了什么元件"
+    },
+    {
+      "id": "hw-wire",
+      "text": "把 PIR 的 OUT 连到 ESP32 的 E4，然后保存项目",
+      "expected": [
+        "hw_edit_assembly",
+        "hw_save_project"
+      ],
+      "paraphrase": "把 PIR 输出引脚接到 E4，接完存盘"
+    },
+    {
+      "id": "hw-sim",
+      "text": "跑一下这个硬件项目 5 秒仿真",
+      "expected": [
+        "hw_run_simulation"
+      ],
+      "paraphrase": "让电路模拟运行五秒"
+    },
+    {
+      "id": "hw-occlude",
+      "text": "模拟有人挡住座位传感器",
+      "expected": [
+        "hw_set_occlusion"
+      ],
+      "paraphrase": "让红外探头前有东西遮挡"
+    },
+    {
+      "id": "hw-net",
+      "text": "启动联网设备，让它开始上报",
+      "expected": [
+        "hw_network_control"
+      ],
+      "paraphrase": "让虚拟网络设备上线开始发数据"
+    },
+    {
+      "id": "peer-msg",
+      "text": "把接口变更发给对端会话",
+      "expected": [
+        "connection_send"
+      ],
+      "paraphrase": "通知另一个智能体接口改好了"
+    },
+    {
+      "id": "peer-status",
+      "text": "看看对端现在在改哪些文件",
+      "expected": [
+        "connection_peer_work"
+      ],
+      "paraphrase": "队友在忙什么，改到哪儿了"
+    },
+    {
+      "id": "peer-conv",
+      "text": "查一下我们约定的字段名",
+      "expected": [
+        "connection_conventions"
+      ],
+      "paraphrase": "查查两边当初说好的字段叫什么"
+    },
+    {
+      "id": "peer-declare",
+      "text": "把坐标单位约定写进共享公约",
+      "expected": [
+        "connection_declare"
+      ],
+      "paraphrase": "把坐标单位添加到双方共同遵守的规范里"
+    }
+  ],
+  "switchIds": [
+    "mem-search",
+    "mem-write",
+    "mem-resource",
+    "mem-read",
+    "peer-msg",
+    "peer-status",
+    "peer-conv",
+    "peer-declare"
+  ],
+  "hardware": [
+    "hw_get_assembly",
+    "hw_edit_assembly",
+    "hw_run_simulation",
+    "hw_save_project",
+    "hw_list_projects",
+    "hw_set_occlusion",
+    "hw_network_control",
+    "hw_network_set_reading",
+    "hw_inject_fault"
+  ],
+  "activateFirst": [
+    0,
+    3,
+    6,
+    9
+  ],
+  "recentResults": [
+    "hw_get_assembly",
+    "hw_edit_assembly",
+    "hw_save_project",
+    "hw_list_projects",
+    "hw_set_occlusion",
+    "hw_network_control",
+    "hw_network_set_reading",
+    "hw_inject_fault"
+  ],
+  "reverseRequests": [
+    [
+      "hw_edit_assembly",
+      "hw_save_project"
+    ],
+    [
+      "mcp__openviking__search",
+      "mcp__openviking__find"
+    ]
+  ],
+  "governance": [
+    "plugin_console_tool_search",
+    "plugin_console_tool_activate",
+    "plugin_console_auto_plan"
+  ],
+  "core": [
+    "read",
+    "write",
+    "edit",
+    "glob",
+    "grep",
+    "pwsh",
+    "web_search",
+    "web_fetch",
+    "plugin_console_tool_search",
+    "plugin_console_tool_activate",
+    "plugin_console_auto_plan"
+  ],
+  "schemas": [
+    {
+      "name": "mcp__openviking__search",
+      "description": "Search long-term memory and resources",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mcp__openviking__read",
+      "description": "Read memory files by URI",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "uris": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "mcp__openviking__write",
+      "description": "Write content into memory files",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mcp__openviking__add_resource",
+      "description": "Add a URL or file as a resource",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mcp__openviking__find",
+      "description": "Semantic search across memories",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "hw_get_assembly",
+      "description": "Read the current hardware assembly",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "hw_edit_assembly",
+      "description": "Place, move or wire components",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "hw_run_simulation",
+      "description": "Run a hardware project simulation",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "projectPath": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "hw_save_project",
+      "description": "Save a hardware project",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "hw_list_projects",
+      "description": "List built-in hardware projects",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "hw_set_occlusion",
+      "description": "Occlude or clear a sensor",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "componentId": {
+            "type": "string"
+          },
+          "occluded": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "connection_send",
+      "description": "Send a message to the peer session",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "connection_peer_work",
+      "description": "Read what the peer is doing",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "connection_conventions",
+      "description": "Read agreed conventions",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "connection_declare",
+      "description": "Declare a shared convention",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "connection_card_tool",
+      "description": "Call a card tool on the connection",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "args": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "read",
+      "description": "Read a text file",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "write",
+      "description": "Write a text file",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "edit",
+      "description": "Edit a text file in place",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string"
+          },
+          "old_string": {
+            "type": "string"
+          },
+          "new_string": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "glob",
+      "description": "Find files by glob",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "grep",
+      "description": "Search file contents",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "pwsh",
+      "description": "Run a PowerShell command",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "web_search",
+      "description": "Search the web",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "queries": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "web_fetch",
+      "description": "Fetch a web page",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "plugin_console_tool_search",
+      "description": "Search the tool catalog",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "plugin_console_tool_activate",
+      "description": "Activate tools found by search",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "plugin_console_auto_plan",
+      "description": "Plan a task from capabilities",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "taskText": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mcp__openviking__remember",
+      "description": "Store a message in memory",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "mcp__openviking__forget",
+      "description": "Delete a memory URI",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mcp__openviking__grep",
+      "description": "Regex search inside memory files",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "hw_network_control",
+      "description": "Start or stop virtual network devices",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "hw_network_set_reading",
+      "description": "Set a sensor reading",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "componentId": {
+            "type": "string"
+          },
+          "reading": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "hw_inject_fault",
+      "description": "Inject a hardware fault",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "connection_card_tool_list",
+      "description": "List card tools",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "connection_send_urgent",
+      "description": "Send an urgent peer message",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "connection_peer_list",
+      "description": "List peer sessions",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "connection_work_status",
+      "description": "Read peer work status",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

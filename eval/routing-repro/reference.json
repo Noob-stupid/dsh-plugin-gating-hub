@@ -1,0 +1,3364 @@
+{
+  "baseline": {
+    "maxActiveTools": 12,
+    "shared": [
+      "hw_run_simulation"
+    ],
+    "original": [
+      {
+        "id": "mem-search",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-write",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-resource",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-read",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep",
+          "hw_network_set_reading"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-assembly",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-wire",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-sim",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-occlude",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_control",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-net",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "hw_set_occlusion",
+          "mcp__openviking__grep",
+          "hw_network_control",
+          "hw_network_set_reading"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-msg",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-status",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-conv",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-declare",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      }
+    ],
+    "paraphrase": [
+      {
+        "id": "mem-search",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-write",
+        "visible": [
+          "mcp__openviking__write",
+          "hw_run_simulation",
+          "mcp__openviking__remember"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-resource",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "mcp__openviking__add_resource"
+        ]
+      },
+      {
+        "id": "mem-read",
+        "visible": [
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "hw_run_simulation",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-assembly",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "hw_get_assembly"
+        ]
+      },
+      {
+        "id": "hw-wire",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "hw_edit_assembly",
+          "hw_save_project"
+        ]
+      },
+      {
+        "id": "hw-sim",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-occlude",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-net",
+        "visible": [
+          "hw_run_simulation",
+          "hw_set_occlusion",
+          "hw_network_control",
+          "hw_network_set_reading"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-msg",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "mcp__openviking__remember",
+          "connection_send_urgent"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-status",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "connection_peer_work"
+        ]
+      },
+      {
+        "id": "peer-conv",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "connection_conventions"
+        ]
+      },
+      {
+        "id": "peer-declare",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "connection_declare"
+        ]
+      }
+    ],
+    "switches": [
+      {
+        "count": 0,
+        "result": null,
+        "activated": [],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          }
+        ]
+      },
+      {
+        "count": 3,
+        "result": {
+          "activated": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation"
+          ],
+          "unavailable": [],
+          "hidden": [],
+          "deferred": [],
+          "effectiveNextStep": true
+        },
+        "activated": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation"
+        ],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__find",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": [
+              "connection_declare"
+            ]
+          }
+        ]
+      },
+      {
+        "count": 6,
+        "result": {
+          "activated": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion"
+          ],
+          "unavailable": [],
+          "hidden": [],
+          "deferred": [],
+          "effectiveNextStep": true
+        },
+        "activated": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion"
+        ],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__find",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__write",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__read",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": [
+              "mcp__openviking__add_resource"
+            ]
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__read",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_send_urgent",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_send_urgent",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_send_urgent",
+              "connection_work_status"
+            ],
+            "missing": [
+              "connection_conventions"
+            ]
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_send_urgent",
+              "connection_work_status"
+            ],
+            "missing": [
+              "connection_declare"
+            ]
+          }
+        ]
+      },
+      {
+        "count": 9,
+        "result": {
+          "activated": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "unavailable": [],
+          "hidden": [],
+          "deferred": [],
+          "effectiveNextStep": true
+        },
+        "activated": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_control",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "mcp__openviking__find"
+            ]
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__write",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "mcp__openviking__remember"
+            ]
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__forget",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "mcp__openviking__add_resource"
+            ]
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__read",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_peer_work",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_peer_work",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "connection_conventions"
+            ]
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_peer_work",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "connection_declare"
+            ]
+          }
+        ]
+      }
+    ],
+    "recentOnly": {
+      "activated": [],
+      "recent": [
+        "hw_inject_fault",
+        "hw_network_set_reading",
+        "hw_network_control",
+        "hw_set_occlusion",
+        "hw_list_projects",
+        "hw_save_project",
+        "hw_edit_assembly",
+        "hw_get_assembly"
+      ],
+      "rows": [
+        {
+          "id": "mem-search",
+          "visible": [
+            "mcp__openviking__search",
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": [
+            "mcp__openviking__find"
+          ]
+        },
+        {
+          "id": "mem-write",
+          "visible": [
+            "mcp__openviking__write",
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": [
+            "mcp__openviking__remember"
+          ]
+        },
+        {
+          "id": "mem-resource",
+          "visible": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "mcp__openviking__forget",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": [
+            "mcp__openviking__add_resource"
+          ]
+        },
+        {
+          "id": "mem-read",
+          "visible": [
+            "mcp__openviking__read",
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-msg",
+          "visible": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "connection_send",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-status",
+          "visible": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "connection_peer_work",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-conv",
+          "visible": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "connection_peer_work",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": [
+            "connection_conventions"
+          ]
+        },
+        {
+          "id": "peer-declare",
+          "visible": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "connection_peer_work",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": [
+            "connection_declare"
+          ]
+        }
+      ]
+    },
+    "reverse": [
+      {
+        "activated": [
+          "hw_edit_assembly",
+          "hw_save_project"
+        ],
+        "unavailable": [],
+        "hidden": [],
+        "deferred": [],
+        "effectiveNextStep": true
+      },
+      {
+        "activated": [
+          "mcp__openviking__search"
+        ],
+        "unavailable": [],
+        "hidden": [],
+        "deferred": [
+          "mcp__openviking__find"
+        ],
+        "effectiveNextStep": false
+      }
+    ]
+  },
+  "recent2": {
+    "maxActiveTools": 12,
+    "shared": [
+      "hw_run_simulation"
+    ],
+    "original": [
+      {
+        "id": "mem-search",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-write",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-resource",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-read",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep",
+          "hw_network_set_reading"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-assembly",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-wire",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-sim",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-occlude",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_control",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-net",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "hw_set_occlusion",
+          "mcp__openviking__grep",
+          "hw_network_control",
+          "hw_network_set_reading"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-msg",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-status",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-conv",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-declare",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      }
+    ],
+    "paraphrase": [
+      {
+        "id": "mem-search",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-write",
+        "visible": [
+          "mcp__openviking__write",
+          "hw_run_simulation",
+          "mcp__openviking__remember"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-resource",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "mcp__openviking__add_resource"
+        ]
+      },
+      {
+        "id": "mem-read",
+        "visible": [
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "hw_run_simulation",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-assembly",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "hw_get_assembly"
+        ]
+      },
+      {
+        "id": "hw-wire",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "hw_edit_assembly",
+          "hw_save_project"
+        ]
+      },
+      {
+        "id": "hw-sim",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-occlude",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-net",
+        "visible": [
+          "hw_run_simulation",
+          "hw_set_occlusion",
+          "hw_network_control",
+          "hw_network_set_reading"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-msg",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "mcp__openviking__remember",
+          "connection_send_urgent"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-status",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "connection_peer_work"
+        ]
+      },
+      {
+        "id": "peer-conv",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "connection_conventions"
+        ]
+      },
+      {
+        "id": "peer-declare",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "connection_declare"
+        ]
+      }
+    ],
+    "switches": [
+      {
+        "count": 0,
+        "result": null,
+        "activated": [],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          }
+        ]
+      },
+      {
+        "count": 3,
+        "result": {
+          "activated": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation"
+          ],
+          "unavailable": [],
+          "hidden": [],
+          "deferred": [],
+          "effectiveNextStep": true
+        },
+        "activated": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation"
+        ],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__find",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": [
+              "connection_declare"
+            ]
+          }
+        ]
+      },
+      {
+        "count": 6,
+        "result": {
+          "activated": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion"
+          ],
+          "unavailable": [],
+          "hidden": [],
+          "deferred": [],
+          "effectiveNextStep": true
+        },
+        "activated": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion"
+        ],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__find",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__write",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__read",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": [
+              "mcp__openviking__add_resource"
+            ]
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__read",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_send_urgent",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_send_urgent",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_send_urgent",
+              "connection_work_status"
+            ],
+            "missing": [
+              "connection_conventions"
+            ]
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_send_urgent",
+              "connection_work_status"
+            ],
+            "missing": [
+              "connection_declare"
+            ]
+          }
+        ]
+      },
+      {
+        "count": 9,
+        "result": {
+          "activated": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "hw_network_control",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "unavailable": [],
+          "hidden": [],
+          "deferred": [],
+          "effectiveNextStep": true
+        },
+        "activated": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_control",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "mcp__openviking__find"
+            ]
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__write",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "mcp__openviking__remember"
+            ]
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__forget",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "mcp__openviking__add_resource"
+            ]
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__read",
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_peer_work",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_peer_work",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "connection_conventions"
+            ]
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_get_assembly",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "hw_save_project",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_peer_work",
+              "hw_network_control",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": [
+              "connection_declare"
+            ]
+          }
+        ]
+      }
+    ],
+    "recentOnly": {
+      "activated": [],
+      "recent": [
+        "hw_inject_fault",
+        "hw_network_set_reading",
+        "hw_network_control",
+        "hw_set_occlusion",
+        "hw_list_projects",
+        "hw_save_project",
+        "hw_edit_assembly",
+        "hw_get_assembly"
+      ],
+      "rows": [
+        {
+          "id": "mem-search",
+          "visible": [
+            "mcp__openviking__search",
+            "mcp__openviking__read",
+            "mcp__openviking__write",
+            "mcp__openviking__find",
+            "hw_run_simulation",
+            "mcp__openviking__remember",
+            "mcp__openviking__forget",
+            "mcp__openviking__grep",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": []
+        },
+        {
+          "id": "mem-write",
+          "visible": [
+            "mcp__openviking__search",
+            "mcp__openviking__read",
+            "mcp__openviking__write",
+            "mcp__openviking__add_resource",
+            "hw_run_simulation",
+            "mcp__openviking__remember",
+            "mcp__openviking__forget",
+            "mcp__openviking__grep",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": []
+        },
+        {
+          "id": "mem-resource",
+          "visible": [
+            "mcp__openviking__search",
+            "mcp__openviking__read",
+            "mcp__openviking__write",
+            "mcp__openviking__add_resource",
+            "hw_run_simulation",
+            "mcp__openviking__remember",
+            "mcp__openviking__forget",
+            "mcp__openviking__grep",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": []
+        },
+        {
+          "id": "mem-read",
+          "visible": [
+            "mcp__openviking__search",
+            "mcp__openviking__read",
+            "mcp__openviking__write",
+            "mcp__openviking__add_resource",
+            "hw_run_simulation",
+            "mcp__openviking__remember",
+            "mcp__openviking__forget",
+            "mcp__openviking__grep",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-msg",
+          "visible": [
+            "hw_run_simulation",
+            "connection_send",
+            "connection_peer_work",
+            "connection_conventions",
+            "connection_card_tool",
+            "hw_network_set_reading",
+            "hw_inject_fault",
+            "connection_send_urgent",
+            "connection_peer_list",
+            "connection_work_status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-status",
+          "visible": [
+            "hw_run_simulation",
+            "connection_send",
+            "connection_peer_work",
+            "connection_conventions",
+            "connection_card_tool",
+            "hw_network_set_reading",
+            "hw_inject_fault",
+            "connection_send_urgent",
+            "connection_peer_list",
+            "connection_work_status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-conv",
+          "visible": [
+            "hw_run_simulation",
+            "connection_send",
+            "connection_peer_work",
+            "connection_conventions",
+            "connection_card_tool",
+            "hw_network_set_reading",
+            "hw_inject_fault",
+            "connection_send_urgent",
+            "connection_peer_list",
+            "connection_work_status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-declare",
+          "visible": [
+            "hw_run_simulation",
+            "connection_send",
+            "connection_peer_work",
+            "connection_conventions",
+            "connection_card_tool",
+            "hw_network_set_reading",
+            "hw_inject_fault",
+            "connection_send_urgent",
+            "connection_peer_list",
+            "connection_work_status"
+          ],
+          "missing": [
+            "connection_declare"
+          ]
+        }
+      ]
+    },
+    "reverse": [
+      {
+        "activated": [
+          "hw_edit_assembly",
+          "hw_save_project"
+        ],
+        "unavailable": [],
+        "hidden": [],
+        "deferred": [],
+        "effectiveNextStep": true
+      },
+      {
+        "activated": [
+          "mcp__openviking__search"
+        ],
+        "unavailable": [],
+        "hidden": [],
+        "deferred": [
+          "mcp__openviking__find"
+        ],
+        "effectiveNextStep": false
+      }
+    ]
+  },
+  "pdf": {
+    "maxActiveTools": 12,
+    "shared": [
+      "hw_run_simulation"
+    ],
+    "original": [
+      {
+        "id": "mem-search",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-write",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-resource",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-read",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep",
+          "hw_network_set_reading"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-assembly",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-wire",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-sim",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-occlude",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_control",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-net",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "hw_set_occlusion",
+          "mcp__openviking__grep",
+          "hw_network_control",
+          "hw_network_set_reading"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-msg",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-status",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-conv",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-declare",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "connection_peer_work",
+          "connection_conventions",
+          "connection_declare",
+          "connection_card_tool",
+          "connection_card_tool_list",
+          "connection_send_urgent",
+          "connection_peer_list",
+          "connection_work_status"
+        ],
+        "missing": []
+      }
+    ],
+    "paraphrase": [
+      {
+        "id": "mem-search",
+        "visible": [
+          "mcp__openviking__search",
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "mcp__openviking__add_resource",
+          "mcp__openviking__find",
+          "hw_run_simulation",
+          "mcp__openviking__remember",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-write",
+        "visible": [
+          "mcp__openviking__write",
+          "hw_run_simulation",
+          "mcp__openviking__remember"
+        ],
+        "missing": []
+      },
+      {
+        "id": "mem-resource",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "mcp__openviking__add_resource"
+        ]
+      },
+      {
+        "id": "mem-read",
+        "visible": [
+          "mcp__openviking__read",
+          "mcp__openviking__write",
+          "hw_run_simulation",
+          "mcp__openviking__forget",
+          "mcp__openviking__grep"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-assembly",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "hw_get_assembly"
+        ]
+      },
+      {
+        "id": "hw-wire",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "hw_edit_assembly",
+          "hw_save_project"
+        ]
+      },
+      {
+        "id": "hw-sim",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-occlude",
+        "visible": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "missing": []
+      },
+      {
+        "id": "hw-net",
+        "visible": [
+          "hw_run_simulation",
+          "hw_set_occlusion",
+          "hw_network_control",
+          "hw_network_set_reading"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-msg",
+        "visible": [
+          "hw_run_simulation",
+          "connection_send",
+          "mcp__openviking__remember",
+          "connection_send_urgent"
+        ],
+        "missing": []
+      },
+      {
+        "id": "peer-status",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "connection_peer_work"
+        ]
+      },
+      {
+        "id": "peer-conv",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "connection_conventions"
+        ]
+      },
+      {
+        "id": "peer-declare",
+        "visible": [
+          "hw_run_simulation"
+        ],
+        "missing": [
+          "connection_declare"
+        ]
+      }
+    ],
+    "switches": [
+      {
+        "count": 0,
+        "result": null,
+        "activated": [],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_card_tool_list",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          }
+        ]
+      },
+      {
+        "count": 3,
+        "result": {
+          "activated": [
+            "hw_edit_assembly",
+            "hw_run_simulation"
+          ],
+          "unavailable": [],
+          "hidden": [],
+          "deferred": [
+            "hw_get_assembly"
+          ],
+          "effectiveNextStep": false
+        },
+        "activated": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation"
+        ],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "mcp__openviking__find",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_edit_assembly",
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_declare",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          }
+        ]
+      },
+      {
+        "count": 6,
+        "result": {
+          "activated": [
+            "hw_run_simulation",
+            "hw_list_projects",
+            "hw_set_occlusion"
+          ],
+          "unavailable": [],
+          "hidden": [],
+          "deferred": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_save_project"
+          ],
+          "effectiveNextStep": false
+        },
+        "activated": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion"
+        ],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_run_simulation",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_run_simulation",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "hw_run_simulation",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_run_simulation",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_run_simulation",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_run_simulation",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_run_simulation",
+              "hw_list_projects",
+              "hw_set_occlusion",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": [
+              "connection_declare"
+            ]
+          }
+        ]
+      },
+      {
+        "count": 9,
+        "result": {
+          "activated": [
+            "hw_run_simulation",
+            "hw_network_set_reading",
+            "hw_inject_fault"
+          ],
+          "unavailable": [],
+          "hidden": [],
+          "deferred": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_save_project",
+            "hw_list_projects",
+            "hw_set_occlusion",
+            "hw_network_control"
+          ],
+          "effectiveNextStep": false
+        },
+        "activated": [
+          "hw_get_assembly",
+          "hw_edit_assembly",
+          "hw_run_simulation",
+          "hw_save_project",
+          "hw_list_projects",
+          "hw_set_occlusion",
+          "hw_network_control",
+          "hw_network_set_reading",
+          "hw_inject_fault"
+        ],
+        "recent": [],
+        "rows": [
+          {
+            "id": "mem-search",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__find",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-write",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-resource",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "mem-read",
+            "visible": [
+              "mcp__openviking__search",
+              "mcp__openviking__read",
+              "mcp__openviking__write",
+              "mcp__openviking__add_resource",
+              "hw_run_simulation",
+              "mcp__openviking__remember",
+              "mcp__openviking__forget",
+              "mcp__openviking__grep",
+              "hw_network_set_reading",
+              "hw_inject_fault"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-msg",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "hw_network_set_reading",
+              "hw_inject_fault",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-status",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "hw_network_set_reading",
+              "hw_inject_fault",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-conv",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "hw_network_set_reading",
+              "hw_inject_fault",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": []
+          },
+          {
+            "id": "peer-declare",
+            "visible": [
+              "hw_run_simulation",
+              "connection_send",
+              "connection_peer_work",
+              "connection_conventions",
+              "connection_card_tool",
+              "hw_network_set_reading",
+              "hw_inject_fault",
+              "connection_send_urgent",
+              "connection_peer_list",
+              "connection_work_status"
+            ],
+            "missing": [
+              "connection_declare"
+            ]
+          }
+        ]
+      }
+    ],
+    "recentOnly": {
+      "activated": [],
+      "recent": [
+        "hw_inject_fault",
+        "hw_network_set_reading",
+        "hw_network_control",
+        "hw_set_occlusion",
+        "hw_list_projects",
+        "hw_save_project",
+        "hw_edit_assembly",
+        "hw_get_assembly"
+      ],
+      "rows": [
+        {
+          "id": "mem-search",
+          "visible": [
+            "mcp__openviking__search",
+            "mcp__openviking__read",
+            "mcp__openviking__write",
+            "mcp__openviking__find",
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "mcp__openviking__remember",
+            "mcp__openviking__forget",
+            "mcp__openviking__grep"
+          ],
+          "missing": []
+        },
+        {
+          "id": "mem-write",
+          "visible": [
+            "mcp__openviking__search",
+            "mcp__openviking__read",
+            "mcp__openviking__write",
+            "mcp__openviking__add_resource",
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "mcp__openviking__remember",
+            "mcp__openviking__forget",
+            "mcp__openviking__grep"
+          ],
+          "missing": []
+        },
+        {
+          "id": "mem-resource",
+          "visible": [
+            "mcp__openviking__search",
+            "mcp__openviking__read",
+            "mcp__openviking__write",
+            "mcp__openviking__add_resource",
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "mcp__openviking__remember",
+            "mcp__openviking__forget",
+            "mcp__openviking__grep"
+          ],
+          "missing": []
+        },
+        {
+          "id": "mem-read",
+          "visible": [
+            "mcp__openviking__search",
+            "mcp__openviking__read",
+            "mcp__openviking__write",
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "mcp__openviking__remember",
+            "mcp__openviking__forget",
+            "mcp__openviking__grep",
+            "hw_network_set_reading"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-msg",
+          "visible": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "connection_send",
+            "connection_peer_work",
+            "connection_conventions",
+            "connection_card_tool",
+            "connection_send_urgent",
+            "connection_peer_list",
+            "connection_work_status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-status",
+          "visible": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "connection_send",
+            "connection_peer_work",
+            "connection_conventions",
+            "connection_card_tool",
+            "connection_send_urgent",
+            "connection_peer_list",
+            "connection_work_status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-conv",
+          "visible": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "connection_send",
+            "connection_peer_work",
+            "connection_conventions",
+            "connection_card_tool",
+            "connection_send_urgent",
+            "connection_peer_list",
+            "connection_work_status"
+          ],
+          "missing": []
+        },
+        {
+          "id": "peer-declare",
+          "visible": [
+            "hw_get_assembly",
+            "hw_edit_assembly",
+            "hw_run_simulation",
+            "connection_send",
+            "connection_peer_work",
+            "connection_conventions",
+            "connection_card_tool",
+            "connection_send_urgent",
+            "connection_peer_list",
+            "connection_work_status"
+          ],
+          "missing": [
+            "connection_declare"
+          ]
+        }
+      ]
+    },
+    "reverse": [
+      {
+        "activated": [],
+        "unavailable": [],
+        "hidden": [],
+        "deferred": [
+          "hw_edit_assembly",
+          "hw_save_project"
+        ],
+        "effectiveNextStep": false
+      },
+      {
+        "activated": [
+          "mcp__openviking__search",
+          "mcp__openviking__find"
+        ],
+        "unavailable": [],
+        "hidden": [],
+        "deferred": [],
+        "effectiveNextStep": true
+      }
+    ]
+  }
+}

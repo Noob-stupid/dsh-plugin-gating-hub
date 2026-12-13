@@ -68,7 +68,22 @@ const state = {
     { id: 'custom:my-flow', label: '我的流程', kind: 'custom', confidence: 1, members: [{ name: 'water_model_optimizer' }] },
   ],
   summary: { totalEvents: 10, toolCalls: 5, unknownCalls: 0, inactiveCalls: 1, failedCalls: 1, avgDurationMs: 12, lastSchemaBytes: 2048, lastActiveCount: 10 },
-  agents: [],
+  // task 2/3 的联动字段：面板写的清单、工具执行后的「建议标记完成」（建议挂在会话行上）。
+  selectedSessionId: 's-live',
+  todos: [
+    { content: '建白模', status: 'in_progress' },
+    { content: '导出 GLB', status: 'pending' },
+  ],
+  agents: [{
+    id: 's-live',
+    selected: true,
+    activeTools: [],
+    recentTools: [],
+    activatedTools: [],
+    availableCount: 1,
+    activeCount: 0,
+    todoSuggestion: { index: 1, tool: 'blender_export_glb', at: 1 },
+  }],
 }
 
 const samplePlan = {
@@ -356,5 +371,65 @@ await checkAsync('切换会话重新读取状态，晚到的旧响应不得覆�
   } finally { globalThis.fetch = original }
 })
 
+
+await checkAsync('计划步骤 → 人话动作（不直接甩原始工具名）', async () => {
+  const stepText = client.exports.planStepText
+  assert.equal(typeof stepText, 'function', 'planStepText 未导出')
+  const plan = { groups: [{ id: 'web-research', label: '网页研究', members: [{ name: 'web_search' }] }] }
+  assert.equal(stepText(plan, { tool: 'web_search', capability: 'web_search' }, 0), '网页研究')
+  assert.equal(stepText({ groups: [] }, { capability: 'document.write' }, 0), 'document.write')
+  assert.equal(stepText({ groups: [] }, { tool: 'hw_edit_assembly' }, 0), '硬件操作：hw_edit_assembly')
+  assert.equal(stepText({ groups: [] }, { tool: 'blender_render' }, 0), '建模/渲染：blender_render')
+  assert.equal(stepText({ groups: [] }, { tool: 'mcp__openviking__write' }, 0), '外部能力：mcp__openviking__write')
+  assert.equal(stepText({ groups: [] }, { tool: 'bash' }, 0), '执行命令：bash')
+  assert.equal(stepText({ groups: [] }, { tool: 'tool_7' }, 2), '第 3 步')
+  assert.ok(!stepText({ groups: [] }, { tool: 'tool_7' }, 0).includes('tool_7'), '认不出的工具不许直接甩原始名')
+  // 传 t 时走词典键：证明 zh/en 两本词典都接上了。
+  assert.equal(stepText({ groups: [] }, { tool: 'hw_x' }, 0, t), 'toolGovernTodoActHw：hw_x')
+})
+
+await checkAsync('“写进任务清单”写的是人话动作', async () => {
+  const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+  panel.clickProp('data-tool-govern-toggle')
+  await new Promise((resolve) => setImmediate(resolve))
+  const input = panel.view().nodes.find((node) => node.props['data-plan-input'] === 'true')
+  assert.ok(input, '缺少任务输入框')
+  input.props.onChange({ target: { value: '对比水建模和联网资料，生成调研报告' } })
+  panel.click('toolGovernPlanPreview')
+  await new Promise((resolve) => setImmediate(resolve))
+  const before = fetchLog.length
+  let write = panel.view().nodes.find((node) => node.props['data-plan-write-todos'] !== undefined)
+  assert.ok(write, '缺少写清单按钮')
+  write.props.onClick()
+  await new Promise((resolve) => setImmediate(resolve))
+  write = panel.view().nodes.find((node) => node.props['data-plan-write-todos'] !== undefined)
+  assert.ok(write, '二次确认按钮消失')
+  write.props.onClick()
+  await new Promise((resolve) => setImmediate(resolve))
+  await new Promise((resolve) => setImmediate(resolve))
+  const call = fetchLog.slice(before).find((item) => item.path === '/plugin-console/tool-governance/todos')
+  assert.ok(call, '写清单没有调用 todos 路由')
+  assert.equal(call.body.sessionId, 's-live')
+  assert.equal(call.body.todos[0].content, '网页研究')
+  assert.equal(call.body.todos[0].status, 'in_progress')
+})
+
+await checkAsync('工具执行后只在对应条目给“建议标记完成”，点击才改那一条', async () => {
+  const panel = mount(client.react, client.exports, client.exports.ToolGovernanceSection)
+  panel.clickProp('data-tool-govern-toggle')
+  await new Promise((resolve) => setImmediate(resolve))
+  const buttons = panel.view().nodes.filter((node) => node.props['data-todo-suggest-done'] !== undefined)
+  assert.equal(buttons.length, 1, '建议按钮应只出现在被建议的那一条')
+  assert.equal(buttons[0].props['data-todo-suggest-done'], '1')
+  const before = fetchLog.length
+  buttons[0].props.onClick()
+  await new Promise((resolve) => setImmediate(resolve))
+  const call = fetchLog.slice(before).find((item) => item.path === '/plugin-console/tool-governance/todos')
+  assert.ok(call, '建议按钮没有调用 todos 路由')
+  assert.deepEqual(call.body.todos, [
+    { content: '建白模', status: 'in_progress' },
+    { content: '导出 GLB', status: 'completed' },
+  ])
+})
 console.log(`\n${passed} passed`)
 process.exit(process.exitCode ?? 0)

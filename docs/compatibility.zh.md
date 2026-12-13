@@ -1,12 +1,13 @@
 ## 兼容性策略
 
-- 当前支持 **DSH 0.1.0 系列**（`0.1.0-rc.6` 及同系列版本）。
+- 当前支持 **DSH 0.1.5-rc.2 起的全部系列**；0.3.0-rc.1 已实测（新工具 API + `settings.section` 入口）。
 - 面板会读取运行中的 `@deepseek-ai/dsh-web-app` 版本：官方发布破坏性升级
   （0.2 / 1.0 等）后，面板顶部会显示兼容性警告并给出本仓库地址，而不是默默失效。
 - **插件适配门（v0.3.25）**：框架升级后不兼容的第三方插件会被**强制禁用**（启用按钮锁定）；
   请先「检测更新」升级该插件，更新并通过自动校验后才会解锁——详见
   「框架升级适配门与升级安全」。
 - 官方破坏性更新可能改动的接口：补丁层语义、`webServer.register`、
-  加载器条目结构、`dsh.client` bundle 格式、`settings.plugins.tab` 插槽。
+  加载器条目结构、`dsh.client` bundle 格式、`settings.section` 插槽（0.2.2-rc.3 前的 `settings.plugins.tab` 已废弃）、
+  `ctx.tools` 的 `getAll()/names()/include()`（0.3.0 起取代 `schemas()`/`register(tool,{when})`）。
   届时随官方版本更新本仓库即可（依赖面已收窄到上述几个点）。
 - 部署脚本不校验版本、直接安装；面板里的警告是权威提示。
