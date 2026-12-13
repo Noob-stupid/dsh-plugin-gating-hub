@@ -602,7 +602,7 @@ node scripts/fw-preflight.mjs --repair    # 按 lock 的 integrity 从**本地 n
   扫描结果 `0 fail` 时待适配列表为空是正确结果。
 - 会话预设契约检查的是**已安装**的官方包，不是 registry 最新版；它不会自动改写预设。
 - DAG 组合是声明式调度，不是自主任务规划器。并行仍要求宿主判定该能力可并行；artifact 只在一次组合调用期间驻留内存；重试必须显式设置 `retrySafe: true`。
-- artifact 值被引用时会进入下游工具参数，因此宿主正常的工具参数日志仍会记录它；完整 result artifact 会标记 `sensitive`，跨会话 artifact 持久化尚未实现。DAG 配置不能安全降级到只理解 sequence 组合的旧构建。
+- artifact 被引用时会进入下游工具参数，受宿主日志规则约束。完整 result 标为 `sensitive`，禁止交接。指定的非敏感字段支持[本机单次交接](docs/local-handoff.zh.md)，默认关闭。DAG 配置不能安全降级到只理解 sequence 组合的旧构建。
 
 ---
 
@@ -662,12 +662,12 @@ node scripts/fw-preflight.mjs --repair    # 按 lock 的 integrity 从**本地 n
 
 ### 后续计划
 
-公开计划见 [docs/roadmap.zh.md](docs/roadmap.zh.md)，优先级如下：
+参见[公开计划](docs/roadmap.zh.md)和[开发分支的实现、验证与剩余工作](docs/roadmap-progress-20261213.zh.md)。
 
 | 优先级 | 事项 | 验收标准 |
 | --- | --- | --- |
 | P0 | 真实任务集 + 完整 Agent E2E（20–50 个任务） | 逐任务成功率 / 轮数 / token / 成本表 |
-| P0 | 首次覆盖 95% → 100%（当前 miss：`mem-search`） | 20/20 首次命中 |
+| P0 | 固定任务首次覆盖已达 20/20 | 继续验证真实模型选用率 |
 | P0 | 多模型 × 3 次 | 无成功率回退；token 降幅按模型报告 |
 | P1 | 真实轨迹 ≥200 条，聚类纯度 52.9% → ≥70% | 可复现的聚类报告 |
 | P1 | teacher–student 排序（统计 → LTR） | 相对启发式路由的离线增益 |

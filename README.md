@@ -761,8 +761,8 @@ A row can be off for different reasons, and the panel distinguishes them:
   the host to classify a capability as parallel-safe; artifacts live in memory for the duration of
   one composite call, and retries require explicit `retrySafe: true`.
 - Artifact values are passed to downstream tool arguments when referenced, so the host's normal tool
-  argument logging still applies. Full-result artifacts are marked `sensitive`; cross-session artifact
-  persistence is not implemented. DAG configuration requires this plugin version and is not safely
+  argument logging still applies. Full results are marked `sensitive` and cannot be transferred.
+  [Local one-time handoff](docs/local-handoff.zh.md) requires explicit opt-in for one field. DAG configuration is not safely
   downgradable to a build that only understands sequence composites.
 
 ---
@@ -826,7 +826,7 @@ The public plan lives in [docs/ROADMAP.md](docs/ROADMAP.md). Priorities:
 | Priority | Item | Acceptance |
 | --- | --- | --- |
 | P0 | Real task suite + full Agent E2E (20–50 tasks) | per-task success / rounds / tokens / cost table |
-| P0 | First-pass coverage 95% → 100% (current miss: `mem-search`) | 20/20 first try |
+| P0 | Fixed retrieval suite now covers 20/20 on the first pass | verify actual model choices |
 | P0 | Multi-model × 3 runs | no success-rate regression; token cut per model |
 | P1 | ≥200 real traces, cluster purity 52.9% → ≥70% | reproducible cluster report |
 | P1 | Teacher–student ranking (stats → LTR) | offline gain over the heuristic router |
