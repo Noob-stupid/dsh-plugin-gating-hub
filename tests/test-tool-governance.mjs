@@ -153,13 +153,17 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
     if (++writes < 6) setImmediate(() => emit('tools/change'))
     return restrict(filter)
   }
-  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
-  const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((resolve) => setImmediate(resolve)) }
+  // 启动期逐条工具注册会跨 tick 发 tools/change；这里用 5ms 窗口验证合并。
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false, catalogDebounceMs: 5 })
+  const settle = async () => { await new Promise((resolve) => setTimeout(resolve, 30)) }
   await settle()
   check('async restriction feedback converges after one write', writes === 1, String(writes))
   const previous = getToolGovernanceState().summary.totalEvents
+  const refreshesBeforeBurst = dispose.runtime.refreshCount
   for (let i = 0; i < 20; i++) emit('tools/change')
   await settle()
+  const refreshDelta = dispose.runtime.refreshCount - refreshesBeforeBurst
+  check('startup tools/change burst is coalesced into at most two refreshes', refreshDelta >= 1 && refreshDelta <= 2, String(refreshDelta))
   check('unchanged catalog does not write restrictions or telemetry', writes === 1 && getToolGovernanceState().summary.totalEvents === previous)
   globals.get('tool_3').parameters = { type: 'object', required: ['newField'], properties: {} }
   emit('tools/change')
@@ -177,7 +181,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { registry, agent, ctx, globals, emit } = createHarness()
-  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false, catalogDebounceMs: 5 })
   let state = getToolGovernanceState()
   check('runtime starts', state.status === 'running', state.status)
   check('governance tools registered', globals.has(TOOL_GOVERN_SEARCH) && globals.has(TOOL_GOVERN_ACTIVATE))
@@ -208,7 +212,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
     execute: async () => 'new',
   })
   emit('tools/change')
-  await Promise.resolve()
+  await new Promise((resolve) => setTimeout(resolve, 30))
   check('tools change refreshes catalog', getToolGovernanceState().catalogCount >= 33, String(getToolGovernanceState().catalogCount))
   dispose()
   check('stop restores full view', registry.schemas(agent).length === 31, String(registry.schemas(agent).length))
@@ -216,7 +220,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { ctx, emit, registry } = createHarness({ size: 0 })
-  const dispose = startToolGovernance(ctx)
+  const dispose = startToolGovernance(ctx, { catalogDebounceMs: 5 })
   check('empty catalog conflict count is zero', getToolGovernanceState().conflictCount === 0)
   const register = (name) => registry.register({
     name,
@@ -228,12 +232,12 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   register('similar_alpha')
   const remove = register('similar_beta')
   emit('tools/change')
-  await Promise.resolve()
+  await new Promise((resolve) => setTimeout(resolve, 30))
   check('state reports conflicts for the refreshed catalog', getToolGovernanceState().conflictCount === 1)
   check('repeated reads keep the same conflict count', getToolGovernanceState().conflictCount === 1)
   remove()
   emit('tools/change')
-  await Promise.resolve()
+  await new Promise((resolve) => setTimeout(resolve, 30))
   check('removing a tool invalidates the old conflict count', getToolGovernanceState().conflictCount === 0)
   dispose()
 }
@@ -319,8 +323,9 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
     output: { schema: { type: 'string' }, render: () => [] },
     execute: async () => 'bad',
   })
-  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false, catalogDebounceMs: 5 })
   emit('tools/change')
+  await new Promise((resolve) => setTimeout(resolve, 30))
   const report = getToolGovernanceSchemaReport()
   const bad = report.items.find((item) => item.name === 'schema_bad')
   const codes = (bad?.issues ?? []).map((issue) => issue.code)
@@ -349,11 +354,11 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 
 {
   const { ctx, agent, registry, emit, failNextAgentSchemas } = createHarness()
-  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false, catalogDebounceMs: 5 })
   const before = registry.schemas(agent).length
   failNextAgentSchemas()
   emit('tools/change')
-  await Promise.resolve()
+  await new Promise((resolve) => setTimeout(resolve, 30))
   check('transient catalog failure preserves working tool view', registry.schemas(agent).length === before && getToolGovernanceState().catalogCount >= 32)
   dispose()
 }
