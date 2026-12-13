@@ -166,6 +166,27 @@ try {
   assert.equal(childState.mode, 'full', 'reconciled agent must be governed in full mode')
   await childScope.dispose()
 
+  // 子 Agent 首次 pre-step 时不在服务列表，尚未执行任何工具。
+  const early = { id: 'before-first-tool' }
+  const earlyScope = createScope(ctx, early, { parent: presetKey })
+  early.ctx = earlyScope.ctx
+  let continued = 0
+  ctx.emit('agent/pre-step', { agent: early, messages: [{ role: 'user', content: 'plugin_tool_18' }] }, async () => { continued++ })
+  await settle()
+  const beforeTool = getToolGovernanceState(early.id)
+  assert.equal(continued, 1)
+  assert.equal(beforeTool.agents.find((row) => row.selected)?.mode, 'full')
+  const visibleChild = ctx.tools.schemas(early).map((tool) => tool.name)
+  assert.ok(visibleChild.includes('plugin_tool_18'))
+  assert.ok(visibleChild.filter((n) => n.startsWith('plugin_tool_')).length <= 12)
+  assert.ok(HOST_TOOLS.every((n) => visibleChild.includes(n)))
+  assert.equal(visibleNames().filter((n) => n.startsWith('plugin_tool_')).length, 40)
+  ctx.emit('agent/disposed', { agent: early })
+  await settle()
+  assert.ok(!getToolGovernanceState().agents.some((row) => row.id === early.id))
+  await earlyScope.dispose()
+  console.log('PASS first-step child isolation, host preservation and disposal')
+
   // 子智能体更强的信号：它开始调用工具时，按本次执行的 agent 直接补挂。
   const execAgent = { id: 'scope-exec-agent' }
   const execScope = createScope(ctx, execAgent, { parent: presetKey })
