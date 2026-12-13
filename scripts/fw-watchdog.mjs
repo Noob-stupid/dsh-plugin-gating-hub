@@ -42,6 +42,8 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
+import { createUiMonitor, detectUiFailure } from './watchdog-ui-probe.mjs'
+
 const ARGV = process.argv.slice(2)
 const HAS = (f) => ARGV.includes(f)
 const HOME = homedir()
@@ -131,23 +133,7 @@ async function probeHostUi() {
   const r = spawnSync('powershell', ['-NoProfile', '-Command', ps], { encoding: 'utf8', timeout: 20000, windowsHide: true })
   const port = Number(String(r.stdout ?? '').trim())
   if (!Number.isInteger(port) || port <= 0) return { port: null, failed: false, snippet: null }
-  try {
-    const http = await import('node:http')
-    const body = await new Promise((resolve) => {
-      const req = http.get({ host: '127.0.0.1', port, path: '/', timeout: 5000 }, (res) => {
-        let data = ''
-        res.setEncoding('utf8')
-        res.on('data', (chunk) => { if (data.length < 200000) data += chunk })
-        res.on('end', () => resolve(data))
-      })
-      req.on('timeout', () => { req.destroy(); resolve('') })
-      req.on('error', () => resolve(''))
-    })
-    const failed = /Failed to load plugins?|plugin[s]? failed to (?:load|import)|插件加载失败/iu.test(body)
-    return { port, failed, snippet: failed ? body.replace(/\s+/gu, ' ').slice(0, 500) : null }
-  } catch {
-    return { port, failed: false, snippet: null }
-  }
+  return detectUiFailure(port)
 }
 
 function reportUiFailure(probe) {
@@ -166,11 +152,14 @@ function reportUiFailure(probe) {
   try {
     mkdirSync(LOG_DIR, { recursive: true })
     writeFileSync(file, `${JSON.stringify(payload, null, 2)}\n`, 'utf8')
-  } catch {}
+  } catch (error) {
+    log(`UI 诊断写入失败：${error.message}`)
+    return
+  }
   log(`★ HOST 活着但根页面命中插件加载失败（port ${probe.port}）⇒ 已写 ${file}（只诊断，不动作）`)
 }
 
-let lastUiReportAt = 0
+const uiMonitor = createUiMonitor()
 
 /** 闭包是否坏。判据取自 fw-preflight 自己那行结论：「走了 N 个包，M 个解析不了」，M>0 即坏。
  *  认不出格式时按"坏"处理 —— 宁可多查一次，也不放过真事故。 */
@@ -188,18 +177,15 @@ async function tick() {
   if (repairing) return
   try {
     const p = probeProcesses()
-    if (p.shell === 0) { strikes = 0; return }      // 外壳没开 = 用户没在用，不管
+    if (p.shell === 0) { strikes = 0; uiMonitor.reset(); return }      // 外壳没开 = 用户没在用，不管
     if (p.host > 0) {                                // HOST 在 = 服务活着 = 正常
       if (strikes !== 0) log('HOST 服务进程已回来 —— 恢复正常，看门狗回待命')
       strikes = 0
       // 服务活着但 UI 可能因插件加载失败白屏（issue #28）：低频只读探一次，命中只写诊断。
-      if (Date.now() - lastUiReportAt > 600000) {
-        lastUiReportAt = Date.now()
-        const ui = await probeHostUi()
-        reportUiFailure(ui)
-      }
+      await uiMonitor.poll(probeHostUi, reportUiFailure)
       return
     }
+    uiMonitor.reset()
     strikes += 1
     if (strikes < STRIKES) return
     log(`外壳在跑(${p.shell}) 但 HOST 服务进程不在（连续 ${strikes} 轮）⇒ 开始检查框架闭包`)
