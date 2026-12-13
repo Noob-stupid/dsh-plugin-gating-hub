@@ -145,6 +145,37 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
 }
 
 {
+  // #35：模拟宿主将 restrict 产生的通知延迟到下一轮，限制次数避免回归时挂死。
+  const { registry, agent, ctx, globals, emit, scoped } = createHarness({ size: 381 })
+  const restrict = agent.ctx.tools.restrict
+  let writes = 0
+  agent.ctx.tools.restrict = (filter) => {
+    if (++writes < 6) setImmediate(() => emit('tools/change'))
+    return restrict(filter)
+  }
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+  const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((resolve) => setImmediate(resolve)) }
+  await settle()
+  check('async restriction feedback converges after one write', writes === 1, String(writes))
+  const previous = getToolGovernanceState().summary.totalEvents
+  for (let i = 0; i < 20; i++) emit('tools/change')
+  await settle()
+  check('unchanged catalog does not write restrictions or telemetry', writes === 1 && getToolGovernanceState().summary.totalEvents === previous)
+  globals.get('tool_3').parameters = { type: 'object', required: ['newField'], properties: {} }
+  emit('tools/change')
+  await settle()
+  check('parameter-only updates invalidate cached catalog', getToolGovernanceSchemaReport().items.find((i) => i.name === 'tool_3').issues.some((i) => i.code === 'required-not-declared'))
+  scoped.get(agent.id).own.push({ name: 'own_new', parameters: {} })
+  emit('tools/change')
+  await settle()
+  check('scoped-only changes still refresh', getToolGovernanceState().agents[0].scopeOwnedCount === 1)
+  emit('tools/change')
+  dispose()
+  await settle()
+  check('queued work cannot reattach after unload', registry.schemas(agent).length === 382)
+}
+
+{
   const { registry, agent, ctx, globals, emit } = createHarness()
   const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
   let state = getToolGovernanceState()
@@ -177,6 +208,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
     execute: async () => 'new',
   })
   emit('tools/change')
+  await Promise.resolve()
   check('tools change refreshes catalog', getToolGovernanceState().catalogCount >= 33, String(getToolGovernanceState().catalogCount))
   dispose()
   check('stop restores full view', registry.schemas(agent).length === 31, String(registry.schemas(agent).length))
@@ -196,10 +228,12 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   register('similar_alpha')
   const remove = register('similar_beta')
   emit('tools/change')
+  await Promise.resolve()
   check('state reports conflicts for the refreshed catalog', getToolGovernanceState().conflictCount === 1)
   check('repeated reads keep the same conflict count', getToolGovernanceState().conflictCount === 1)
   remove()
   emit('tools/change')
+  await Promise.resolve()
   check('removing a tool invalidates the old conflict count', getToolGovernanceState().conflictCount === 0)
   dispose()
 }
@@ -319,6 +353,7 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   const before = registry.schemas(agent).length
   failNextAgentSchemas()
   emit('tools/change')
+  await Promise.resolve()
   check('transient catalog failure preserves working tool view', registry.schemas(agent).length === before && getToolGovernanceState().catalogCount >= 32)
   dispose()
 }
