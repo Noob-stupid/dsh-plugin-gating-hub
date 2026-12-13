@@ -7,24 +7,38 @@ import { buildObservedGroups, tracesFromEvents } from '../lib/server/agent/obser
 
 const home = process.env.DSH_HOME || join(homedir(), '.dsh')
 const file = join(home, 'plugin-console', 'tool-governance-events.jsonl')
-let lines = []
-try { lines = readFileSync(file, 'utf8').split('\n').filter(Boolean) } catch { console.log('没有遥测文件：' + file); process.exit(0) }
+const lines = []
+for (const suffix of ['.3', '.2', '.1', '']) {
+  try { lines.push(...readFileSync(file + suffix, 'utf8').split('\n').filter(Boolean)) }
+  catch (error) { if (error.code !== 'ENOENT') throw error }
+}
 const events = []
 for (const line of lines) { try { const value = JSON.parse(line); if (value !== null && typeof value === 'object') events.push(value) } catch {} }
-const executes = events.filter((event) => event.kind === 'execute')
+const executes = events.filter((event) => event.kind === 'execute' && typeof event.agentId === 'string' && event.agentId)
 const traces = tracesFromEvents(executes)
+const episodes = new Map()
+for (const event of executes) {
+  if (!event.episodeId || !event.tool) continue
+  const item = episodes.get(event.episodeId) ?? { id: event.episodeId, mode: event.mode, project: null, text: null, outcome: 'unknown', gold: [], failures: 0 }
+  if (event.isError) item.failures++
+  else if (!item.gold.includes(event.tool)) item.gold.push(event.tool)
+  episodes.set(event.episodeId, item)
+}
+if (process.argv.includes('--review')) {
+  console.log(JSON.stringify([...episodes.values()], null, 2))
+  process.exit(0)
+}
 const observed = buildObservedGroups({ traces, capabilities: [] })
 let pairs = 0
 for (const tools of traces) {
   const unique = [...new Set(tools)].sort()
   for (let i = 0; i < unique.length; i += 1) for (let j = i + 1; j < unique.length; j += 1) pairs += 1
 }
-console.log('遥测文件   : ' + file)
+console.log('仅统计本地最近四份日志，不含原始参数或会话内容')
 console.log('事件总数   : ' + events.length)
 console.log('execute    : ' + executes.length)
 console.log('会话/轨迹  : ' + traces.length)
+console.log('待标注任务  : ' + episodes.size)
 console.log('工具对     : ' + pairs)
 console.log('轨迹组     : ' + observed.length)
-for (const group of observed) console.log('  - ' + group.id + ' support=' + group.evidence.support + ' members=' + group.members.map((m) => m.name).join(','))
-console.log('')
-console.log(traces.length >= 200 ? '样本已够（>=200），可评估共享池增益' : '样本不足：还差 ' + Math.max(0, 200 - traces.length) + ' 条轨迹')
+console.log('会话数不能代替已验证成功的独立任务数。训练样本由 routing-lab 单独核验。')

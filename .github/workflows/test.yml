@@ -315,6 +315,7 @@ jobs:
           node tests/test-tool-governance.mjs
           node tests/test-capability-semantics.mjs
           node tests/test-plugin-evaluation.mjs
+          node tests/test-routing-lab.mjs
           node tests/test-task-evidence.mjs
           node tests/test-shared-pool.mjs
           node scripts/eval-replay.mjs
