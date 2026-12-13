@@ -294,3 +294,26 @@ console.log('PASS ⑤ successful tools gain priority while repeatedly failing to
   assert.ok(selected.includes('task_board_create'), '任务看板意图没有选中 task_board_create：' + selected.join(','))
   console.log('PASS ⑨ Chinese task-board intent selects task_board_create')
 }
+
+{
+  const { CORE, TASKS, SCHEMAS } = await import('../scripts/eval-tasks.mjs')
+  const available = buildCatalog(SCHEMAS)
+  const capabilities = buildCapabilityCatalog(available)
+  const capabilityGroups = buildCapabilityGroups(capabilities)
+  const select = (taskText, maxActiveTools = 8, hiddenTools = []) => selectActiveTools({
+    available, capabilities, capabilityGroups, protectedTools: CORE, taskText, maxActiveTools, hiddenTools,
+    capabilityOptions: { enabled: true, autoGroup: true, smartSelection: true, maxGroupTools: 6 },
+  })
+  const missing = TASKS.filter(({ text, expected }) => !expected.every((name) => select(text).includes(name)))
+  assert.deepEqual(missing.map((task) => task.id), [])
+  const memory = ['mcp__openviking__find', 'mcp__openviking__search']
+  for (const text of ['检索一下之前存的笔记', '翻翻长期记忆里的资料', '在长期记忆里搜一下上次的部署结论']) {
+    const chosen = select(text, 2).filter((name) => !CORE.includes(name))
+    assert.deepEqual(chosen.sort(), memory, text + ' ' + chosen)
+    assert.ok(!select(text, 2, [memory[0]]).includes(memory[0]))
+  }
+  assert.ok(select('通知另一个智能体', 2).includes('connection_send'))
+  assert.ok(select('列出协作者正在修改的文件', 2).includes('connection_peer_work'))
+  assert.ok(!select('检索网页上的最新新闻').includes(memory[0]))
+  console.log('PASS fixed 20/20 initial coverage and Chinese intent checks with a two-tool budget')
+}

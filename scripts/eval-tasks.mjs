@@ -39,7 +39,9 @@ export const SCHEMAS = [
   T('connection_peer_list', 'List peer sessions', {}),
   T('connection_work_status', 'Read peer work status', {}),
 ]
-export const CORE = ['read', 'write', 'edit', 'glob', 'grep', 'pwsh', 'web_search', 'web_fetch', 'plugin_console_tool_search', 'plugin_console_tool_activate']
+// 运行时将搜索、激活和自动编排一起常驻。分开统计，避免误把内部工具漏配当成检索失败。
+export const GOVERNANCE = ['plugin_console_tool_search', 'plugin_console_tool_activate', 'plugin_console_auto_plan']
+export const CORE = ['read', 'write', 'edit', 'glob', 'grep', 'pwsh', 'web_search', 'web_fetch', ...GOVERNANCE]
 export const TASKS = [
   { id: 'mem-search', text: '在长期记忆里搜一下上次的部署结论', expected: ['mcp__openviking__search', 'mcp__openviking__find'] },
   { id: 'mem-write', text: '把这段结论写进记忆文件并记住', expected: ['mcp__openviking__write', 'mcp__openviking__remember'] },
