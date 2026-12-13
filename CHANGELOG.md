@@ -2,6 +2,11 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.129 — 2026-12-13
+
+- **issue #35 启动期 tools/change 风暴**：补上 300ms 固定窗口合并。0.5.128 已有 catalog/viewKey 缓存与同步 guard，但宿主逐条注册工具时每条都会触发一次全量 `buildCatalog` + O(n²) 分组；现在窗口内合并为一次，刷新/限制写入期间收到的事件排到窗口末尾，不丢最后一次目录变化。回归：20 条 `tools/change` 合并为 1 次刷新，异步 restriction 回送仍收敛，激活/可见面测试不回归。
+- **README 修复**：恢复上一轮整文件写回时截断的英文 README 尾部（含 Contributors）与中文尾部。
+
 ## 0.5.128 — 2026-12-13
 
 - **适配 DSH 0.3.0-rc.1：工具治理重新启动（本轮重点）**。0.3.0 移除了 `ctx.tools.schemas()` 与 `register(tool,{when})`，旧启动门直接停在 `waiting`。
