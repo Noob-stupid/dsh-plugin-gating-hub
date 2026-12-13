@@ -40,15 +40,12 @@ Recently landed in 0.5.124:
 - **Acceptance**: a reproducible table with per-task results and confidence intervals,
   checked into `docs/`, produced by a script in `scripts/`.
 
-Current status: only a retrieval-level evaluation and a 20-task selection A/B exist;
-neither is a full Agent E2E.
-
-Seed set: [`docs/task-cards-20261212.zh.md`](task-cards-20261212.zh.md) — 20 cards mined from real sessions (not yet executed).
+The [first experiment](eval-first-round-20261212.md) ran three of the [20 task cards](task-cards-20261212.zh.md).
+See the [branch checklist](roadmap-progress-20261213.zh.md) for validation scope and remaining work.
 
 ### P0-2 First-pass coverage 100%
 
-- Current first-pass recall is 95%; the recurring miss is `mem-search` (the model picks
-  search or find but not both);
+- The fixed retrieval suite covers 20/20. Model selection for `mem-search` still needs verification.
 - fix aliases / vocabulary, or add a low-confidence expansion path;
 - **Acceptance**: 20/20 tasks hit on the first try with the fixed task set.
 
