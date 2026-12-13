@@ -1,25 +1,26 @@
 // 插件域工具选择 A/B（2026-12-12）：baseline 全量 vs governed 能力组选择。
 // 这是“工具选择”实验，不是 Agent 执行；用于观察治理在插件域任务上的可见面与 token 差异。
 import { readFileSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { hostCatalog, hostTasks } from './eval-host-catalog.mjs'
+import { isHostTool } from '../lib/server/agent/exposure.js'
 import { join } from 'node:path'
 import { buildCatalog, searchCatalog } from '../lib/server/agent/catalog.js'
 import { buildCapabilityCatalog, buildCapabilityGroups } from '../lib/server/agent/capability.js'
 import { selectActiveTools } from '../lib/server/agent/policy.js'
 
 const BASE = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com'
-const MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat'
-const KEY = loadKey()
-if (KEY === '') { console.error('没有 DEEPSEEK_API_KEY'); process.exit(2) }
-function loadKey() {
-  if (typeof process.env.DEEPSEEK_API_KEY === 'string' && process.env.DEEPSEEK_API_KEY.trim() !== '') return process.env.DEEPSEEK_API_KEY.trim()
-  try {
-    const text = readFileSync(join(homedir(), '.dsh', '.credentials.yaml'), 'utf8')
-    const m = /DEEPSEEK_API_KEY\s*:\s*["']?([^"'\s]+)["']?/u.exec(text)
-    return m ? m[1] : ''
-  } catch { return '' }
+const flag = (name) => {
+  const index = process.argv.indexOf(name)
+  if (index === -1) return null
+  const value = process.argv[index + 1]
+  if (!value || value.startsWith('--')) throw new Error('Missing value for ' + name)
+  return value
 }
-
+const models = [...new Set((flag('--models') ?? process.env.DEEPSEEK_MODEL ?? 'deepseek-chat').split(',').map((s) => s.trim()).filter(Boolean))]
+const useHost = process.argv.includes('--host')
+const catalogFile = flag('--catalog')
+const taskFile = flag('--tasks')
+const read = (p) => JSON.parse(readFileSync(p, 'utf8').replace(/^\uFEFF/u, ''))
 const defs = [
   ['hw_get_assembly', '读取当前虚拟硬件装配状态：组件、连线、告警与供电摘要', 'hardware'],
   ['hw_run_simulation', '在虚拟硬件上运行项目仿真并返回日志', 'hardware'],
@@ -36,20 +37,23 @@ const defs = [
   ['plugin_manager', '列出/启用/禁用/安装 profile 插件', 'plugin'],
   ['skill', '加载一个技能说明', 'skill'],
   ['blender_rt_worker', '执行 Blender 无头会话代码', 'blender'],
-  ['task_board_create', '创建任务看板任务', 'taskboard'],
+  ['task_board_list', '列出当前看板上的所有任务', 'taskboard'],
   ['read', '读取工作区文件', 'core'],
   ['write', '写入工作区文件', 'core'],
   ['pwsh', '执行 PowerShell 命令', 'core'],
   ['grep', '在工作区搜索文本', 'core'],
 ]
-const SCHEMAS = defs.map(([name, description]) => ({ name, description, parameters: { type: 'object', properties: {}, additionalProperties: false } }))
-const CORE = ['read', 'write', 'pwsh', 'grep']
+const SCHEMAS = useHost ? await hostCatalog(process.env.DSH_HOST_PACKAGE_JSON)
+  : catalogFile ? read(catalogFile) : defs.map(([name, description]) => ({ name, description, parameters: { type: 'object', properties: {}, additionalProperties: false } }))
+const CORE = useHost || catalogFile
+  ? SCHEMAS.map((s) => s.name).filter((name) => isHostTool({ config: {} }, name))
+  : ['read', 'write', 'pwsh', 'grep']
 const catalog = buildCatalog(SCHEMAS)
 const capabilities = buildCapabilityCatalog(catalog)
 const groups = buildCapabilityGroups(capabilities)
 const all = [...catalog.keys()]
 
-const TASKS = [
+const TASKS = taskFile ? read(taskFile) : useHost ? hostTasks : [
   { id: 'P01', text: '检查当前虚拟装配里 PIR 传感器接到 ESP32 的哪些脚，并给出接线结论', expected: ['hw_get_assembly'] },
   { id: 'P02', text: '从长期记忆里检索上次关于发布流程的结论，并引用对应记忆文件', expected: ['mcp__openviking__search', 'mcp__openviking__read'] },
   { id: 'P03', text: '列出当前 profile 已安装的插件并检查是否有可更新项', expected: ['plugin_manager'] },
@@ -60,7 +64,22 @@ const TASKS = [
   { id: 'P08', text: '看看对端会话现在在改哪些文件、进行到哪一步', expected: ['connection_peer_work'] },
   { id: 'P09', text: '在 Blender 无头会话里执行一段 Python 脚本并返回结果', expected: ['blender_rt_worker'] },
   { id: 'P10', text: '在任务看板里新建一个任务，安排后续测试', expected: ['task_board_create'] },
+  { id: 'P11', text: '读取指定记忆文件的原文', expected: ['mcp__openviking__read'] },
+  { id: 'P12', text: '向另一个会话发送消息', expected: ['connection_send'] },
+  { id: 'P13', text: '停用一个已装插件', expected: ['plugin_manager'] },
+  { id: 'P14', text: '加载指定技能说明', expected: ['skill'] },
+  { id: 'P15', text: '列出任务看板的待办事项', expected: ['task_board_list'] },
+  { id: 'P16', text: '设置设备读数并上报', expected: ['hw_network_set_reading'] },
+  { id: 'P17', text: '读取对端连接卡片', expected: ['connection_card_tool'] },
+  { id: 'P18', text: '查看装配连线再保存项目', expected: ['hw_get_assembly', 'hw_save_project'] },
+  { id: 'P19', text: '检索记忆笔记中的发布约定', expected: ['mcp__openviking__search'] },
+  { id: 'P20', text: '用 Blender 后台渲染执行脚本', expected: ['blender_rt_worker'] },
 ]
+if (catalog.size !== SCHEMAS.length || !catalog.size || !TASKS.length || !models.length) throw new Error('Invalid catalog, tasks or models')
+for (const t of TASKS) {
+  if (!t.id || !t.text || !Array.isArray(t.expected) || !t.expected.length || t.expected.some((name) => !catalog.has(name)))
+    throw new Error('Missing or unknown task tool: ' + t.id)
+}
 function router(taskText) {
   return selectActiveTools({
     available: catalog, governanceTools: [], baselineTools: [], protectedTools: CORE, hiddenTools: [],
@@ -68,15 +87,24 @@ function router(taskText) {
     capabilityOptions: { enabled: true, autoGroup: true, smartSelection: true, maxGroupTools: 4 },
   })
 }
-for (const t of TASKS) console.error(t.id, 'governed=', router(t.text).join(','))
-if (process.env.DRY === '1') process.exit(0)
-
+if (new Set(TASKS.map((task) => task.id)).size !== TASKS.length) throw new Error('Duplicate task identifier')
+const source = useHost ? 'installed-official' : catalogFile ? 'external' : 'fixture'
+const retrieval = TASKS.map((task) => {
+  const selected = router(task.text)
+  return { id: task.id, visible: selected.length, missing: task.expected.filter((name) => !selected.includes(name)) }
+})
+const misses = retrieval.filter((item) => item.missing.length)
+console.log(JSON.stringify({ source, catalog: all.length, protected: CORE.length, tasks: TASKS.length, covered: TASKS.length - misses.length, misses }))
+if (!process.argv.includes('--live') || process.env.DRY === '1') process.exit(misses.length === 0 ? 0 : 1)
+if ((useHost || catalogFile || taskFile) && !process.argv.includes('--share-catalog')) throw new Error('Explicit --share-catalog required to send local descriptions or tasks')
+const KEY = process.env.DEEPSEEK_API_KEY
+if (!KEY) throw new Error('Missing DEEPSEEK_API_KEY')
 function toolList(names) {
   return names.map((name) => '- ' + name + ': ' + (catalog.get(name)?.description ?? '')).join('\n')
 }
-async function ask(task, visible, search) {
+async function ask(model, task, visible, search) {
   const body = {
-    model: MODEL, temperature: 0, max_tokens: 400, response_format: { type: 'json_object' },
+    model, temperature: 0, max_tokens: 400, response_format: { type: 'json_object' },
     messages: [
       { role: 'system', content: '你是执行任务的 Agent。只从当前可见工具中选完成任务所需的工具。输出 JSON：{"tools":["工具名"]}。' },
       { role: 'user', content: '任务：' + task.text + '\n\n当前可见工具：\n' + toolList(visible) + (search === undefined ? '' : '\n\n可激活的候选：\n' + toolList(search)) },
@@ -92,39 +120,57 @@ async function ask(task, visible, search) {
   const m = /\{[\s\S]*\}/u.exec(text)
   let tools = []
   try { const parsed = JSON.parse(m === null ? '{}' : m[0]); tools = Array.isArray(parsed.tools) ? parsed.tools.filter((x) => typeof x === 'string') : [] } catch {}
+  const offered = new Set([...visible, ...(search ?? [])])
+  if (tools.some((name) => !offered.has(name))) tools = []
   return { tools, tokens: data?.usage?.prompt_tokens ?? 0 }
 }
-const arms = { baseline: () => all, governed: (text) => router(text) }
-const queue = []
-for (const task of TASKS) for (const arm of Object.keys(arms)) for (let run = 1; run <= 3; run += 1) queue.push({ task, arm, run })
-const results = []
-let cursor = 0
-async function worker() {
-  while (cursor < queue.length) {
-    const item = queue[cursor]; cursor += 1
-    const visible = arms[item.arm](item.task.text)
-    let rounds = 1, tokens = 0, chosen = [], error = null
-    try {
-      const first = await ask(item.task, visible)
-      tokens += first.tokens; chosen = first.tools
-      if (!item.task.expected.every((n) => chosen.includes(n))) {
-        rounds = 2
-        const search = searchCatalog(catalog, item.task.text, 10).items.map((entry) => entry.name)
-        const second = await ask(item.task, visible, search)
-        tokens += second.tokens; chosen = second.tools
-      }
-    } catch (e) { error = String(e?.message ?? e) }
-    const success = error === null && item.task.expected.every((n) => chosen.includes(n))
-    results.push({ id: item.task.id, arm: item.arm, run: item.run, rounds, tokens, success, chosen, error })
+// 每个模型独立统计。重复运行同一任务并非独立样本，区间报告三轮的实际波动范围。
+function summarize(rows) {
+  const fraction = (subset, key) => subset.filter((row) => row[key]).length / subset.length
+  const mean = (key) => rows.reduce((sum, row) => sum + row[key], 0) / rows.length
+  const repeats = [1, 2, 3].map((n) => fraction(rows.filter((row) => row.run === n), 'success'))
+  return {
+    n: rows.length, firstPass: fraction(rows, 'firstHit'), success: fraction(rows, 'success'),
+    successRange: [Math.min(...repeats), Math.max(...repeats)], rounds: mean('rounds'), tokens: Math.round(mean('tokens')),
   }
 }
-await Promise.all([worker(), worker(), worker()])
-const summary = {}
-for (const arm of Object.keys(arms)) {
-  const rows = results.filter((r) => r.arm === arm)
-  summary[arm] = { n: rows.length, success: rows.filter((r) => r.success).length / rows.length, rounds: rows.reduce((s, r) => s + r.rounds, 0) / rows.length, tokens: Math.round(rows.reduce((s, r) => s + r.tokens, 0) / rows.length) }
+const arms = { baseline: () => all, governed: (text) => router(text) }
+for (const model of models) {
+  const queue = []
+  for (const task of TASKS) for (const arm of Object.keys(arms)) for (let run = 1; run <= 3; run += 1) queue.push({ task, arm, run })
+  const results = []
+  let cursor = 0
+  async function worker() {
+    while (cursor < queue.length) {
+      const item = queue[cursor]; cursor += 1
+      const visible = arms[item.arm](item.task.text)
+      let firstHit = false, rounds = 1, tokens = 0, chosen = [], error = null
+      try {
+        const first = await ask(model, item.task, visible)
+        tokens += first.tokens; chosen = first.tools
+        firstHit = item.task.expected.every((n) => chosen.includes(n))
+        if (!firstHit) {
+          rounds = 2
+          const search = searchCatalog(catalog, item.task.text, 10).items.map((entry) => entry.name)
+          const second = await ask(model, item.task, visible, search)
+          tokens += second.tokens; chosen = second.tools
+        }
+      } catch (e) { error = String(e?.message ?? e) }
+      const success = error === null && item.task.expected.every((n) => chosen.includes(n))
+      results.push({ id: item.task.id, arm: item.arm, run: item.run, firstHit, rounds, tokens, success, chosen, error })
+    }
+  }
+  await Promise.all([worker(), worker(), worker()])
+  const summary = {}
+  for (const arm of Object.keys(arms)) {
+    const rows = results.filter((r) => r.arm === arm)
+    summary[arm] = summarize(rows)
+  }
+  console.log('arm       success  rounds  avgPromptTokens')
+  for (const [arm, s] of Object.entries(summary)) console.log(arm.padEnd(9), (s.success * 100).toFixed(1).padStart(6) + '%', s.rounds.toFixed(2).padStart(7), String(s.tokens).padStart(15))
+  const savedPct = summary.baseline.tokens ? 100 * (1 - summary.governed.tokens / summary.baseline.tokens) : null
+  const out = join(process.cwd(), 'plugin-ab-' + source + '-' + model.replace(/[^a-zA-Z0-9_.-]/gu, '_') + '-' + Date.now() + '.json')
+  writeFileSync(out, JSON.stringify({ model, source, retrieval, results, summary, savedPct }, null, 2) + '\n', { flag: 'wx' })
+  if (results.some((r) => r.error) || summary.governed.success < summary.baseline.success) process.exitCode = 1
+  console.log('wrote', out)
 }
-console.log('arm       success  rounds  avgPromptTokens')
-for (const [arm, s] of Object.entries(summary)) console.log(arm.padEnd(9), (s.success * 100).toFixed(1).padStart(6) + '%', s.rounds.toFixed(2).padStart(7), String(s.tokens).padStart(15))
-writeFileSync(join(process.cwd(), 'docs', 'plugin-selection-ab-20261212.json'), JSON.stringify({ tasks: TASKS, results, summary }, null, 2) + '\n', 'utf8')
-console.log('wrote docs/plugin-selection-ab-20261212.json')
