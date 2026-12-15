@@ -127,6 +127,7 @@ const ROUTES = [
   '/tool-governance/suggestions',
   '/tool-governance/group-import',
   '/tool-governance/group-adopt',
+  '/tool-governance/reselect',
   '/tool-governance/group-delete',
   '/tool-governance/group-rename',
   '/framework-core-plan',

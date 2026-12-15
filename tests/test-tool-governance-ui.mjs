@@ -222,7 +222,7 @@ await checkAsync('③ 原生配置区渲染设置并真的保存', async () => {
     hiddenTools: [],
     pinnedTools: [],
     optimizeDescriptions: true,
-        capabilitySemantics: { autoGroup: true, smartSelection: true, planningMode: 'auto-safe', followHostPermission: true, maxReplans: 3, rolloutPercent: 100, autoRollback: false },
+        capabilitySemantics: { autoGroup: true, smartSelection: true, stickySelection: true, planningMode: 'auto-safe', followHostPermission: true, maxReplans: 3, rolloutPercent: 100, autoRollback: false },
   })
 })
 

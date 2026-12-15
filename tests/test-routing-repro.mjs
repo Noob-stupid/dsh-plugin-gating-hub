@@ -14,6 +14,8 @@ delete env.ELECTRON_RUN_AS_NODE
 delete env.DSH_HOME
 delete env.DSH_PROFILE
 delete env.DSH_PROFILE_DIR
+// 复现包测的是逐任务选型策略；#36 的粘住选择默认开启，这里显式关闭以保持策略基准可比。
+env.PLUGIN_CONSOLE_STICKY_SELECTION = '0'
 const run = spawnSync(process.execPath, [join(ROOT, 'eval', 'routing-repro', 'run.mjs'), '--worker', 'baseline'], { cwd: ROOT, encoding: 'utf8', env, timeout: 120000 })
 let failed = 0
 const check = (label, condition, extra) => {

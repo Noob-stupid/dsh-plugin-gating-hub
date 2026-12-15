@@ -599,6 +599,41 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   dispose()
 }
 
+{
+  // #36：默认粘住可见工具集；任务措辞变化不重算；显式激活/重新选择才变化。
+  const { routeToolGovernanceReselect } = await import('../lib/server/routes/tool-governance.js')
+  const { ctx, agent, globals, emit } = createHarness({ size: 30 })
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+  const send = (text) => emit('agent/inbox/inserted', { agent, message: { role: 'user', content: text } })
+  const active = () => getToolGovernanceState().agents[0].activeTools.slice().sort()
+  send('Query a database and return rows')
+  const first = active()
+  check('first task selects task tools', first.includes('tool_7'), JSON.stringify(first))
+  const changesAfterFirst = getToolGovernanceState().agents[0].exposureChanges
+  send('让红外探头前有东西遮挡，并启动联网设备上报')
+  const second = active()
+  check('sticky default: wording/task change does not rewrite the visible set', JSON.stringify(second) === JSON.stringify(first), JSON.stringify({ first, second }))
+  check('sticky default: no extra exposure change counted', getToolGovernanceState().agents[0].exposureChanges === changesAfterFirst, String(getToolGovernanceState().agents[0].exposureChanges))
+  check('sticky default: stickyActive reported', getToolGovernanceState().agents[0].stickyActive === true)
+  // 显式激活一个当前不可见的工具：必须变化
+  const hidden = Array.from({ length: 30 }, (_, i) => 'tool_' + i).find((name) => !second.includes(name))
+  const activate = globals.get(TOOL_GOVERN_ACTIVATE)
+  const activation = await activate.execute({ names: [hidden] }, { agent, signal: new AbortController().signal })
+  check('explicit activation still changes the visible set', activation.activated.includes(hidden) && active().includes(hidden), JSON.stringify({ hidden, active: active() }))
+  check('explicit activation counts as one exposure change', getToolGovernanceState().agents[0].exposureChanges === changesAfterFirst + 1, String(getToolGovernanceState().agents[0].exposureChanges))
+  // 重新选择：清粘住并按当前任务重算，响应 200
+  const res = { writeHead(code) { this.code = code }, end() {} }
+  await routeToolGovernanceReselect({}, res, { ctx, body: { sessionId: agent.id } })
+  check('reselect route clears sticky and recomputes', res.code === 200 && Array.isArray(getToolGovernanceState().agents[0].activeTools))
+  // 关闭稳定模式：任务变化重新生效
+  updateToolGovernanceConfig(ctx, { capabilitySemantics: { stickySelection: false } })
+  send('Query a database and return rows')
+  const dynamic = active()
+  check('sticky off restores dynamic task selection', JSON.stringify(dynamic) !== JSON.stringify(second) || dynamic.includes('tool_7'))
+  updateToolGovernanceConfig(ctx, { capabilitySemantics: { stickySelection: true } })
+  dispose()
+}
+
 stopToolGovernance()
 rmSync(home, { recursive: true, force: true })
 console.log(failed === 0 ? '\nALL PASS' : `\n${failed} FAILED`)

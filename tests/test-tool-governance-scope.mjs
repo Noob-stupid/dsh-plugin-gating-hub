@@ -99,10 +99,10 @@ try {
 
   const visibleNames = () => ctx.tools.schemas(agent).map((schema) => schema.name)
   const globalNames = () => ctx.tools.schemas().map((schema) => schema.name)
-  const settle = async () => { for (let i = 0; i < 3; i += 1) await new Promise((resolve) => setImmediate(resolve)) }
+  const settle = async () => { await new Promise((resolve) => setTimeout(resolve, 20)) }
 
   updateToolGovernanceConfig({ get: () => undefined, on: () => () => {} }, { pinnedTools: ['plugin_tool_3'] })
-  dispose = startToolGovernance(wrapper, { legacyExistingAgents: false })
+  dispose = startToolGovernance(wrapper, { legacyExistingAgents: false, catalogDebounceMs: 5 })
   await settle()
 
   const state = getToolGovernanceState()
@@ -143,7 +143,7 @@ try {
   assert.equal(restored.filter((name) => name.startsWith('plugin_tool_')).length, 40, 'unload restores every plugin tool')
 
   // 兼容模式：agent 在治理启动**之前**就存在 ⇒ legacy，不调 restrict，只做调用治理。
-  dispose = startToolGovernance(wrapper, {})
+  dispose = startToolGovernance(wrapper, { catalogDebounceMs: 5 })
   await settle()
   const compat = getToolGovernanceState()
   assert.equal(compat.mode, 'compat', `compat mode expected, got ${compat.mode}`)

@@ -5,6 +5,10 @@
 - 原包 README：同目录 `README.md`（逐字保留）。
 - 本目录只加了两样：这份来源说明 + `tests/test-routing-repro.mjs` 回归。
 
+## 0.5.131 注记
+
+`tests/test-routing-repro.mjs` 运行 `--worker baseline` 时会设置 `PLUGIN_CONSOLE_STICKY_SELECTION=0`：0.5.131 起默认开启「工具集稳定模式」，本复现包测的是逐任务选型策略，必须关闭粘住选择才能与旧基准对比。
+
 ## 用法
 
 ```sh

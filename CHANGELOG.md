@@ -2,6 +2,12 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.131 — 2026-12-15
+
+- **issue #36 长会话 prompt cache**：新增默认开启的「工具集稳定模式」（`capabilitySemantics.stickySelection: true`）。首次任务选出可见工具集后，任务措辞变化、recent 变化不再重算；只在显式激活、配置变化或点「重新选择工具」时变化。面板高级设置可关闭该模式。
+- **可观测与手动刷新**：状态暴露 `exposureChanges` / `lastExposureChangeAt` / `stickyActive`；可见集变化 ≥3 次时面板提示长会话风险；新增「重新选择工具」按钮与 `POST /plugin-console/tool-governance/reselect`（只清当前会话的粘住选择并重算）。
+- **复现包基准口径**：`tests/test-routing-repro.mjs` 显式设置 `PLUGIN_CONSOLE_STICKY_SELECTION=0`，保持逐任务选型策略基准可比。
+
 ## 0.5.130 — 2026-12-13
 
 - **门控「全部删除」**：记录区新增两段式「全部删除」，走既有 `/compat-gate {action:'forget-all'}`；只清 `compat-pending.json`，写盘前备份，补丁与插件一个字节都不动。
