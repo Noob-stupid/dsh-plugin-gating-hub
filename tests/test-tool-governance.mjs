@@ -627,10 +627,12 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   check('reselect route clears sticky and recomputes', res.code === 200 && Array.isArray(getToolGovernanceState().agents[0].activeTools))
   // 关闭稳定模式：任务变化重新生效
   updateToolGovernanceConfig(ctx, { capabilitySemantics: { stickySelection: false } })
+  check('stickySelection=false survives config normalization', getToolGovernanceState().config.capabilitySemantics.stickySelection === false)
   send('Query a database and return rows')
   const dynamic = active()
   check('sticky off restores dynamic task selection', JSON.stringify(dynamic) !== JSON.stringify(second) || dynamic.includes('tool_7'))
   updateToolGovernanceConfig(ctx, { capabilitySemantics: { stickySelection: true } })
+  check('stickySelection=true survives config normalization', getToolGovernanceState().config.capabilitySemantics.stickySelection === true)
   dispose()
 }
 
