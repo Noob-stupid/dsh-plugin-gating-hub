@@ -9,17 +9,17 @@ on:
 jobs:
   clean-profile:
     runs-on: ${{ matrix.os }}
-    # 2026-12-16：0.5.132/0.5.133 两次整 run 假红都是 macos-latest 托管 runner 排队后被取消
-    # （主 test job 全绿）。macos 保留在矩阵里继续出信号，但只有 macos 的失败不阻塞整 run 的红灯
-    # （continue-on-error 只对 macos-latest 生效）；ubuntu / windows 的任何真失败照旧让 run 变红。
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    # 2026-12-16：0.5.132/0.5.133/0.5.134 连续三次整 run 假红都是 macos-latest 托管 runner 排队
+    # 15 分钟后被取消（steps=0；主 test 与 legacy-windows job 均绿）；job 级 continue-on-error 拦不住
+    # cancelled。先把 macOS 从必过矩阵摘掉（ubuntu / windows 仍必过），等托管 macOS 队列稳定后再加回；
+    # 本机 macOS 可手动跑 test-clean-profile.mjs / test-watchdog-ui-probe.mjs / test-core-alignment.mjs。
     timeout-minutes: 20
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -34,8 +34,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    # 15 → 30：第三批把此前漏在 CI 外的 37 套 + 第三批新增的 3 套治理回归全部接进来（含
-    # test-clone-cleanup-retry 这种单套就要 ~6 分钟的慢套），留足余量避免假超时。
+    # 15 → 30：0.5.134 起新增 CI coverage gate 与 3 套治理回归（legacy 37 套移至 legacy-windows），
+    # 留足余量避免假超时。
     timeout-minutes: 30
     env:
       # CI 模式：跳过需要真实网络/本机 profile 的断言，避免环境因素误红
