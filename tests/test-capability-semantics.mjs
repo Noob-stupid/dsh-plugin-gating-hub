@@ -317,3 +317,36 @@ console.log('PASS ⑤ successful tools gain priority while repeatedly failing to
   assert.ok(!select('检索网页上的最新新闻').includes(memory[0]))
   console.log('PASS fixed 20/20 initial coverage and Chinese intent checks with a two-tool budget')
 }
+// ⑩ issue #37：observed 组成员缺 aliases/domains/features 会让任务文本匹配直接抛 TypeError
+{
+  const { buildObservedGroups } = await import('../lib/server/agent/observed-groups.js')
+  const traces = [
+    ['water_model_optimizer', 'spatial_grid_optimizer'],
+    ['water_model_optimizer', 'spatial_grid_optimizer'],
+  ]
+  const observed = buildObservedGroups({ traces, capabilities })
+  assert.equal(observed.length, 1)
+  assert.equal(observed[0].kind, 'observed')
+  for (const member of observed[0].members) {
+    assert.ok(Array.isArray(member.aliases), 'observed member aliases must be an array')
+    assert.ok(Array.isArray(member.domains), 'observed member domains must be an array')
+    assert.ok(Array.isArray(member.features), 'observed member features must be an array')
+  }
+  const observedMatched = matchCapabilityGroups('请用水建模和空间建模完成仿真', observed)
+  assert.ok(observedMatched.some((group) => group.kind === 'observed'), 'observed group must be matchable by task text')
+  const observedSelected = selectGroupCapabilities('请用水建模和空间建模完成仿真', capabilities, observed)
+  assert.deepEqual(observedSelected.names.sort(), ['spatial_grid_optimizer', 'water_model_optimizer'])
+  // 经过 selectActiveTools（完整曝光路径）不能再抛
+  const selectedWithObserved = selectActiveTools({
+    available: catalog, governanceTools: [], baselineTools: [], protectedTools: [], hiddenTools: [],
+    maxActiveTools: 5, taskText: '请用水建模和空间建模完成仿真',
+    capabilities, capabilityGroups: [...groups, ...observed],
+    capabilityOptions: { enabled: true, autoGroup: true, smartSelection: true, maxGroupTools: 4 },
+  })
+  assert.ok(Array.isArray(selectedWithObserved))
+  // 兜底：即使旧数据/第三方构造的成员只有 { name }，匹配器也不能抛
+  const bare = [{ id: 'observed:legacy', label: '轨迹协作：2 个工具', kind: 'observed', confidence: 0.7, members: [{ name: 'water_model_optimizer' }, { name: 'spatial_grid_optimizer' }] }]
+  assert.doesNotThrow(() => matchCapabilityGroups('water_model_optimizer spatial_grid_optimizer', bare))
+  assert.doesNotThrow(() => selectGroupCapabilities('water_model_optimizer spatial_grid_optimizer', capabilities, bare))
+  console.log('PASS ⑩ observed group members carry arrays and bare { name } members no longer crash matching')
+}

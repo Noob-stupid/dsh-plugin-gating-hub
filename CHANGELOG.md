@@ -2,6 +2,10 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.133 — 2026-12-16
+
+- **issue #37 `member.aliases is not iterable`**：轨迹协作组（observed）的成员只有 `{ name }`，`matchCapabilityGroups` 直接展开 `aliases/domains` 导致 `TypeError`，整轮 `applyExposure` 失败、新消息发不出去。现在 observed 成员从能力卡补齐 `aliases/domains/features/confidence`；匹配器对任意成员字段做 `Array.isArray` 兜底（缺字段当空数组），`selectGroupCapabilities` 跳过非字符串 name，`scoreCapability` 同样不再直接展开未判空数组。回归：`tests/test-capability-semantics.mjs` ⑩（observed 组可匹配/可选中 + 只有 `{name}` 的旧成员不再抛）。
+
 ## 0.5.132 — 2026-12-16
 
 - **issue #35 追加：tools/change 空转**：0.3 宿主的 `names(agent).known` 是限制前全集，`refreshAgent` 用未过滤的 `schemaKey(listScoped)` 与 applyExposure 写下的 viewKey（已去掉本轮 deny）永远不相等 → 每个 `tools/change` 都重跑 `applyExposure`，并持续写 `kind=exposure` 遥测。现在先按 `restrictionHidden` 过滤再比；没有变化的事件不再重算暴露面。回归：`tests/test-tool-governance-host-api03.mjs` 新增「空转 5 次 tools/change 不新增 exposure / 下一次任务仍能正常换工具集」。
