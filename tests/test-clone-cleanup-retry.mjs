@@ -163,16 +163,21 @@ const DEST = join(tmpdir(), 'dsh-clone-retry-probe', 'x')
   const r3 = removeDirVerifiedWithRetry(stuck, { attempts: 3, pollMs: 10, viaShell: false, remover: () => ({ ok: false, attempts: 2, error: 'EBUSY：目录仍被占用' }) })
   check('确实清不掉 → ok:false，带上 rounds/attempts/真实错误（不吞）', r3.ok === false && r3.rounds === 3 && /EBUSY/u.test(String(r3.error)), JSON.stringify(r3))
 
-  // rmSync 一路失败、外部兜底成功 → 视为成功并记下方法（本机的真实路径）
-  const viaShellDir = mk('viashell')
-  const r4 = removeDirVerifiedWithRetry(viaShellDir, {
-    attempts: 3,
-    pollMs: 10,
-    remover: () => ({ ok: false, attempts: 2, error: null }),
-    shellRemover: (dir) => { hardDelete(dir); return { ok: true, method: 'rmdir' } },
-  })
-  check('rmSync 失败但外部 rmdir 兜底成功 → ok:true/method=rmdir（不再误报占用）', r4.ok === true && r4.rounds === 1 && r4.method === 'rmdir', JSON.stringify(r4))
-  check('外部兜底也删不掉时如实报占用（不谎报成功）', removeDirVerifiedWithRetry(mk('stuck2'), { attempts: 2, pollMs: 10, remover: () => ({ ok: false, attempts: 2, error: 'EPERM' }), shellRemover: () => ({ ok: false, method: null, error: '拒绝访问' }) }).ok === false)
+  // 这些断言用 Windows cmd.exe rmdir 冒充“外部兜底成功”；Linux/macOS 没有该路径，平台外跳过（CI 为 ubuntu）。
+  if (process.platform !== 'win32') {
+    console.log('SKIP rmSync/rmdir 的 Windows 外部兜底判据（本平台 win32 不可用 cmd.exe）')
+  } else {
+    // rmSync 一路失败、外部兜底成功 → 视为成功并记下方法（本机的真实路径）
+    const viaShellDir = mk('viashell')
+    const r4 = removeDirVerifiedWithRetry(viaShellDir, {
+      attempts: 3,
+      pollMs: 10,
+      remover: () => ({ ok: false, attempts: 2, error: null }),
+      shellRemover: (dir) => { hardDelete(dir); return { ok: true, method: 'rmdir' } },
+    })
+    check('rmSync 失败但外部 rmdir 兜底成功 → ok:true/method=rmdir（不再误报占用）', r4.ok === true && r4.rounds === 1 && r4.method === 'rmdir', JSON.stringify(r4))
+    check('外部兜底也删不掉时如实报占用（不谎报成功）', removeDirVerifiedWithRetry(mk('stuck2'), { attempts: 2, pollMs: 10, remover: () => ({ ok: false, attempts: 2, error: 'EPERM' }), shellRemover: () => ({ ok: false, method: null, error: '拒绝访问' }) }).ok === false)
+  }
 
   try { rmSync(base, { recursive: true, force: true }) } catch {}
   try { execFileSync('cmd.exe', ['/c', 'rmdir', '/s', '/q', base], { windowsHide: true, stdio: 'ignore' }) } catch {}

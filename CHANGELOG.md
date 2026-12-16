@@ -2,7 +2,7 @@
 
 All notable changes to dsh-plugin-hub.
 
-## 未发布（待维护者批准）— 2026-12-16
+## 0.5.134 — 2026-12-16
 
 - **数据安全**：损坏的 `tool-governance.json` 拒绝覆盖（不再静默回默认）；`capabilitySemantics` / `semanticBridge` 深合并；数值字段强类型（null/字符串不再钳成最小值）；`compat-pending.json` 坏结构（`{}` / `pending:null` / 坏条目）不再让 `/state` 抛错。
 - **热路径兜底**：`applyExposure` 异常捕获 + `runtime.lastError` + 保留/重建上一份 restriction；JSON 请求体为 null/数组/原始值时中央归一化为 `{}`，不再多处 TypeError→500。

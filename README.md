@@ -22,7 +22,7 @@ take is refused, not installed.
 [![npm version](https://img.shields.io/npm/v/@noob-stupid/dsh-plugin-console?style=flat-square)](https://www.npmjs.com/package/@noob-stupid/dsh-plugin-console)
 [![npm downloads](https://img.shields.io/npm/dw/@noob-stupid/dsh-plugin-console?label=npm%20downloads%20week&style=flat-square)](https://www.npmjs.com/package/@noob-stupid/dsh-plugin-console) [![npm downloads total](https://img.shields.io/npm/dt/@noob-stupid/dsh-plugin-console?label=npm%20downloads%20total&style=flat-square)](https://www.npmjs.com/package/@noob-stupid/dsh-plugin-console)
 [![GitHub Release](https://img.shields.io/github/v/release/Noob-stupid/dsh-plugin-gating-hub?style=flat-square)](https://github.com/Noob-stupid/dsh-plugin-gating-hub/releases)[![dsh.so security](https://www.dsh.so/badge/dsh-plugin-hub.svg)](https://www.dsh.so/artifact/dsh-plugin-hub)
-[![dsh.so install · dsh 0.2.0-rc.1](https://www.dsh.so/badge/install/dsh-plugin-hub@0.2.0-rc.1.svg)](https://www.dsh.so/artifact/dsh-plugin-hub/)
+[![dsh.so install · dsh 0.3.0-rc.1](https://www.dsh.so/badge/install/dsh-plugin-hub@0.3.0-rc.1.svg)](https://www.dsh.so/artifact/dsh-plugin-hub/)
 
 **Install (npm, one line)**
 

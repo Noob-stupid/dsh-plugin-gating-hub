@@ -151,8 +151,11 @@ function spawnTimeoutThenSuccess(seen) {
   }
 }
 
-// ⑥ 真机网络探针（只读、不克隆）：确认本机 ghproxy 存活 / 直连 github 不可达 —— 供 B 段实测前校准
-{
+// ⑥ 真机网络探针（只读、不克隆）：确认本机 ghproxy 存活 / 直连 github 不可达 —— 供 B 段实测前校准。
+// CI 带 DSH_TEST_SKIP_NETWORK=1：跳过实网探活（与其它测试同一约定），不发真实请求；本机/发布前可去掉该环境变量手工跑。
+if (process.env.DSH_TEST_SKIP_NETWORK === '1') {
+  console.log('SKIP ⑥ 实网探活（DSH_TEST_SKIP_NETWORK=1）')
+} else {
   const { probeSourceAlive } = await import('../lib/server/domain/repoland.js')
   const ghproxy = await probeSourceAlive('https://ghproxy.net/https://github.com/octocat/Hello-World.git', 8000)
   const direct = await probeSourceAlive('https://github.com/octocat/Hello-World.git', 8000)
