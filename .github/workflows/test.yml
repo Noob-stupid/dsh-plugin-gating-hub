@@ -759,15 +759,23 @@ jobs:
           # 真实 registry + 真 pnpm 的 lock 重建端到端（本步带 DSH_TEST_SKIP_NETWORK=1 → 会打印 SKIP + 原因，不假装 PASS）
           node tests/test-lockfile-repair.mjs
 
-      # ── 0.5.133+ 第三批「门禁与测试工程」：补上此前漏在 CI 外的 37 套 + 第三批新增 3 套治理回归 ──────
-      # 这些此前只在 tests/run-all.mjs 里枚举，手写 CI 清单没有 ⇒ 等于没有门禁。0.5.128+ 的关键
-      # 回归（host-api03 / routing-repro / learning / semantic-bridge / session-modes /
-      # governance-todos-route / todo-link / client-section / host-shape …）也在其中。
-      # 除 test-git-source-strategy 的 ⑥ 段会真探活 ghproxy / github 直连外，其余全部离线运行（job 级
-      # DSH_TEST_SKIP_NETWORK=1，不碰真实 profile）。该套的断言是「github 直连 或 ghproxy 至少一个可达」：
-      # GitHub 托管 runner 可直连 github.com，预期绿；本机网络两者都不通时会红（不做豁免，不掩盖真失败）。
-      # tests/test-ci-coverage.mjs 会强制这份名单不漂移：以后新增 test-*.mjs 必须接进本文件。
-      - name: Previously-unwired regressions (0.5.128+ and legacy gaps)
+  # 0.5.134：Windows 专属 / 平台相关的 legacy 回归（此前漏在 CI 外；Windows 本机全绿验证）。
+  # 在 ubuntu 上会假红（node/npm 布局、PowerShell、rmdir 兜底）；统一放 windows-latest 仍作硬门禁。
+  legacy-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      DSH_TEST_SKIP_NETWORK: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Previously-unwired legacy regressions (Windows)
         run: |
           node tests/test-bundle-veto.mjs
           node tests/test-client-scope.mjs
@@ -809,3 +817,7 @@ jobs:
           node tests/test-tool-governance-host-api03.mjs
           node tests/test-exposure-isolation.mjs
           node tests/test-governance-ui-polish.mjs
+      # 0.5.134：原先漏在 CI 外的 37 套 legacy 测试有多套依赖 Windows 专属行为
+      # （test-framework-install-command 的 node/npm 布局与 PowerShell 命令、test-clone-cleanup-retry
+      # 的 rmdir 兜底等），在 ubuntu 上会假红；它们统一移到文件末尾的 legacy-windows job 跑
+      # （windows-latest，仍是硬门禁）。tests/test-ci-coverage.mjs 仍强制这些文件被 CI 引用。
