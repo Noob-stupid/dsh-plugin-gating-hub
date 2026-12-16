@@ -2,6 +2,10 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.132 — 2026-12-16
+
+- **issue #35 追加：tools/change 空转**：0.3 宿主的 `names(agent).known` 是限制前全集，`refreshAgent` 用未过滤的 `schemaKey(listScoped)` 与 applyExposure 写下的 viewKey（已去掉本轮 deny）永远不相等 → 每个 `tools/change` 都重跑 `applyExposure`，并持续写 `kind=exposure` 遥测。现在先按 `restrictionHidden` 过滤再比；没有变化的事件不再重算暴露面。回归：`tests/test-tool-governance-host-api03.mjs` 新增「空转 5 次 tools/change 不新增 exposure / 下一次任务仍能正常换工具集」。
+
 ## 0.5.131 — 2026-12-15
 
 - **issue #36 长会话 prompt cache**：新增默认开启的「工具集稳定模式」（`capabilitySemantics.stickySelection: true`）。首次任务选出可见工具集后，任务措辞变化、recent 变化不再重算；只在显式激活、配置变化或点「重新选择工具」时变化。面板高级设置可关闭该模式。

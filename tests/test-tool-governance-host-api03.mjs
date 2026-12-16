@@ -160,5 +160,32 @@ const settle = async () => { for (let i = 0; i < 8; i += 1) await new Promise((r
   dispose()
 }
 
+// ③ #35 追加：0.3 的 names(agent).known 是限制前全集，refreshAgent 的 viewKey 必须
+// 先按 restrictionHidden 过滤再比，否则每个 tools/change 都会重跑 applyExposure。
+{
+  const host = createHost03(60)
+  let restrictCalls = 0
+  const originalRestrict = host.agent.ctx.tools.restrict
+  host.agent.ctx.tools.restrict = (filter) => { restrictCalls += 1; return originalRestrict(filter) }
+  const dispose = startToolGovernance(host.ctx, { legacyExistingAgents: false, catalogDebounceMs: 5 })
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  await sleep(30)
+  const eventsAfterStart = getToolGovernanceState().summary.totalEvents
+  check('0.3 loop: first exposure writes one restriction', restrictCalls === 1, String(restrictCalls))
+  for (let i = 0; i < 5; i += 1) host.emit('tools/change')
+  await sleep(30)
+  check('0.3 loop: unchanged tools/change does not re-run exposure', getToolGovernanceState().summary.totalEvents === eventsAfterStart && restrictCalls === 1, JSON.stringify({ events: getToolGovernanceState().summary.totalEvents, before: eventsAfterStart, restrictCalls }))
+  host.emit('agent/inbox/inserted', { agent: host.agent, message: { role: 'user', content: 'query the database and return rows from tool_7' } })
+  await sleep(30)
+  const taskNames = host.registry.getAll(host.agent).map((definition) => definition.name)
+  check('0.3 loop: a real task still changes the visible set', restrictCalls === 2 && taskNames.some((name) => /^tool_\d+$/.test(name)), JSON.stringify({ restrictCalls, taskNames }))
+  const afterTaskEvents = getToolGovernanceState().summary.totalEvents
+  for (let i = 0; i < 5; i += 1) host.emit('tools/change')
+  await sleep(30)
+  check('0.3 loop: post-task tools/change also settles without new exposure', getToolGovernanceState().summary.totalEvents === afterTaskEvents && restrictCalls === 2, JSON.stringify({ events: getToolGovernanceState().summary.totalEvents, before: afterTaskEvents, restrictCalls }))
+  dispose()
+  await sleep(10)
+}
+
 console.log(failed === 0 ? 'ALL PASS' : `${failed} FAILED`)
 process.exit(failed === 0 ? 0 : 1)
