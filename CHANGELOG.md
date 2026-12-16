@@ -8,7 +8,8 @@ All notable changes to dsh-plugin-hub.
 - **热路径兜底**：`applyExposure` 异常捕获 + `runtime.lastError` + 保留/重建上一份 restriction；JSON 请求体为 null/数组/原始值时中央归一化为 `{}`，不再多处 TypeError→500。
 - **客户端**：observed 组来源标签与 evidence 对象展示；4–6 条反思建议可展开；全部采纳覆盖所有 new/merge；补齐缺失 i18n 键；切会话晚到结果守卫。
 - **测试/门禁**：CI 覆盖 189/189（原 148/185），新增 `test-ci-coverage` 守卫；macOS clean-profile 不再阻塞红灯；`run-all` 清洗继承的 DSH_*/ELECTRON_RUN_AS_NODE 并支持 per-test 超时；`publish-npm` 只允许 v* tag + 发布前 11 套硬门槛 + `--access public`。
-- **回归**：新增 observed 运行时端到端、sticky 生命周期、组 shape 防御、配置损坏/深合并、exposure 隔离、UI 完善度测试。
+- **共享池收紧（blender 误暴露）**：自动常驻只认 `manual` 或真实跨会话/跨项目使用证据；`groups`/`domains` 仅作已入选工具的佐证与排序（旧判据保留在 `allowGroupDomainOnly` 显式开关供实验）；本机配置中 `custom:merge:hardware-simulation-software-engineering` 已移除 `blender_rt_plan` / `blender_rt_worker`（原文件已备份）。
+- **回归**：新增 observed 运行时端到端、sticky 生命周期、组 shape 防御、配置损坏/深合并、exposure 隔离、UI 完善度测试；共享池收紧新增 ①b 回归。
 
 ## 0.5.133 — 2026-12-16
 

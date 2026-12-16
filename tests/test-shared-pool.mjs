@@ -6,9 +6,10 @@ import { selectActiveTools } from '../lib/server/agent/policy.js'
 import { buildObservedGroups, tracesFromEvents } from '../lib/server/agent/observed-groups.js'
 import { clusterTraces, projectCountsForTools } from '../lib/server/agent/project-clusters.js'
 
-// ① 跨组计数：同一工具出现在 >=2 个组 ⇒ 共享
+// ① 跨组计数：同一工具出现在 >=2 个组 ⇒ 共享（旧判据，仅 allowGroupDomainOnly 显式开启时）
 {
   const pool = detectSharedPool({
+    allowGroupDomainOnly: true,
     groups: [
       { id: 'g1', members: [{ name: 'mcp__x__search' }, { name: 'hw_a' }] },
       { id: 'g2', members: [{ name: 'mcp__x__search' }, { name: 'hw_b' }] },
@@ -19,9 +20,35 @@ import { clusterTraces, projectCountsForTools } from '../lib/server/agent/projec
   console.log('PASS ① a tool in two groups enters the shared pool')
 }
 
-// ② 手动配置 + 跨领域能力卡
+// ①b 收紧（2026-12-16）：只有 groups/domains、没有真实使用证据，不再自动常驻共享池。
+// 回归现场：blender_rt_plan / blender_rt_worker 被自定义合并组 + taxonomy 弱命中带进无关会话。
+{
+  const groups = [
+    { id: 'tax-a', kind: 'taxonomy', members: [{ name: 'blender_rt_plan' }, { name: 'other_tool' }] },
+    { id: 'tax-b', kind: 'taxonomy', members: [{ name: 'blender_rt_plan' }] },
+    { id: 'custom:merge:x', kind: 'custom', members: [{ name: 'blender_rt_plan' }, { name: 'blender_rt_worker' }] },
+  ]
+  const capabilities = [
+    { name: 'blender_rt_plan', domains: ['hardware-simulation', 'repository', 'simulation'] },
+    { name: 'blender_rt_worker', domains: ['hardware-simulation', 'automation-operations', 'repository'] },
+  ]
+  const tightened = detectSharedPool({ groups, capabilities })
+  assert.deepEqual(sharedNames(tightened), [], 'groups/domains alone must not auto-share')
+  const legacy = detectSharedPool({ groups, capabilities, allowGroupDomainOnly: true })
+  assert.ok(sharedNames(legacy).includes('blender_rt_plan'), 'legacy opt-in should still reproduce the old behavior')
+  const now = Date.now()
+  const events = []
+  for (const agentId of ['a1', 'a2', 'a3']) for (let i = 0; i < 2; i += 1) events.push({ kind: 'execute', tool: 'blender_rt_plan', agentId, isError: false, at: now - 1000 })
+  const used = detectSharedPool({ groups, capabilities, events, now })
+  assert.deepEqual(sharedNames(used), ['blender_rt_plan'], 'real cross-session usage should still promote')
+  assert.ok(used[0].reasons.includes('agents:3') && used[0].reasons.includes('groups:3') && used[0].reasons.includes('domains:3'), JSON.stringify(used[0].reasons))
+  console.log('PASS ①b group/domain-only signals no longer auto-share; real cross-session usage still does')
+}
+
+// ② 手动配置 + 跨领域能力卡（旧 groups/domains 判据由 allowGroupDomainOnly 显式开启）
 {
   const pool = detectSharedPool({
+    allowGroupDomainOnly: true,
     manual: ['connection_card_tool'],
     capabilities: [{ name: 'openviking_search', domains: ['memory', 'research'] }, { name: 'hw_get_assembly', domains: ['hardware'] }],
   })
@@ -118,7 +145,7 @@ import { clusterTraces, projectCountsForTools } from '../lib/server/agent/projec
   assert.deepEqual(observed[0].members.map((m) => m.name).sort(), ['hw_get_assembly', 'hw_run_simulation'])
   assert.equal(observed[0].kind, 'observed')
   const taxonomy = [{ id: 'tax', kind: 'taxonomy', members: [{ name: 'hw_get_assembly' }, { name: 'hw_run_simulation' }, { name: 'hw_x' }] }]
-  const pool = detectSharedPool({ groups: [...taxonomy, ...observed], capabilities })
+  const pool = detectSharedPool({ groups: [...taxonomy, ...observed], capabilities, allowGroupDomainOnly: true })
   assert.deepEqual(sharedNames(pool).sort(), ['hw_get_assembly', 'hw_run_simulation'])
   assert.ok(pool.every((item) => item.reasons.some((reason) => reason.startsWith('groups:'))))
   console.log('PASS ⑥ observed groups overlap taxonomy (many-to-many) and feed the shared pool')
@@ -131,12 +158,12 @@ import { clusterTraces, projectCountsForTools } from '../lib/server/agent/projec
     { id: 'g1-' + item.name, members: [{ name: item.name }, { name: 't0' }] },
     { id: 'g2-' + item.name, members: [{ name: item.name }, { name: 't0' }] },
   ])
-  const pool = detectSharedPool({ groups, capabilities, manual: ['t9'], max: 3 })
+  const pool = detectSharedPool({ groups, capabilities, manual: ['t9'], max: 3, allowGroupDomainOnly: true })
   assert.equal(pool.length, 3)
   assert.equal(pool[0].name, 't9', 'manual 优先级最高')
   assert.equal(pool[1].name, 't0', '跨组命中最多的排第二')
   assert.ok(pool.every((item) => Number.isFinite(item.score)))
-  const unlimited = detectSharedPool({ groups, capabilities, max: Number.POSITIVE_INFINITY })
+  const unlimited = detectSharedPool({ groups, capabilities, max: Number.POSITIVE_INFINITY, allowGroupDomainOnly: true })
   assert.equal(unlimited.length, 10)
   console.log('PASS ⑥b shared pool cap keeps the highest-signal tools (manual first)')
 }
