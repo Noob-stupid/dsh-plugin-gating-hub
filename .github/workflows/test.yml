@@ -9,7 +9,11 @@ on:
 jobs:
   clean-profile:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 8
+    # 2026-12-16：0.5.132/0.5.133 两次整 run 假红都是 macos-latest 托管 runner 排队后被取消
+    # （主 test job 全绿）。macos 保留在矩阵里继续出信号，但只有 macos 的失败不阻塞整 run 的红灯
+    # （continue-on-error 只对 macos-latest 生效）；ubuntu / windows 的任何真失败照旧让 run 变红。
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    timeout-minutes: 20
     permissions:
       contents: read
     strategy:
@@ -30,7 +34,9 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 15 → 30：第三批把此前漏在 CI 外的 37 套 + 第三批新增的 3 套治理回归全部接进来（含
+    # test-clone-cleanup-retry 这种单套就要 ~6 分钟的慢套），留足余量避免假超时。
+    timeout-minutes: 30
     env:
       # CI 模式：跳过需要真实网络/本机 profile 的断言，避免环境因素误红
       DSH_TEST_SKIP_NETWORK: '1'
@@ -45,6 +51,16 @@ jobs:
           node --check lib/index.js
           node --check lib/client.js
           for f in tests/test-*.mjs; do node --check "$f"; done
+
+      # ── 0.5.133+ 第三批「门禁与测试工程」：CI 覆盖门禁（硬门槛）─────────────────────────────
+      # 此前手写清单只覆盖 148/185 个 test-*.mjs；新增的 test 若忘了接进本文件，CI 照样绿。
+      # 本步骤强制：tests/ 下每个 test-*.mjs 都必须被本工作流以 node 调用（或在
+      # tests/test-ci-coverage.mjs 的显式豁免表里写明 网络/真机/手工 理由）；0.5.128+ 的关键
+      # 回归（host-api03 / routing-repro / learning / semantic-bridge / session-modes /
+      # governance-todos-route / todo-link / client-section / host-shape 等）即使被豁免也不放行；
+      # 本套自身也必须在 CI 里被调用。
+      - name: CI coverage gate (every tests/test-*.mjs must be wired)
+        run: node tests/test-ci-coverage.mjs
 
       - name: Unit tests (hard gate)
         run: |
@@ -742,3 +758,54 @@ jobs:
           node tests/test-preflight-disable.mjs
           # 真实 registry + 真 pnpm 的 lock 重建端到端（本步带 DSH_TEST_SKIP_NETWORK=1 → 会打印 SKIP + 原因，不假装 PASS）
           node tests/test-lockfile-repair.mjs
+
+      # ── 0.5.133+ 第三批「门禁与测试工程」：补上此前漏在 CI 外的 37 套 + 第三批新增 3 套治理回归 ──────
+      # 这些此前只在 tests/run-all.mjs 里枚举，手写 CI 清单没有 ⇒ 等于没有门禁。0.5.128+ 的关键
+      # 回归（host-api03 / routing-repro / learning / semantic-bridge / session-modes /
+      # governance-todos-route / todo-link / client-section / host-shape …）也在其中。
+      # 除 test-git-source-strategy 的 ⑥ 段会真探活 ghproxy / github 直连外，其余全部离线运行（job 级
+      # DSH_TEST_SKIP_NETWORK=1，不碰真实 profile）。该套的断言是「github 直连 或 ghproxy 至少一个可达」：
+      # GitHub 托管 runner 可直连 github.com，预期绿；本机网络两者都不通时会红（不做豁免，不掩盖真失败）。
+      # tests/test-ci-coverage.mjs 会强制这份名单不漂移：以后新增 test-*.mjs 必须接进本文件。
+      - name: Previously-unwired regressions (0.5.128+ and legacy gaps)
+        run: |
+          node tests/test-bundle-veto.mjs
+          node tests/test-client-scope.mjs
+          node tests/test-client-section.mjs
+          node tests/test-clone-cleanup-retry.mjs
+          node tests/test-clone-kill-retry.mjs
+          node tests/test-compat-exempt.mjs
+          node tests/test-compat-state.mjs
+          node tests/test-compat-tools.mjs
+          node tests/test-contract-rules.mjs
+          node tests/test-enable-idempotent.mjs
+          node tests/test-framework-install-command.mjs
+          node tests/test-fw-preflight.mjs
+          node tests/test-fw-watchdog.mjs
+          node tests/test-git-clone-killtree-guard.mjs
+          node tests/test-git-source-strategy.mjs
+          node tests/test-governance-data-safety.mjs
+          node tests/test-governance-todos-route.mjs
+          node tests/test-host-shape.mjs
+          node tests/test-install-health.mjs
+          node tests/test-install-lock.mjs
+          node tests/test-install-recovery.mjs
+          node tests/test-install-target.mjs
+          node tests/test-learning.mjs
+          node tests/test-link-inventory.mjs
+          node tests/test-patch-path-issue27.mjs
+          node tests/test-pin-dev-dir.mjs
+          node tests/test-pnpm-runtime-discovery.mjs
+          node tests/test-release-age-gate.mjs
+          node tests/test-routing-repro.mjs
+          node tests/test-safety-self-update-ui.mjs
+          node tests/test-self-auto-update.mjs
+          node tests/test-self-update-guard.mjs
+          node tests/test-semantic-bridge.mjs
+          node tests/test-session-modes.mjs
+          node tests/test-source-capability.mjs
+          node tests/test-subpath-resolve.mjs
+          node tests/test-todo-link.mjs
+          node tests/test-tool-governance-host-api03.mjs
+          node tests/test-exposure-isolation.mjs
+          node tests/test-governance-ui-polish.mjs

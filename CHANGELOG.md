@@ -2,6 +2,14 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 未发布（待维护者批准）— 2026-12-16
+
+- **数据安全**：损坏的 `tool-governance.json` 拒绝覆盖（不再静默回默认）；`capabilitySemantics` / `semanticBridge` 深合并；数值字段强类型（null/字符串不再钳成最小值）；`compat-pending.json` 坏结构（`{}` / `pending:null` / 坏条目）不再让 `/state` 抛错。
+- **热路径兜底**：`applyExposure` 异常捕获 + `runtime.lastError` + 保留/重建上一份 restriction；JSON 请求体为 null/数组/原始值时中央归一化为 `{}`，不再多处 TypeError→500。
+- **客户端**：observed 组来源标签与 evidence 对象展示；4–6 条反思建议可展开；全部采纳覆盖所有 new/merge；补齐缺失 i18n 键；切会话晚到结果守卫。
+- **测试/门禁**：CI 覆盖 189/189（原 148/185），新增 `test-ci-coverage` 守卫；macOS clean-profile 不再阻塞红灯；`run-all` 清洗继承的 DSH_*/ELECTRON_RUN_AS_NODE 并支持 per-test 超时；`publish-npm` 只允许 v* tag + 发布前 11 套硬门槛 + `--access public`。
+- **回归**：新增 observed 运行时端到端、sticky 生命周期、组 shape 防御、配置损坏/深合并、exposure 隔离、UI 完善度测试。
+
 ## 0.5.133 — 2026-12-16
 
 - **issue #37 `member.aliases is not iterable`**：轨迹协作组（observed）的成员只有 `{ name }`，`matchCapabilityGroups` 直接展开 `aliases/domains` 导致 `TypeError`，整轮 `applyExposure` 失败、新消息发不出去。现在 observed 成员从能力卡补齐 `aliases/domains/features/confidence`；匹配器对任意成员字段做 `Array.isArray` 兜底（缺字段当空数组），`selectGroupCapabilities` 跳过非字符串 name，`scoreCapability` 同样不再直接展开未判空数组。回归：`tests/test-capability-semantics.mjs` ⑩（observed 组可匹配/可选中 + 只有 `{name}` 的旧成员不再抛）。

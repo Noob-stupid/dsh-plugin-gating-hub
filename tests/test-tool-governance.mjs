@@ -636,6 +636,55 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   dispose()
 }
 
+{
+  // #37 端到端：遥测累积出 observed 组后，任务文本仍能正常曝光，不能抛 TypeError。
+  const { ctx, agent, emit } = createHarness({ size: 30 })
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false, catalogDebounceMs: 5 })
+  const runtime = dispose.runtime
+  for (const agentId of ['observed-a', 'observed-b']) {
+    for (const tool of ['tool_7', 'tool_0', 'tool_1']) {
+      const exec = { callId: `${agentId}:${tool}`, name: tool, agent: { id: agentId }, arguments: {} }
+      runtime.telemetry.start(exec)
+      runtime.telemetry.record({ kind: 'execute', tool, agentId, ...runtime.telemetry.finish(exec, { isError: false }) })
+    }
+  }
+  // observed 组由 refreshCapabilitySemantics 按遥测重算；这里用一次配置刷新触发（真实场景里 tools/change 后的 refreshAll 等价）。
+  updateToolGovernanceConfig(ctx, { capabilitySemantics: { stickySelection: true } })
+  const afterTelemetry = getToolGovernanceState()
+  const observedGroups = (afterTelemetry.capabilityGroups ?? []).filter((group) => group.kind === 'observed')
+  check('runtime telemetry produces an observed group', observedGroups.length > 0, JSON.stringify((afterTelemetry.capabilityGroups ?? []).map((g) => g.kind)))
+  check('observed group members carry aliases/domains/features arrays', observedGroups.length > 0 && observedGroups.every((group) => group.members.every((member) => Array.isArray(member.aliases) && Array.isArray(member.domains) && Array.isArray(member.features))))
+  let messageError = null
+  try {
+    emit('agent/inbox/inserted', { agent, message: { role: 'user', content: 'Query a database and return rows' } })
+  } catch (error) { messageError = error }
+  check('task text still applies exposure with an observed group present', messageError === null, messageError === null ? undefined : String(messageError?.message ?? messageError))
+  const afterMessage = getToolGovernanceState()
+  check('agent remains governed after observed-group match', afterMessage.agents[0]?.mode === 'full' && Array.isArray(afterMessage.agents[0]?.activeTools))
+  dispose()
+}
+
+{
+  // #36 生命周期：配置变化（hiddenTools / maxActiveTools）必须让粘住的可见集失效并重算。
+  const { ctx, agent, emit } = createHarness({ size: 30 })
+  const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+  const send = (text) => emit('agent/inbox/inserted', { agent, message: { role: 'user', content: text } })
+  const active = () => getToolGovernanceState().agents[0].activeTools.slice().sort()
+  send('Query a database and return rows')
+  const initial = active()
+  const initialChanges = getToolGovernanceState().agents[0].exposureChanges
+  check('sticky lifecycle: initial task exposes tool_7', initial.includes('tool_7'), JSON.stringify(initial))
+  updateToolGovernanceConfig(ctx, { hiddenTools: ['tool_7'] })
+  const afterHidden = active()
+  check('sticky lifecycle: hiddenTools change invalidates the sticky set', !afterHidden.includes('tool_7'), JSON.stringify(afterHidden))
+  check('sticky lifecycle: hiddenTools change counts an exposure change', getToolGovernanceState().agents[0].exposureChanges > initialChanges, String(getToolGovernanceState().agents[0].exposureChanges))
+  updateToolGovernanceConfig(ctx, { hiddenTools: [], maxActiveTools: 6 })
+  send('Query a database and return rows')
+  const afterConfig = active()
+  check('sticky lifecycle: config change recomputes and keeps sticky active', getToolGovernanceState().agents[0].stickyActive === true && Array.isArray(afterConfig), JSON.stringify(afterConfig))
+  dispose()
+}
+
 stopToolGovernance()
 rmSync(home, { recursive: true, force: true })
 console.log(failed === 0 ? '\nALL PASS' : `\n${failed} FAILED`)
