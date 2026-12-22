@@ -1,0 +1,3 @@
+- insert:
+    - id: plugin-console-tool-govern
+      name: '@noob-stupid/dsh-plugin-tool-govern'

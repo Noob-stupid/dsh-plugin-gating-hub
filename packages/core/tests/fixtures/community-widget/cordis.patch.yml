@@ -1,0 +1,3 @@
+- insert:
+    - id: community-preview-word-count
+      name: '@community-preview/dsh-plugin-word-counter'

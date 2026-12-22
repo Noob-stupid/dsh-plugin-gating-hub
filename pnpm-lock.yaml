@@ -7,3 +7,7 @@ settings:
 importers:
 
   .: {}
+
+  packages/core: {}
+
+  packages/govern: {}

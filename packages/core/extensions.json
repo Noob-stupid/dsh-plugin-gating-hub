@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "govern",
+      "name": "@noob-stupid/dsh-plugin-tool-govern",
+      "version": "0.1.0-preview.1",
+      "api": 1,
+      "title": {
+        "zh": "工具治理 [tool govern]",
+        "en": "Tool governance [tool govern]"
+      },
+      "description": {
+        "zh": "按任务选择可见工具，管理协作组与显式激活。添加后参与工具选择，可随时停用或移除。",
+        "en": "Select tools by task and manage groups and explicit activations. Once added it participates in tool selection and can be disabled or removed."
+      }
+    }
+  ]
+}

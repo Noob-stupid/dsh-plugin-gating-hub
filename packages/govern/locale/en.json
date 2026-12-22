@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tool governance",
+    "description": "Open Feature pack in Plugin Console to manage tool visibility by task. Disabling the extension releases its restrictions and preserves settings and learned data."
+  }
+}

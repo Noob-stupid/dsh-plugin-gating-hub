@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+defaults:
+  run:
+    working-directory: packages/core
+
 jobs:
   clean-profile:
     runs-on: ${{ matrix.os }}
@@ -328,30 +332,12 @@ jobs:
           node tests/test-boot-recover.mjs
           node tests/test-trash-roots.mjs
           node tests/test-framework-diagnosis.mjs
-          node tests/test-tool-governance.mjs
-          node tests/test-capability-semantics.mjs
-          node tests/test-plugin-evaluation.mjs
-          node tests/test-routing-lab.mjs
-          node tests/test-task-evidence.mjs
-          node tests/test-shared-pool.mjs
-          node scripts/eval-replay.mjs
-          node scripts/eval-plugin-ab.mjs
-          node scripts/eval-agent-matrix.mjs
-          node tests/test-tool-planner.mjs
-          node tests/test-auto-plan.mjs
-          node tests/test-rollout.mjs
-          node tests/test-tool-governance-scale.mjs
-          node tests/test-tool-governance-bench.mjs
-          node tests/test-tool-governance-m3.mjs
-          node tests/test-tool-governance-composite.mjs
-          node tests/test-tool-governance-host.mjs
-          node tests/test-tool-governance-scope.mjs
-          node tests/test-tool-governance-ui.mjs
           node tests/test-runtime-health.mjs
           node tests/test-runtime-guard-ui.mjs
           node tests/test-version-gate.mjs
           node tests/test-preset-contract.mjs
           node tests/test-ui-contract.mjs
+          node tests/test-console-extensions.mjs
           node tests/test-safe-boot.mjs
           node tests/test-desktop-host-mode.mjs
 
@@ -795,7 +781,6 @@ jobs:
           Invoke-Checked { node tests/test-clone-kill-retry.mjs }
           Invoke-Checked { node tests/test-compat-exempt.mjs }
           Invoke-Checked { node tests/test-compat-state.mjs }
-          Invoke-Checked { node tests/test-compat-tools.mjs }
           Invoke-Checked { node tests/test-contract-rules.mjs }
           Invoke-Checked { node tests/test-enable-idempotent.mjs }
           Invoke-Checked { node tests/test-framework-install-command.mjs }
@@ -803,32 +788,70 @@ jobs:
           Invoke-Checked { node tests/test-fw-watchdog.mjs }
           Invoke-Checked { node tests/test-git-clone-killtree-guard.mjs }
           Invoke-Checked { node tests/test-git-source-strategy.mjs }
-          Invoke-Checked { node tests/test-governance-data-safety.mjs }
-          Invoke-Checked { node tests/test-governance-todos-route.mjs }
           Invoke-Checked { node tests/test-host-shape.mjs }
           Invoke-Checked { node tests/test-install-health.mjs }
           Invoke-Checked { node tests/test-install-lock.mjs }
           Invoke-Checked { node tests/test-install-recovery.mjs }
           Invoke-Checked { node tests/test-install-target.mjs }
-          Invoke-Checked { node tests/test-learning.mjs }
           Invoke-Checked { node tests/test-link-inventory.mjs }
           Invoke-Checked { node tests/test-patch-path-issue27.mjs }
           Invoke-Checked { node tests/test-pin-dev-dir.mjs }
           Invoke-Checked { node tests/test-pnpm-runtime-discovery.mjs }
           Invoke-Checked { node tests/test-release-age-gate.mjs }
-          Invoke-Checked { node tests/test-routing-repro.mjs }
           Invoke-Checked { node tests/test-safety-self-update-ui.mjs }
           Invoke-Checked { node tests/test-self-auto-update.mjs }
           Invoke-Checked { node tests/test-self-update-guard.mjs }
-          Invoke-Checked { node tests/test-semantic-bridge.mjs }
-          Invoke-Checked { node tests/test-session-modes.mjs }
           Invoke-Checked { node tests/test-source-capability.mjs }
           Invoke-Checked { node tests/test-subpath-resolve.mjs }
-          Invoke-Checked { node tests/test-todo-link.mjs }
-          Invoke-Checked { node tests/test-tool-governance-host-api03.mjs }
-          Invoke-Checked { node tests/test-exposure-isolation.mjs }
-          Invoke-Checked { node tests/test-governance-ui-polish.mjs }
       # 0.5.134：原先漏在 CI 外的 37 套 legacy 测试有多套依赖 Windows 专属行为
       # （test-framework-install-command 的 node/npm 布局与 PowerShell 命令、test-clone-cleanup-retry
       # 的 rmdir 兜底等），在 ubuntu 上会假红；它们统一移到文件末尾的 legacy-windows job 跑
       # （windows-latest，仍是硬门禁）。tests/test-ci-coverage.mjs 仍强制这些文件被 CI 引用。
+
+  govern:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/govern
+    env:
+      DSH_TEST_SKIP_NETWORK: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Syntax check (govern package)
+        run: |
+          node --check lib/index.js
+          node --check lib/client.js
+          for f in tests/test-*.mjs; do node --check "$f"; done
+      - name: Governance extension tests (hard gate)
+        run: |
+          node tests/test-auto-plan.mjs
+          node tests/test-capability-semantics.mjs
+          node tests/test-compat-tools.mjs
+          node tests/test-exposure-isolation.mjs
+          node tests/test-governance-data-safety.mjs
+          node tests/test-governance-todos-route.mjs
+          node tests/test-governance-ui-polish.mjs
+          node tests/test-learning.mjs
+          node tests/test-plugin-evaluation.mjs
+          node tests/test-rollout.mjs
+          node tests/test-routing-lab.mjs
+          node tests/test-routing-repro.mjs
+          node tests/test-semantic-bridge.mjs
+          node tests/test-session-modes.mjs
+          node tests/test-shared-pool.mjs
+          node tests/test-task-evidence.mjs
+          node tests/test-todo-link.mjs
+          node tests/test-tool-governance-bench.mjs
+          node tests/test-tool-governance-composite.mjs
+          node tests/test-tool-governance-host-api03.mjs
+          node tests/test-tool-governance-host.mjs
+          node tests/test-tool-governance-m3.mjs
+          node tests/test-tool-governance-scale.mjs
+          node tests/test-tool-governance-scope.mjs
+          node tests/test-tool-governance-ui.mjs
+          node tests/test-tool-governance.mjs
+          node tests/test-tool-planner.mjs

@@ -1,0 +1,46 @@
+{
+  "name": "@noob-stupid/dsh-plugin-tool-govern",
+  "description": "DSH 工具控制台的可选扩展：按任务选择可见工具，支持协作组与显式激活。",
+  "version": "0.1.0-preview.1",
+  "type": "module",
+  "license": "MIT",
+  "main": "./lib/index.js",
+  "icon": "icon.svg",
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ],
+      "immediately": true
+    }
+  },
+  "consoleExtension": {
+    "id": "govern",
+    "api": 1
+  },
+  "scripts": {
+    "checkBom": "node -e \"const fs=require('node:fs');const b=fs.readFileSync('package.json');if(b[0]===0xEF){console.error('BOM detected in package.json — strip it before publish');process.exit(1)};console.log('package.json BOM check OK')\"",
+    "prepublishOnly": "npm run checkBom"
+  }
+}

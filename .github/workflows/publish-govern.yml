@@ -1,0 +1,71 @@
+name: publish-govern
+
+# Manual, tag-only publish for the optional Tool Governance extension. No push trigger.
+on:
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: npm dist-tag (use next/beta until its own npm trusted publisher is configured)
+        required: false
+        default: next
+      dry_run:
+        description: pack only, do not publish
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+defaults:
+  run:
+    working-directory: packages/govern
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - name: tag gate — govern-vX.Y.Z equals packages/govern/package.json
+        run: |
+          case "$GITHUB_REF" in refs/tags/govern-v*) ;; *) echo "use a govern-vX.Y.Z tag"; exit 1;; esac
+          PKG=$(node -p "require('./package.json').version")
+          TAGVER="${GITHUB_REF#refs/tags/govern-v}"
+          echo "tag govern-v$TAGVER / package $PKG"
+          if [ "$TAGVER" != "$PKG" ]; then exit 1; fi
+      - name: syntax check
+        run: |
+          node --check lib/index.js
+          node --check lib/client.js
+          for f in tests/test-*.mjs; do node --check "$f"; done
+      - name: release gates (any failure blocks publish)
+        env:
+          DSH_TEST_SKIP_NETWORK: '1'
+        run: |
+          node tests/test-tool-governance.mjs
+          node tests/test-tool-governance-host.mjs
+          node tests/test-tool-governance-host-api03.mjs
+          node tests/test-governance-ui-polish.mjs
+          node tests/test-tool-governance-ui.mjs
+          node tests/test-capability-semantics.mjs
+          node tests/test-exposure-isolation.mjs
+          node tests/test-routing-repro.mjs
+          node tests/test-semantic-bridge.mjs
+          node tests/test-governance-data-safety.mjs
+          node tests/test-shared-pool.mjs
+      - name: publish govern to npm
+        if: ${{ inputs.dry_run != 'true' }}
+        run: npm publish --access public --registry=https://registry.npmjs.org/ --tag "${{ inputs.dist_tag }}"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: pack dry-run
+        if: ${{ inputs.dry_run == 'true' }}
+        run: npm pack --dry-run
+      - name: verify npm dist-tag (report only)
+        if: ${{ inputs.dry_run != 'true' }}
+        run: npm view @noob-stupid/dsh-plugin-tool-govern dist-tags

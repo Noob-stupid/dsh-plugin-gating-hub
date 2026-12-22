@@ -1,0 +1,29 @@
+{
+  "name": "@community-preview/dsh-plugin-word-counter",
+  "version": "1.0.0",
+  "description": "A small test fixture for a reviewed community extension.",
+  "type": "module",
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  },
+  "consoleExtension": {
+    "id": "word-count",
+    "api": 1
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml"
+  ]
+}

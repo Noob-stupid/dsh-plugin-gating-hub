@@ -1,44 +1,25 @@
 name: publish-npm
 
-# 手动触发的 npm 发布通道：本机到 registry.npmjs.org 是黑洞时，用 GitHub 的出口发布。
-# 用法：Actions → publish-npm → Run workflow。
-# ★ 必须从 vX.Y.Z tag 触发（workflow_dispatch 也必须在「Use workflow from」里选 tag）：
-#   GUI：Run workflow 的「Use workflow from」下拉选 vX.Y.Z tag，再填 dist_tag / dry_run；
-#   CLI：gh workflow run publish-npm.yml --ref refs/tags/vX.Y.Z -f dist_tag=latest -f dry_run=false
-# 门禁（0.5.133+ 第三批 门禁与测试工程）：
-#   1) 仅允许 GITHUB_REF=refs/tags/v*（分支/其它 ref 直接 exit 1，不发也不 dry-run）；
-#   2) tag 必须与 package.json version 逐字一致；
-#   3) 发布前先跑硬门槛测试（全绿才允许 npm publish；dry_run 也先过同一道门槛）。
-#
-# ⚠️ 当前实际失败原因（2026-12-13 ~ 2026-12-16）：NPM_TOKEN secret 已过期 → npm 返回 E404。
-#    这是密钥维护问题，不是代码问题。维护者需要二选一：
-#      a) 到 npmjs.com → Access Tokens 重新生成 Automation token，再到仓库
-#         Settings → Secrets and variables → Actions 更新 NPM_TOKEN（旧 token 会过期，发版前务必先更新）；
-#      b) 删掉过期的 NPM_TOKEN，改用 OIDC 可信发布（见下方 1)），配置后不需要 secret。
-#
-# 认证二选一（优先 OIDC 可信发布，无需任何密钥）：
-#   1) npmjs.com → 该包 → Settings → Trusted Publisher → GitHub Actions
-#      填：Organization/User = Noob-stupid，Repository = 本仓库名，Workflow = publish-npm.yml
-#      （配置后本 workflow 无需 secret，`npm publish` 自动用 id-token 换短期凭据）
-#   2) 仓库 Settings → Secrets and variables → Actions → New repository secret：NPM_TOKEN
-#      （npmjs.com → Access Tokens → Generate New Token → Automation 类型）
-#      ★ 该 secret 会过期：最近一次失败（E404）就是它过期了，发版前请先到仓库 Secrets 更新。
-
+# 手动触发；只有 refs/tags/v* 才能发布 core。等待维护者确认后才会打 tag/触发发布。
 on:
   workflow_dispatch:
     inputs:
       dist_tag:
-        description: 'npm dist-tag（默认 latest）'
+        description: npm dist-tag（默认 latest）
         required: false
-        default: 'latest'
+        default: latest
       dry_run:
-        description: '只打包不发布（true/false）'
+        description: 只打包校验，不发布
         required: false
-        default: 'false'
+        default: false
 
 permissions:
   contents: read
-  id-token: write          # OIDC 可信发布所需
+  id-token: write
+
+defaults:
+  run:
+    working-directory: packages/core
 
 jobs:
   publish:
@@ -48,67 +29,40 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: 发布门禁：仅允许 v* tag（workflow_dispatch 必须选 tag）
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - name: tag gate — core only, vX.Y.Z equals packages/core/package.json
         run: |
-          echo "触发 ref: $GITHUB_REF"
-          case "$GITHUB_REF" in
-            refs/tags/v*) ;;
-            *)
-              echo "::error::publish-npm 只允许从 v* tag 触发（当前 ref=$GITHUB_REF）。请到 Actions → publish-npm → Run workflow 的 'Use workflow from' 选择 vX.Y.Z tag（或 gh workflow run publish-npm.yml --ref refs/tags/vX.Y.Z）后重试；分支/其它 ref 的手动触发一律拒绝。"
-              exit 1
-              ;;
-          esac
-
-      - name: 校验 tag 与 package.json 版本一致（防发错产物）
-        run: |
+          case "$GITHUB_REF" in refs/tags/v*) ;; *) echo "use a vX.Y.Z tag"; exit 1;; esac
           PKG=$(node -p "require('./package.json').version")
-          echo "package.json 版本: $PKG"
-          echo "触发 ref: $GITHUB_REF"
           TAGVER="${GITHUB_REF#refs/tags/v}"
-          if [ "$TAGVER" != "$PKG" ]; then
-            echo "::error::tag v$TAGVER 与 package.json $PKG 不一致，拒绝发布"
-            exit 1
-          fi
-
-      - name: 语法自检（硬门槛）
+          echo "tag v$TAGVER / package $PKG"
+          if [ "$TAGVER" != "$PKG" ]; then exit 1; fi
+      - name: syntax check
         run: |
           node --check lib/index.js
           node --check lib/client.js
           node --check tests/test-ci-coverage.mjs
-
-      # 发布前硬门槛测试：以下任一套 FAIL / 非零退出 ⇒ 本步失败 ⇒ 后面的 npm publish 不会执行
-      # （GitHub Actions 的 run 默认 bash -e）。含 0.5.128+ 关键回归与第三批门禁测试。
-      - name: 发布前硬门槛测试（任一套红 ⇒ 不许发布）
+      - name: release gates (any failure blocks publish)
         env:
           DSH_TEST_SKIP_NETWORK: '1'
         run: |
+          node tests/test-ci-coverage.mjs
           node tests/test-architecture-guard.mjs
           node tests/test-route-inventory.mjs
           node tests/test-i18n-keys.mjs
-          node tests/test-ci-coverage.mjs
-          node tests/test-capability-semantics.mjs
-          node tests/test-tool-governance.mjs
-          node tests/test-tool-governance-host-api03.mjs
-          node tests/test-routing-repro.mjs
-          node tests/test-governance-data-safety.mjs
-          node tests/test-exposure-isolation.mjs
-          node tests/test-governance-ui-polish.mjs
-
-      - name: 发布到 npm
+          node tests/test-console-extensions.mjs
+          node tests/test-runtime-health.mjs
+          node tests/test-runtime-guard-ui.mjs
+          node tests/test-client-scope.mjs
+      - name: publish core to npm
         if: ${{ inputs.dry_run != 'true' }}
-        run: |
-          npm publish --access public --registry=https://registry.npmjs.org/ --tag "${{ inputs.dist_tag }}"
+        run: npm publish --access public --registry=https://registry.npmjs.org/ --tag "${{ inputs.dist_tag }}"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: 打包自检（dry-run）
+      - name: pack dry-run
         if: ${{ inputs.dry_run == 'true' }}
         run: npm pack --dry-run
-
-      - name: 核对 dist-tags
+      - name: verify npm dist-tag (report only)
         if: ${{ inputs.dry_run != 'true' }}
-        run: |
-          npm view @noob-stupid/dsh-plugin-console dist-tags --registry=https://registry.npmjs.org/ || true
+        run: npm view @noob-stupid/dsh-plugin-console dist-tags
