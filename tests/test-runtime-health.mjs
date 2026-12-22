@@ -157,6 +157,39 @@ const fakeRes = () => {
   const pollBad = fakeRes()
   await routeRuntimeHealth({}, pollBad, { ctx: {}, body: { kind: 'polling-storm', count: 300 }, deps: {} })
   check('⑦ 轮询缺 source 400', pollBad.captured.status === 400, JSON.stringify(pollBad.captured.json))
+
+  // 浏览器的增长上报不带 URL。这里必须走真实路由，再从面板视图取回同一事件。
+  const growth = { kind: 'renderer-growth', source: 'renderer', count: 16000, at: 20000, detail: { nodes: 16000, nodeDelta: 6000, paused: false } }
+  const growthRes = fakeRes()
+  await routeRuntimeHealth({}, growthRes, { ctx: {}, body: growth, deps: {} })
+  const saved = domain.runtimeHealthView({ home: HOME }).incidents.find((x) => x.kind === 'renderer-growth')
+  check('⑦-b 渲染增长原样过路由并可从门控读回', growthRes.captured.status === 200 && growthRes.captured.json?.ok === true && growthRes.captured.json?.incident?.url === null && saved?.source === 'renderer' && saved?.detail?.nodeDelta === 6000 && saved?.detail?.paused === false, JSON.stringify(growthRes.captured.json))
+  const beforeBad = domain.readRuntimeHealthStore({ home: HOME })
+  const badGrowthRes = fakeRes()
+  await routeRuntimeHealth({}, badGrowthRes, { ctx: {}, body: { ...growth, source: '   ' }, deps: {} })
+  check('⑦-b 缺 source 的增长事件 400 且不落盘', badGrowthRes.captured.status === 400 && /source/u.test(String(badGrowthRes.captured.json?.error)) && JSON.stringify(domain.readRuntimeHealthStore({ home: HOME })) === JSON.stringify(beforeBad), JSON.stringify(badGrowthRes.captured.json))
+}
+
+// ── ⑧ 读取面板状态不会偷偷启动 Host 监视器；监视器随 Host 插件生命周期。 ──
+{
+  let time = 30000
+  let captured = null
+  let cleared = null
+  const timer = { unref() {} }
+  const start = domain.startEventLoopMonitor({ now: () => time, setIntervalFn: (fn) => { captured = fn; return timer } })
+  check('⑧ 读状态未抢占监视器，显式启动才分配计时器', start.started === true && start.timer === timer && typeof captured === 'function', start.reason)
+  time += 1600
+  captured?.()
+  check('⑧ 采样不依赖先打开门控面板', domain.eventLoopSnapshot().maxDriftMs === 600 && domain.eventLoopSnapshot().stalls === 1)
+  check('⑧ 停用时清除对应的计时器，重复停用为空操作', domain.stopEventLoopMonitor({ clearIntervalFn: (value) => { cleared = value } }) === true && cleared === timer && domain.stopEventLoopMonitor() === false)
+  const dispose = domain.ownEventLoopMonitor()
+  check('⑧ 重复挂载不会取得前一实例的释放权', typeof dispose === 'function' && domain.ownEventLoopMonitor() === undefined)
+  dispose?.()
+  const replacement = domain.ownEventLoopMonitor()
+  dispose?.()
+  check('⑧ 旧实例重复释放不影响新实例', typeof replacement === 'function' && domain.ownEventLoopMonitor() === undefined)
+  replacement?.()
+  check('⑧ 最后一次注销后无残留心跳', domain.stopEventLoopMonitor() === false)
 }
 
 console.log(failed === 0 ? '\nALL PASS' : `\n${failed} FAILED`)

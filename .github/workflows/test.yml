@@ -776,47 +776,58 @@ jobs:
         with:
           node-version: '24'
       - name: Previously-unwired legacy regressions (Windows)
+        shell: pwsh
         run: |
-          node tests/test-bundle-veto.mjs
-          node tests/test-client-scope.mjs
-          node tests/test-client-section.mjs
-          node tests/test-clone-cleanup-retry.mjs
-          node tests/test-clone-kill-retry.mjs
-          node tests/test-compat-exempt.mjs
-          node tests/test-compat-state.mjs
-          node tests/test-compat-tools.mjs
-          node tests/test-contract-rules.mjs
-          node tests/test-enable-idempotent.mjs
-          node tests/test-framework-install-command.mjs
-          node tests/test-fw-preflight.mjs
-          node tests/test-fw-watchdog.mjs
-          node tests/test-git-clone-killtree-guard.mjs
-          node tests/test-git-source-strategy.mjs
-          node tests/test-governance-data-safety.mjs
-          node tests/test-governance-todos-route.mjs
-          node tests/test-host-shape.mjs
-          node tests/test-install-health.mjs
-          node tests/test-install-lock.mjs
-          node tests/test-install-recovery.mjs
-          node tests/test-install-target.mjs
-          node tests/test-learning.mjs
-          node tests/test-link-inventory.mjs
-          node tests/test-patch-path-issue27.mjs
-          node tests/test-pin-dev-dir.mjs
-          node tests/test-pnpm-runtime-discovery.mjs
-          node tests/test-release-age-gate.mjs
-          node tests/test-routing-repro.mjs
-          node tests/test-safety-self-update-ui.mjs
-          node tests/test-self-auto-update.mjs
-          node tests/test-self-update-guard.mjs
-          node tests/test-semantic-bridge.mjs
-          node tests/test-session-modes.mjs
-          node tests/test-source-capability.mjs
-          node tests/test-subpath-resolve.mjs
-          node tests/test-todo-link.mjs
-          node tests/test-tool-governance-host-api03.mjs
-          node tests/test-exposure-isolation.mjs
-          node tests/test-governance-ui-polish.mjs
+          # PowerShell's default error preference does not fail on native exit codes.
+          # Check each node invocation before a later success can overwrite $LASTEXITCODE.
+          function Invoke-Checked {
+            param([scriptblock]$Command)
+            & $Command
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "Native command failed (exit ${LASTEXITCODE}): $Command"
+              exit $LASTEXITCODE
+            }
+          }
+          Invoke-Checked { node tests/test-bundle-veto.mjs }
+          Invoke-Checked { node tests/test-client-scope.mjs }
+          Invoke-Checked { node tests/test-client-section.mjs }
+          Invoke-Checked { node tests/test-clone-cleanup-retry.mjs }
+          Invoke-Checked { node tests/test-clone-kill-retry.mjs }
+          Invoke-Checked { node tests/test-compat-exempt.mjs }
+          Invoke-Checked { node tests/test-compat-state.mjs }
+          Invoke-Checked { node tests/test-compat-tools.mjs }
+          Invoke-Checked { node tests/test-contract-rules.mjs }
+          Invoke-Checked { node tests/test-enable-idempotent.mjs }
+          Invoke-Checked { node tests/test-framework-install-command.mjs }
+          Invoke-Checked { node tests/test-fw-preflight.mjs }
+          Invoke-Checked { node tests/test-fw-watchdog.mjs }
+          Invoke-Checked { node tests/test-git-clone-killtree-guard.mjs }
+          Invoke-Checked { node tests/test-git-source-strategy.mjs }
+          Invoke-Checked { node tests/test-governance-data-safety.mjs }
+          Invoke-Checked { node tests/test-governance-todos-route.mjs }
+          Invoke-Checked { node tests/test-host-shape.mjs }
+          Invoke-Checked { node tests/test-install-health.mjs }
+          Invoke-Checked { node tests/test-install-lock.mjs }
+          Invoke-Checked { node tests/test-install-recovery.mjs }
+          Invoke-Checked { node tests/test-install-target.mjs }
+          Invoke-Checked { node tests/test-learning.mjs }
+          Invoke-Checked { node tests/test-link-inventory.mjs }
+          Invoke-Checked { node tests/test-patch-path-issue27.mjs }
+          Invoke-Checked { node tests/test-pin-dev-dir.mjs }
+          Invoke-Checked { node tests/test-pnpm-runtime-discovery.mjs }
+          Invoke-Checked { node tests/test-release-age-gate.mjs }
+          Invoke-Checked { node tests/test-routing-repro.mjs }
+          Invoke-Checked { node tests/test-safety-self-update-ui.mjs }
+          Invoke-Checked { node tests/test-self-auto-update.mjs }
+          Invoke-Checked { node tests/test-self-update-guard.mjs }
+          Invoke-Checked { node tests/test-semantic-bridge.mjs }
+          Invoke-Checked { node tests/test-session-modes.mjs }
+          Invoke-Checked { node tests/test-source-capability.mjs }
+          Invoke-Checked { node tests/test-subpath-resolve.mjs }
+          Invoke-Checked { node tests/test-todo-link.mjs }
+          Invoke-Checked { node tests/test-tool-governance-host-api03.mjs }
+          Invoke-Checked { node tests/test-exposure-isolation.mjs }
+          Invoke-Checked { node tests/test-governance-ui-polish.mjs }
       # 0.5.134：原先漏在 CI 外的 37 套 legacy 测试有多套依赖 Windows 专属行为
       # （test-framework-install-command 的 node/npm 布局与 PowerShell 命令、test-clone-cleanup-retry
       # 的 rmdir 兜底等），在 ubuntu 上会假红；它们统一移到文件末尾的 legacy-windows job 跑

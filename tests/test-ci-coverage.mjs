@@ -14,6 +14,7 @@
 //   · MUST_INCLUDE 的任何关键回归即使被豁免也不放行；
 //   · 引用了 tests/ 下不存在的测试（死引用 / 改名漏改）同样失败；
 //   · 本套 test-ci-coverage.mjs 自身必须在 CI 里被 node 调用，否则门禁是空转；
+//   · legacy-windows 同一步内每条 node 命令必须走原生退出码守卫，防中途失败被最后一次成功掩盖；
 //   · 附带静态自检 .github/workflows/publish-npm.yml：tag-only 门禁（refs/tags/v* + exit 1）、
 //     发布前硬门槛含指定回归、--access public、硬门槛在 npm publish 之前、保留 dry_run / workflow_dispatch。
 //
@@ -190,7 +191,19 @@ if (missingMust.length > 0) console.log(`FAIL 关键回归缺失：${list(missin
 // 5) 本套自身必须在 CI 里（否则整个覆盖门禁是空转）。
 check(`${SELF} 自身被 CI 以 node 调用`, executed.has(SELF), executed.has(SELF) ? undefined : `测试目录里${actualSet.has(SELF) ? '有' : '没有'}它，但 test.yml 去注释后没有 node 调用`)
 
-// 6) 发布工作流（publish-npm.yml）的门禁静态自检：tag-only、tag==version、发布前硬门槛、
+// 6) Windows 接线不止要调用测试，还要让每次非零原生退出码立即结束 step。
+// 只检查现有 legacy job 的这个 run 块；其余 job 的接线判据不变。
+const legacyJob = cleaned.match(/^  legacy-windows:\n([\s\S]*?)(?=^  [\w-]+:|(?![\s\S]))/mu)?.[1] ?? ''
+const legacyRun = legacyJob.match(/^      - name: Previously-unwired legacy regressions \(Windows\)\n        shell: pwsh\n        run: \|\n((?:(?: {10}[^\n]*|[ \t]*)\n)*)/mu)?.[1] ?? ''
+const legacyCode = legacyRun.split('\n').map((line) => line.trim()).filter(Boolean).join('\n')
+const exitGuard = legacyCode.match(/^function Invoke-Checked \{\nparam\(\[scriptblock\]\$Command\)\n& \$Command\nif \(\$LASTEXITCODE -ne 0\) \{\n(?:Write-Host [^\n]*\n)?exit \$LASTEXITCODE\n\}\n\}\n/u)
+check('legacy-windows 运行原生命令后立即传出非零 $LASTEXITCODE', Boolean(exitGuard), '缺少 pwsh run 块或即时退出码守卫')
+const legacyCommands = exitGuard ? legacyCode.slice(exitGuard[0].length).split('\n') : []
+const unchecked = legacyCommands.filter((line) => !/^Invoke-Checked \{ node tests\/test-[A-Za-z0-9_.-]+\.mjs \}$/u.test(line))
+check('legacy-windows 所有测试命令都走退出码守卫', legacyCommands.length > 0 && unchecked.length === 0,
+  unchecked.length ? `未受保护的命令：${list(unchecked)}` : '未找到带守卫的测试命令')
+
+// 7) 发布工作流（publish-npm.yml）的门禁静态自检：tag-only、tag==version、发布前硬门槛、
 //    --access public、硬门槛在 npm publish 之前、保留 workflow_dispatch + dry_run。
 let publishRaw = ''
 let publishReadable = true

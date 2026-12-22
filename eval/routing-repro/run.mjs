@@ -21,9 +21,18 @@ const moduleURL = file => pathToFileURL(resolve('lib/server/agent', file)).href
 const mode = process.argv[2]
 if (mode === '--worker') {
   const variant = process.argv[3]
+  const scenario = process.argv[4]
+  const regression = scenario !== undefined
+  assert.ok(!regression || (variant === 'baseline' && ['regression', 'manual-shared'].includes(scenario)), 'Invalid regression scenario')
   const dir = mkdtempSync(join(tmpdir(), 'dsh-routing-repro-'))
   process.env.DSH_HOME = dir
   try {
+    // Production defaults remain untouched; only the historical control opts into sharing.
+    if (scenario === 'manual-shared') {
+      const { writeToolGovernanceConfig } = await import(moduleURL('../domain/tool-governance-store.js'))
+      const stored = writeToolGovernanceConfig({ sharedTools: ['hw_run_simulation'] }, { home: dir })
+      assert.equal(stored.ok, true, stored.error)
+    }
     if (variant !== 'baseline') {
       const { registerHooks } = await import('node:module')
       const target = moduleURL('policy.js')
@@ -56,7 +65,7 @@ if (mode === '--worker') {
       assert.ok(patched, 'Experiment was not applied')
     }
     const runtime = await import(moduleURL('runtime.js'))
-    console.log(JSON.stringify(await measure(runtime)))
+    console.log(JSON.stringify(await measure(runtime, { regression })))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -83,7 +92,7 @@ if (mode === '--worker') {
   }
 }
 
-async function measure({ startToolGovernance, stopToolGovernance, getToolGovernanceState }) {
+async function measure({ startToolGovernance, stopToolGovernance, getToolGovernanceState }, { regression }) {
   const agent = { id: 'test', ctx: {} }
   const defs = new Map(fixture.schemas.filter(s => !fixture.governance.includes(s.name)).map(s => [s.name, s]))
   const rules = new Set()
@@ -98,10 +107,20 @@ async function measure({ startToolGovernance, stopToolGovernance, getToolGoverna
   const ctx = { get: k => host[k], on(k, fn) { events.set(k, fn); return () => events.delete(k) } }
   const send = content => events.get('agent/inbox/inserted')({ agent, message: { role: 'user', content } })
   const activate = names => defs.get('plugin_console_tool_activate').execute({ names }, { agent })
+  const readExposure = () => {
+    const names = schemas(agent).map(s => s.name)
+    const visible = names.filter(n => !fixture.core.includes(n))
+    if (!regression) return { visible }
+    const state = getToolGovernanceState()
+    return {
+      visible, governance: names.filter(n => fixture.governance.includes(n)),
+      shared: state.sharedPool.map(s => s.name), capEnforced: state.capEnforced,
+    }
+  }
   const probe = (tasks, key = 'text') => tasks.map(t => {
     send(t[key])
-    const visible = schemas(agent).map(s => s.name).filter(n => !fixture.core.includes(n))
-    return { id: t.id, visible, missing: t.expected.filter(n => !visible.includes(n)) }
+    const exposure = readExposure()
+    return { id: t.id, ...exposure, missing: t.expected.filter(n => !exposure.visible.includes(n)) }
   })
   const snapshot = () => {
     const { activatedTools, recentTools } = getToolGovernanceState().agents[0]
@@ -116,10 +135,20 @@ async function measure({ startToolGovernance, stopToolGovernance, getToolGoverna
       maxActiveTools: state.config.maxActiveTools, shared: state.sharedPool.map(s => s.name),
       original: probe(pairs), paraphrase: probe(pairs, 'paraphrase'), switches: [],
     }
+    if (regression) {
+      report.sharedEntries = state.sharedPool
+      report.simulationNegatives = probe([
+        { id: 'android-ordering', text: '帮我做个安卓订餐界面', expected: [] },
+        { id: 'simulation-only', text: '模拟圆桌会议', expected: [] },
+        { id: 'circuit-only', text: '看看电路原理图', expected: [] },
+        { id: 'memory', text: '把这段结论写进记忆文件并记住', expected: [] },
+      ])
+    }
     send(memory.text)
     for (const count of fixture.activateFirst) {
       const result = count ? await activate(hardware.slice(0, count)) : null
-      report.switches.push({ count, result, ...snapshot(), rows: probe(cross) })
+      const immediate = regression && count ? { immediate: readExposure() } : {}
+      report.switches.push({ count, result, ...immediate, ...snapshot(), rows: probe(cross) })
     }
     stopToolGovernance()
     start()
@@ -130,10 +159,15 @@ async function measure({ startToolGovernance, stopToolGovernance, getToolGoverna
     report.recentOnly = { ...snapshot(), rows: probe(cross) }
     stopToolGovernance()
     start()
-    await activate(hardware)
+    const initialActivation = await activate(hardware)
+    if (regression) report.reverseInitial = { result: initialActivation, ...readExposure() }
     send(memory.text)
     report.reverse = []
-    for (const request of reverseRequests) report.reverse.push(await activate(request))
+    if (regression) report.reverseExposures = []
+    for (const request of reverseRequests) {
+      report.reverse.push(await activate(request))
+      if (regression) report.reverseExposures.push(readExposure())
+    }
     return report
   } finally {
     stopToolGovernance()
