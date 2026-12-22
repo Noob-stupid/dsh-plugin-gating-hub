@@ -4,7 +4,7 @@
     {
       "id": "govern",
       "name": "@noob-stupid/dsh-plugin-tool-govern",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "api": 1,
       "title": {
         "zh": "工具治理 [tool govern]",

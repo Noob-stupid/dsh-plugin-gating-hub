@@ -6,6 +6,6 @@ Install the core console first, then open the console extensions directory and a
 
 - Package: `@noob-stupid/dsh-plugin-tool-govern`
 - Source: this directory (`packages/govern`) in the DSH plugin gating hub monorepo
-- Compatible with DSH `^0.3.0-rc.4` / console `0.5.x` extension API 1
+- Compatible with DSH `>=0.1.5-rc.2 <0.4.0-0` / console `0.5.x` extension API 1
 
 See the repository-level README and `docs/COMMUNITY_EXTENSIONS.md` in `packages/core` for the module protocol.

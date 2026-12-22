@@ -731,6 +731,8 @@ jobs:
           # 真的装配到隔离 DSH_HOME 的 .agent-presets/router-standard/agent.cordis.yml（打印字节数与首行）。
           # 镜像不可达时**响亮 SKIP**（打印原因、退出码 0），不拿网络当红灯，但也绝不假装 PASS。
           node tests/test-real-preset-e2e.mjs
+          # Web DSH 0.3.0-rc.1 旧版→新版升级回归：本机未设置 DSH_WEB_RC1_ROOT 时响亮 SKIP。
+          node tests/test-real-web-rc1-upgrade.mjs
 
       - name: Environment-dependent tests (auto-SKIP without local profile)
         run: |

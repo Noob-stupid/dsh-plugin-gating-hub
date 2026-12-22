@@ -39,6 +39,15 @@ test('core owns the generic extension surface and contains no governance impleme
   for (const file of walkJs(join(CORE, 'lib'))) assert.ok(!readFileSync(file, 'utf8').includes('/tool-governance'), 'governance route leaked into core: ' + file)
 })
 
+test('core and govern advertise compatibility back to DSH 0.3.0-rc.1', () => {
+  const core = JSON.parse(read('package.json'))
+  const govern = JSON.parse(readFileSync(join(REPO, 'packages', 'govern', 'package.json'), 'utf8'))
+  const catalog = JSON.parse(read('extensions.json'))
+  assert.equal(core.engines.dsh, '>=0.1.5-rc.2 <0.4.0-0')
+  assert.equal(govern.engines.dsh, '>=0.1.5-rc.2 <0.4.0-0')
+  assert.equal(catalog.entries[0].version, govern.version)
+})
+
 const entry = (id, name) => ({ id, name, version: '1.0.0', api: 1, title: { zh: '社区测试 ' + id, en: 'Community ' + id },
   description: { zh: '用于审核收录测试的本地夹具', en: 'Local fixture for reviewed extensions' },
   author: 'Test Author', repo: 'https://github.com/example/' + id, spec: 'https://example.invalid/' + id + '.tgz',
