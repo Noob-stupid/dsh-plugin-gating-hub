@@ -2,6 +2,14 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.135 — 2026-12-22
+
+- **拆包**：仓库改为 monorepo；本包只保留控制台核心（升级安全、插件门控、运行守护、市场与通用扩展管理）。
+- **工具治理独立**：原内置治理拆为可选官方扩展 `@noob-stupid/dsh-plugin-tool-govern@0.1.0`，从「功能包 → ＋ 添加 / 管理」按需安装；已有治理配置、学习记录、审计与事件数据继续读取原 `DSH_HOME/plugin-console` 路径。
+- **扩展目录**：新增通用 consoleExtension API v1、官方/社区来源标记、社区确认门槛、安装后清单校验与失败撤回；社区目录只接受审核合并的 PR 条目。
+- **升级**：core 的 npm 包名与 `plugin-console` bundle 行不变；旧版更新后按提示安装一次治理扩展即可，原会话设置与已装扩展保留。本地 link 安装需指向 `packages/core`。
+- **CI/测试**：拆为 core 163 套与 govern 27 套独立回归；新增扩展/目录契约测试、发布与测试双 workflow 的独立门禁。
+
 ## 0.5.134 — 2026-12-16
 
 - **数据安全**：损坏的 `tool-governance.json` 拒绝覆盖（不再静默回默认）；`capabilitySemantics` / `semanticBridge` 深合并；数值字段强类型（null/字符串不再钳成最小值）；`compat-pending.json` 坏结构（`{}` / `pending:null` / 坏条目）不再让 `/state` 抛错。

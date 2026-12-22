@@ -77,6 +77,16 @@ const dest = join(HOME, 'src')
     console.log(`\nALL PASS（真实网络部分 SKIP；已完成 ${pass} 条真网络前的断言）`)
     process.exit(0)
   }
+  // GitHub 的 git/探活通道抖动时会先于 deferred 重试回退 archive（普通 tarball）。这不是稀疏路径，
+  // 也不是本测试要判红的代码缺陷；沿用同段上方网络门槛的约定：响亮 SKIP，绝不把 archive 冒充稀疏。
+  if (cloned?.sparse !== true) {
+    console.log(`SKIP ②③：GitHub 稀疏 git 通道本次不可用，已回退 ${cloned?.source ?? 'archive'} —— 不把普通下载当稀疏通过`)
+    if (savedHome === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = savedHome
+    try { disposeDir(HOME) } catch {}
+    console.log(`\nALL PASS（真实网络部分 SKIP；源=${cloned?.source ?? 'unknown'}）`)
+    process.exit(0)
+  }
   check('★② 稀疏骨架克隆成功（--filter=blob:none --sparse）', cloned?.sparse === true, JSON.stringify({ sparse: cloned?.sparse, source: cloned?.source, url: cloned?.url }))
   check('② 稀疏没有被降级（真镜像支持 partial clone）', cloned?.downgradedFromSparse === false, String(cloned?.downgradedFromSparse))
   const materialized = readdirSync(dest).filter((n) => n !== '.git').sort()

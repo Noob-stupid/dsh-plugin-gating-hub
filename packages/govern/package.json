@@ -1,7 +1,7 @@
 {
   "name": "@noob-stupid/dsh-plugin-tool-govern",
   "description": "DSH 工具控制台的可选扩展：按任务选择可见工具，支持协作组与显式激活。",
-  "version": "0.1.0-preview.1",
+  "version": "0.1.0",
   "type": "module",
   "license": "MIT",
   "main": "./lib/index.js",

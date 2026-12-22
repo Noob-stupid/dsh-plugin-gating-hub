@@ -15,6 +15,10 @@ dsh plugin --profile web add @noob-stupid/dsh-plugin-console
 
 Open **Settings → Plugins → Plugin Console → Feature pack**, then **+ Add / manage** at the bottom and add Tool governance. DSH’s native plugin manager installs it. The `[tool govern]` entry then joins the feature pack and the Upgrade safety page. Disable, re-enable or remove it from the same manager; the switch inside the governance panel only changes governance behaviour.
 
+### Upgrade from the all-in-one package (0.5.134 and earlier)
+
+The core npm package name and the `plugin-console` bundle row are unchanged. After updating core, **+ Add / manage** is still there and other installed extensions keep working. Tool Governance is no longer inside the core package: install it once from **Feature pack → + Add / manage** to bring the panel back. Existing configuration, session modes, learned aliases, audit and event data in `DSH_HOME/plugin-console` remain in place and are read again after that install. Local `link:` developers should point the link at `packages/core` (and optionally `packages/govern`) instead of the repository root.
+
 ## Community extensions: PR-reviewed only
 
 The + dialog lists only reviewed extensions checked into this repository. It does not accept arbitrary URLs, paths or install commands.
