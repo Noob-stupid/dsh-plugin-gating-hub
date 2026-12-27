@@ -2,6 +2,10 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.139 — 2026-12-27
+
+- **DSH 0.4 过期兼容性警告修复**：`SUPPORTED_WEB_APP_PATTERN` 从 0.1.x / 0.2.x / 0.3.x 扩展到 **0.4.x**，`detectCompat` 的提示文案同步列出 0.4.x；在 DSH 0.4.0-rc.1 上不再显示“不在受支持的 0.1.x / 0.2.x / 0.3.x 系列内”的红色 banner。1.0 / 0.0.x 等未验证系列仍保留警告（仅提示、不门控功能）。
+
 ## 0.5.138 — 2026-12-27
 
 - **DSH 0.4 compatibility: upper bound removed** — `engines.dsh` changed from `>=0.1.5-rc.2 <0.4.0-0` to **`>=0.1.5-rc.2`** so the console loads on DSH Desktop 0.4.0-rc.1. Checked every 0.4.0-alpha.1–alpha.3 upgrade guide item: this package does not use the renamed/removed APIs (`webServer` and `loader.entries()` are unchanged).

@@ -81,7 +81,7 @@ function checkPluginFrameworkCompat(pkg, frameworkVersion, pkgDir = null) {
   return { decision: 'unknown', reason: '依赖范围包含当前框架版本但未显式声明兼容（版本已更新时放行）' }
 }
 
-// 受支持的 web 包系列：**0.1.x / 0.2.x / 0.3.x**。
+// 受支持的 web 包系列：**0.1.x / 0.2.x / 0.3.x / 0.4.x**。
 //
 // ★ 2026-10-15 加法（真机现场）：这里原先只认 0.1.x（`/^0\.1\.\d+/`，注释写"0.2 / 1.0 等
 //   破坏性大版本才标记不支持"）。可框架已经走到 0.2.1-rc.2，于是面板长期挂着一条
@@ -97,7 +97,9 @@ function checkPluginFrameworkCompat(pkg, frameworkVersion, pkgDir = null) {
 //     真要支持新系列，必须**先在这条线上实测过**再往这里加，别把警告改成永远不响。
 // 2026-12-22: frame 0.3.0-rc.1 and rc.4 both passed isolation/Web 实测; the old 0.1.x/0.2.x-only notice
 // kept showing on every 0.3 user, so include the verified 0.3.x line as well (1.x remains an unknown-series warning).
-const SUPPORTED_WEB_APP_PATTERN = /^0\.[123]\.\d+/u
+// 2026-12-27: DSH Desktop 0.4.0-rc.1 loaded both console and tool-govern with engines.dsh `>=0.1.5-rc.2`;
+// the 0.4.x upgrade-guide surfaces used by this package are unchanged, so include the verified 0.4.x line.
+const SUPPORTED_WEB_APP_PATTERN = /^0\.[1234]\.\d+/u
 
 /**
  * 启用前冒烟检查（服务永不崩机制）：在独立子进程中动态 import 插件主模块，
@@ -316,7 +318,7 @@ async function detectCompat(baseUrl) {
   }
   if (result.webAppVersion !== null && !SUPPORTED_WEB_APP_PATTERN.test(result.webAppVersion)) {
     result.supported = false
-    result.notice = `当前 DSH web 包版本 ${result.webAppVersion} 不在受支持的 0.1.x / 0.2.x / 0.3.x 系列内，插件控制台的部分功能可能因官方破坏性更新而失效；请到 https://github.com/Noob-stupid/dsh-plugin-gating-hub 获取匹配的更新`
+    result.notice = `当前 DSH web 包版本 ${result.webAppVersion} 不在受支持的 0.1.x / 0.2.x / 0.3.x / 0.4.x 系列内，插件控制台的部分功能可能因官方破坏性更新而失效；请到 https://github.com/Noob-stupid/dsh-plugin-gating-hub 获取匹配的更新`
   }
   // 展示层（2026-09-28 加法）：`supported` 与 `notice` 保持原样，这里只额外给出"该不该显示 + 为什么"。
   try {
