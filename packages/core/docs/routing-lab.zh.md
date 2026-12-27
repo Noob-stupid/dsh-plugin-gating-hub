@@ -17,3 +17,18 @@
 1. `node scripts/suggest-group-names.mjs --input groups.json` 只在本地查看将要处理的成员。移除机密名称及说明。
 2. 经确认后追加 `--live --share-catalog`，以环境变量 DEEPSEEK_API_KEY 调用模型。每组调用一次，按服务商计费。模型只接收成员名和截断的描述，结果不会写入插件配置。
 3. 独立抽检建议并将 accepted 填为 true 或 false。运行 `node scripts/suggest-group-names.mjs --review reviews.json` 核对至少 20 组、认可率不低于 80% 的目标。由用户在面板手动改名，不自动采纳。
+
+## 可复现的本地向量对照
+
+以下命令从源码仓库的 `packages/govern` 运行。实验脚本读取相邻的 core 评测记录，不接入在线策略，不需要密钥。
+
+- `node scripts/eval-local-rerank.mjs` 对照现有规则、稀疏 TF-IDF 向量余弦、两者的倒数排名融合。加 `--details` 查看每题可见名单。向量仅取工具名称、描述和既有别名，以中文双字和英文单词为特征，不用任务答案建索引。规则输出按目录顺序返回，实验用逐级增加名额的方式还原优先次序。
+- 固定 20 题在每题最多 8 个额外名额下，三种方法分别覆盖 20、12、20 题。改写 13 题分别覆盖 12、1、12 题。工具名及英文描述难以直接匹配中文改写。
+- 对历史 v4-pro 报告中治理组有成功记录的 13 个不同题号，使用原题说明与工具目录，把域工具名额压到 3 个，分别覆盖 6、9、5 题。样本来自既有模拟域评测，压测预算不同于原模型运行。这里只检查工具可见性，没有重跑模型。融合出现退化，不能据此启用线上排序或声称已训练 LTR。
+- `node scripts/routing-lab.mjs` 默认读取 core 中留存的教师标注。原有 200 / 1000 条真实训练样本门槛保持不变。
+
+## 离线命名抽检
+
+`node scripts/review-group-names.mjs --out review.html` 生成一份可离线打开的评审表。内置的 20 组由 Codex 根据仓库工具目录与真实遥测中出现的工具名拟定，均为待评的代表性候选。它们不代表面板当前配置的模型已通过验收。也可以用 `--input candidates.json` 传入待评数据，每行包含 id、members、suggestion 与值为 null 的 accepted。只使用可以公开给评审者的工具名。
+
+导出后用 `node scripts/suggest-group-names.mjs --review reviews.json` 统计。页面不自动保存或上传。至少 20 个独立分组完成人工判断、认可率至少 80% 才达到抽检门槛。不要把程序自检填入的结果当成人工评价。

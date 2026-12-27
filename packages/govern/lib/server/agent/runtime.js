@@ -1,5 +1,6 @@
 // 工具治理生命周期：注册表变更时刷新目录与策略；冲突统计由 state 按需计算（PR #33）。
 import { randomUUID } from 'node:crypto'
+import { takeTransfer } from './artifact-transfer.js'
 import { appendToolGovernanceAudit, eventsFile, readToolGovernanceConfig, writeToolGovernanceConfig } from '../domain/tool-governance-store.js'
 import { buildCatalog, buildSchemaReport, optimizeDescription, searchCatalog } from './catalog.js'
 import { onCatalogChange, schemaKey, updateCatalog, visibleSchemaKey } from './catalog-refresh.js'
@@ -352,11 +353,15 @@ function startToolGovernance(ctx, options = {}) {
     // 面板刚写过任务清单时补一条一次性 user 消息：todo/write 事件模型看不到。
     try {
       if (decision?.kind !== 'enter' || !Array.isArray(decision.messages)) return decision
+      const transfer = state && runtime.config.enabled && task.startsWith('[[dsh-artifact:')
+        ? takeTransfer(agentIdOf(agent), task) : null
       const notice = takePendingTodoNotice(agentIdOf(agent))
-      if (notice === null) return decision
+      if (notice === null && !transfer) return decision
+      const messages = transfer ? [...decision.messages, transfer] : decision.messages
+      if (notice === null) return { ...decision, messages }
       return {
         ...decision,
-        messages: [...decision.messages, {
+        messages: [...messages, {
           // 真实宿主的 UserMessage 要求带 id（官方 createUserMessage 用 randomUUID 生成）。
           id: 'plugin-console-todo-' + randomUUID(),
           role: 'user',

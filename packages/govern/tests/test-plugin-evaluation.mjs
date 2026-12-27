@@ -37,3 +37,20 @@ try {
   }
   console.log('PASS 20 tasks, offline defaults, explicit sharing, two mock models × three repeats × two arms')
 } finally { rmSync(dir, { recursive: true, force: true }) }
+
+{
+  const { ALL_SCHEMAS } = await import('../scripts/eval-e2e-paired-schemas.mjs')
+  const { compactForProbe } = await import('../scripts/host-schema-descriptions.mjs')
+  const { budgetReport } = await import('../scripts/eval-host-budget.mjs')
+  // The real host refuses schemas containing undefined even if JSON.stringify silently drops it.
+  assert.deepEqual(JSON.parse(JSON.stringify(ALL_SCHEMAS)), ALL_SCHEMAS)
+  const drift = { name: 'edit', parameters: { properties: { sandbox_permissions: { description: 'updated' } } } }
+  assert.equal(compactForProbe(drift), drift)
+  assert.equal(compactForProbe({ name: 'constructor' }).name, 'constructor')
+  const summary = budgetReport({ fullBytes: 101, visibleBytes: 60, reservedBytes: 51 })
+  assert.equal(summary.targets[0].reservedExcess, 1)
+  assert.ok(!summary.targets[0].reached)
+  assert.ok(budgetReport({ fullBytes: 100, visibleBytes: 50, reservedBytes: 45 }).targets[0].reached)
+  assert.throws(() => budgetReport({ fullBytes: 100, visibleBytes: 50, reservedBytes: 60 }))
+  console.log('PASS host schema projection, fail-closed annotation experiment and byte budget bounds')
+}

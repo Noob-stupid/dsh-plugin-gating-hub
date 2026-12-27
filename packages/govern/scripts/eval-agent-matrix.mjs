@@ -89,7 +89,7 @@ async function run(task, arm, model, repeat) {
           break
         }
         // 仅允许读取当前任务的公开样例。模型不能传路径、执行命令或跨任务读文件。
-        if (name === task.tool) input = readFileSync(join(root, 'eval', 'task-cards', 'fixtures', task.id, task.input), 'utf8')
+        if (name === task.tool) input = readFileSync(join(root, '..', 'core', 'eval', 'task-cards', 'fixtures', task.id, task.input), 'utf8')
         messages.push({ role: 'tool', tool_call_id: call.id, content: name === task.tool ? input : 'No matching data for this task.' })
       }
     }

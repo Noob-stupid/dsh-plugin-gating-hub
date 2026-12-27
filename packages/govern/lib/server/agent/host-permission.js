@@ -1,9 +1,11 @@
 /**
  * [INPUT]: 宿主权限档位（sandbox 模式 + 审批策略）、Agent 会话事件、工具治理配置。
- * [OUTPUT]: 当前档位与由它推导出的自动规划执行模式。
+ * [OUTPUT]: 会话宿主档位与受祖先权限约束的子任务规划档位。
  * [POS]: 规划模式默认跟随 DSH 的三档权限；读不到档位时退回面板里的手动设置。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
+
+import { isChildAgent, parentSessionIdOf } from './session-modes.js'
 
 const SANDBOX_LEVELS = {
   'read-only': 'read-only',
@@ -106,7 +108,35 @@ function hostPermissionOf(ctx, agent) {
   const presetSpec = presetSpecOf(ctx, preset)
   const sandbox = sandboxOf(ctx, session, events) ?? presetSpec?.sandbox ?? null
   const approval = approvalOf(ctx, session, events) ?? presetSpec?.approval ?? null
-  return { sandbox, approval, preset, level: SANDBOX_LEVELS[sandbox] ?? null }
+  return { sandbox, approval, preset, level: Object.hasOwn(SANDBOX_LEVELS, sandbox) ? SANDBOX_LEVELS[sandbox] : null }
+}
+
+// Only constrain the plugin planner. Never modify the host sandbox or grant a child
+// capabilities its own session does not have. Re-read live parents after a permission change.
+export function planningPermissionOf(runtime, agent) {
+  const own = hostPermissionOf(agent?.ctx ?? runtime?.ctx, agent)
+  if (!isChildAgent(agent)) return own
+  const levels = ['read-only', 'workspace', 'full']
+  const seen = new Set([agent?.id])
+  const limited = { ...own, preset: null, child: true }
+  const unavailable = { ...limited, level: null, sandbox: null, approval: null }
+  let current = agent
+  while (isChildAgent(current)) {
+    const id = parentSessionIdOf(current)
+    if (!id || seen.has(id)) return unavailable
+    seen.add(id)
+    const parent = runtime?.agentStates?.get(id)
+    if (!parent?.agent || parent.semanticsEnabled === false) return unavailable
+    current = parent.agent
+    const host = hostPermissionOf(current.ctx ?? runtime?.ctx, current)
+    if (!host.level || !limited.level) return unavailable
+    if (levels.indexOf(host.level) < levels.indexOf(limited.level)) {
+      limited.level = host.level
+      limited.sandbox = host.sandbox
+    }
+    if (limited.approval === 'never' && host.approval !== 'never') limited.approval = host.approval
+  }
+  return limited
 }
 
 /** 档位 → 自动规划执行模式；读不到档位时返回 null，由调用方退回手动设置。 */

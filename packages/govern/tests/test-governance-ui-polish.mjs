@@ -681,5 +681,45 @@ await checkAsync('模型起名建议：只填 draft 不自动写盘，复用现�
   void beforeEnable
 })
 
+await checkAsync('导航只显示一个区域，反思建议独立于管理和导入，子任务只读且不会跨主会话', async () => {
+  fetchHook = null
+  mockState = {
+    ...proposalState, selectedSessionId: 'root',
+    agents: [
+      { id: 'root', selected: true, activeTools: ['mainTool'] },
+      { id: 'child', parentSessionId: 'root', activeTools: ['childTool'], mode: 'full' },
+      { id: 'grand', parentSessionId: 'child', activeTools: ['grandTool'], capEnforced: false, scopeOwnedCount: 1 },
+      { id: 'other', parentSessionId: 'other-root', activeTools: ['foreignTool'] },
+    ],
+  }
+  const panel = await mount(client.react, client.exports, { sessionId: 'root' })
+  const by = (key, value = 'true') => panel.view().nodes.find(n => n.props[key] === value)
+  const visible = () => panel.view().nodes.filter(n => n.props['data-gov-page'] && !n.props.hidden).map(n => n.props['data-gov-page'])
+  assert.deepEqual(visible(), ['overview'])
+  for (const key of ['planning', 'advanced', 'groups', 'tools']) {
+    by('data-gov-nav', key).props.onClick()
+    assert.deepEqual(visible(), [key])
+    if (key === 'groups') {
+      assert.equal(by('data-custom-fold').props['aria-expanded'], 'false')
+      const reflection = flatten(by('data-reflection').props.children)
+      assert.ok(reflection.nodes.some(n => n.props['data-group-adopt']))
+      assert.ok(!reflection.nodes.some(n => n.props['data-group-import']))
+    }
+  }
+  const select = by('data-agent-inspector')
+  assert.deepEqual(flatten(select.props.children).nodes.map(n => n.props.value), ['', 'child', 'grand'])
+  const before = fetchLog.length
+  select.props.onChange({ target: { value: 'grand' } })
+  assert.ok(by('data-agent-detail', 'grand'))
+  assert.ok(by('data-active-tool', 'grandTool'))
+  assert.ok(!by('data-active-tool', 'mainTool') && !by('data-tool-reselect'))
+  assert.equal(fetchLog.length, before)
+  mockState = { ...mockState, agents: mockState.agents.slice(0, 1) }
+  await by('data-agent-refresh').props.onClick()
+  await client.react.__flushEffects()
+  assert.ok(by('data-active-tool', 'mainTool') && !by('data-agent-inspector'))
+  assert.deepEqual(fetchLog.slice(before).map(row => row.path), ['/plugin-console/tool-governance/state?sessionId=root'])
+})
+
 console.log(passed + ' passed')
 if (process.exitCode === undefined) process.exitCode = 0

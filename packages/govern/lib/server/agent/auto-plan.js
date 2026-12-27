@@ -1,4 +1,4 @@
-import { hostNeverAsks, hostPermissionOf, planningModeForHost } from './host-permission.js'
+import { hostNeverAsks, planningPermissionOf, planningModeForHost } from './host-permission.js'
 import { previewRuntimePlan } from './planner.js'
 
 const AUTO_PLAN_TOOL = 'plugin_console_auto_plan'
@@ -29,7 +29,7 @@ function executionDecision(plan, mode, capabilities) {
 }
 
 function hostOf(runtime, agent) {
-  return hostPermissionOf(agent?.ctx ?? runtime.ctx, agent)
+  return planningPermissionOf(runtime, agent)
 }
 
 function planningModeFor(runtime, agent) {
@@ -37,8 +37,11 @@ function planningModeFor(runtime, agent) {
   const agentState = runtime.agentStates?.get(agent?.id)
   if (agentState?.semanticsEnabled === false || runtime.rolloutDisabled === true) return 'suggest'
   const configured = runtime.config.capabilitySemantics?.planningMode ?? 'suggest'
-  if (runtime.config.capabilitySemantics?.followHostPermission !== true) return configured
-  return planningModeForHost(hostOf(runtime, agent)) ?? configured
+  const host = hostOf(runtime, agent)
+  if (host.child && host.level === null) return 'suggest'
+  if (runtime.config.capabilitySemantics?.followHostPermission === true) return planningModeForHost(host) ?? configured
+  if (host.child && host.level === 'read-only' && configured === 'auto-safe') return 'auto-read'
+  return configured
 }
 
 function installAutoPlanPolicy(runtime) {

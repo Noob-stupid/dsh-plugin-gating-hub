@@ -24,3 +24,25 @@ node scripts/agent-handoff.mjs cancel --from sessionA --composite plugin_console
 ```
 
 目录为 DSH_HOME/plugin-console/handoffs。若手动切换了 DSH_HOME，请在两个会话中确认它们指向同一个可信目录。
+
+## 跨机器交接公开产物
+
+在两端的 `packages/govern` 目录运行。导出包是明文，包含来源会话、组合、步骤、字段、用途、时间、内容和两层 SHA-256 校验值。校验只验证内容一致性，无法证明发送者身份。仅处理已审阅、适合公开且允许交给目标模型的数据。标记为敏感的字段会被拒绝，脚本无法自动辨认所有机密。
+
+发送方先在自己的可信 DSH_HOME 获取快照编号，确认来源和内容后导出。文件不能已存在，整个包上限 32 KiB，不延长原快照的有效期。
+
+```sh
+node scripts/transfer-artifact.mjs list
+node scripts/transfer-artifact.mjs export --id SNAPSHOT_ID --purpose "复核测试结论" --sensitivity public --file report.json
+```
+
+通过双方认可的方式手动传递文件，并单独核对 checksum。接收方使用目标会话所在的 DSH_HOME，将下方 SESSION_ID 换成完整会话编号。
+
+```sh
+node scripts/transfer-artifact.mjs preview --file report.json --to SESSION_ID
+node scripts/transfer-artifact.mjs stage --file report.json --to SESSION_ID --confirm PREVIEW_CONFIRM
+```
+
+1. 预览展示全部内容和目标会话。逐项审阅来源与内容，确认不会向模型泄露信息，再将输出的 confirm 值替换到第二条命令中。更换目标、用途或内容须重新预览。
+2. 暂存命令生成新的单次引用。只有将返回的完整 `message` 作为单独一条用户消息发到指定的已开启治理的会话，才在下一次进入模型步骤时附加一份标记为不可信的参考资料。收到文件、预览、暂存都不会自动注入或启动模型。发送消息可能触发宿主的正常模型计费。
+3. 引用最长有效 15 分钟，消费后删除。临时文件位于 `DSH_HOME/plugin-console/transfer-inbox`，过期文件在后续暂存时清理。过期、篡改、会话不符或重复引用均不附加内容。已送达的资料仍可能留在模型上下文或宿主历史中。原快照与手动传递的文件需要各自管理。

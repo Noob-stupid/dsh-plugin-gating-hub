@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = join(HERE, '..')
-const FIX = join(REPO, 'eval', 'task-cards', 'fixtures')
+const FIX = join(REPO, '..', 'core', 'eval', 'task-cards', 'fixtures')
 const BASE = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com'
 const MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat'
 const KEY = loadKey()
@@ -129,5 +129,6 @@ for (const task of tasks) {
     } finally { /* 保留 artifact 便于复核 */ }
   }
 }
+mkdirSync(join(REPO, 'docs'), { recursive: true })
 writeFileSync(join(REPO, 'docs', 'agent-task-run-20261212.json'), JSON.stringify(all, null, 2) + '\n', 'utf8')
 console.log('wrote docs/agent-task-run-20261212.json')

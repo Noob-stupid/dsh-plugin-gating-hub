@@ -1,0 +1,22 @@
+[
+  {"id":"G01","members":["hw_get_assembly","hw_add_component","hw_connect_wire"],"suggestion":"硬件装配与接线","accepted":null},
+  {"id":"G02","members":["hw_get_assembly","hw_disconnect_wire","hw_connect_wire"],"suggestion":"断线检查与修复","accepted":null},
+  {"id":"G03","members":["hw_save_project","hw_run_simulation"],"suggestion":"保存并运行仿真","accepted":null},
+  {"id":"G04","members":["hw_set_occlusion","hw_network_set_reading"],"suggestion":"传感器状态模拟","accepted":null},
+  {"id":"G05","members":["mcp__openviking__search","mcp__openviking__read"],"suggestion":"知识库检索与阅读","accepted":null},
+  {"id":"G06","members":["mcp__openviking__list","mcp__openviking__write","mcp__openviking__append"],"suggestion":"记忆文件维护","accepted":null},
+  {"id":"G07","members":["mcp__openviking__find","connection_convention"],"suggestion":"项目约定查证","accepted":null},
+  {"id":"G08","members":["connection_peer_work","connection_session_state"],"suggestion":"查看协作进度","accepted":null},
+  {"id":"G09","members":["connection_declare","connection_send"],"suggestion":"团队约定与通知","accepted":null},
+  {"id":"G10","members":["task_board_create","task_board_schedule"],"suggestion":"新建并安排任务","accepted":null},
+  {"id":"G11","members":["task_board_list","task_board_get","task_board_update"],"suggestion":"看板进度维护","accepted":null},
+  {"id":"G12","members":["task_board_get","task_board_run"],"suggestion":"执行看板任务","accepted":null},
+  {"id":"G13","members":["plugin_manager","plugin_config_get","plugin_config_set"],"suggestion":"插件配置管理","accepted":null},
+  {"id":"G14","members":["skill_search","skill"],"suggestion":"查找与加载技能","accepted":null},
+  {"id":"G15","members":["blender_rt_plan","blender_rt_worker","blender_rt_loop"],"suggestion":"Blender 任务规划与执行","accepted":null},
+  {"id":"G16","members":["glob","grep","read"],"suggestion":"源码定位与阅读","accepted":null},
+  {"id":"G17","members":["read","edit","pwsh"],"suggestion":"修改与验证文件","accepted":null},
+  {"id":"G18","members":["web_search","web_fetch"],"suggestion":"检索并抓取网页","accepted":null},
+  {"id":"G19","members":["document_convert","document_render"],"suggestion":"文档转换与预览","accepted":null},
+  {"id":"G20","members":["job_list","job_output","job_kill"],"suggestion":"后台任务监控与停止","accepted":null}
+]

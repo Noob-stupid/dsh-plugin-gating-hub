@@ -685,6 +685,65 @@ function createHarness({ conflict = false, delayServices = false, size = 30 } = 
   dispose()
 }
 
+{
+  const { default: assert } = await import('node:assert/strict')
+  const { publishArtifacts, listArtifacts } = await import('../lib/server/agent/artifact-store.js')
+  const { portableArtifact, prepareTransfer, takeTransfer } = await import('../lib/server/agent/artifact-transfer.js')
+  const fromHome = mkdtempSync(join(tmpdir(), 'dsh-sender-'))
+  const source = join(home, 'public.json')
+  try {
+    process.env.DSH_HOME = fromHome
+    publishArtifacts({ from: 'sender', composite: 'demo', fields: [
+      { step: 'a', field: 'text', value: 'public result' },
+      { step: 'b', field: 'json', value: [{ sensitive: true, value: 'private' }] },
+      { step: 'c', field: 'text', value: 'x'.repeat(33000) },
+    ] })
+    const make = (step, sensitivity = 'public') => portableArtifact({
+      id: listArtifacts().find(row => row.step === step).id, purpose: 'study', sensitivity,
+    })
+    assert.throws(() => make('a', 'secret'), /public/)
+    assert.throws(() => make('b'), /Sensitive/)
+    assert.throws(() => make('c'), /32 KiB/)
+    const packet = make('a')
+    process.env.DSH_HOME = home
+    const { ctx, agent, listeners } = createHarness()
+    const params = { to: agent.id, file: source }
+    writeFileSync(source, JSON.stringify(packet))
+    const { confirm } = prepareTransfer(params)
+    assert.equal(existsSync(join(home, 'plugin-console', 'transfer-inbox')), false)
+    assert.throws(() => prepareTransfer({ ...params, to: 'other', confirm }))
+    writeFileSync(source, JSON.stringify({ ...packet, payload: { ...packet.payload, purpose: 'altered' } }))
+    assert.throws(() => prepareTransfer({ ...params, confirm }), /integrity/)
+    writeFileSync(source, JSON.stringify(packet))
+    const { message } = prepareTransfer({ ...params, confirm })
+    assert.equal(takeTransfer('wrong', message), null)
+    assert.equal(takeTransfer(agent.id, 'quoted ' + message), null)
+    const dispose = startToolGovernance(ctx, { legacyExistingAgents: false })
+    const enter = async (content, kind = 'enter') => {
+      const messages = [{ role: 'user', content }]
+      return listeners.get('agent/pre-step')[0]({ agent, messages }, async () => ({ kind, messages }))
+    }
+    assert.equal((await enter('ordinary message')).messages.length, 1)
+    assert.equal((await enter(message, 'stop')).messages.length, 1)
+    const reply = await enter(message)
+    assert.equal(reply.messages[1]?.source?.kind, 'plugin-console-transfer')
+    assert.match(reply.messages[1].content[0].text, /public result/)
+    assert.equal((await enter(message)).messages.length, 1)
+    const again = prepareTransfer({ ...params, confirm })
+    assert.notEqual(again.message, message)
+    const now = Date.now
+    try {
+      Date.now = () => again.expiresAt + 1
+      assert.equal(takeTransfer(agent.id, again.message), null)
+    } finally { Date.now = now }
+    dispose()
+    check('public artifact transfer is target-bound, previewed, opt-in, short-lived and single-use', true)
+  } finally {
+    process.env.DSH_HOME = home
+    rmSync(fromHome, { recursive: true, force: true })
+  }
+}
+
 stopToolGovernance()
 rmSync(home, { recursive: true, force: true })
 console.log(failed === 0 ? '\nALL PASS' : `\n${failed} FAILED`)

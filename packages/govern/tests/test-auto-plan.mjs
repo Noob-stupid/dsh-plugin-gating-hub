@@ -210,3 +210,37 @@ console.log('PASS ⑤ a failed source triggers one fallback plan without that to
   assert.equal(planningModeFor(runtimeOf({ planningMode: 'suggest', followHostPermission: true }), agentOf([])), 'suggest')
   console.log('PASS ⑦ planning mode follows the DSH permission level unless the user opts out')
 }
+
+{
+  const { planningModeFor } = await import('../lib/server/agent/auto-plan.js')
+  const { planningPermissionOf, hostNeverAsks } = await import('../lib/server/agent/host-permission.js')
+  const session = (id, parentSession, mode, policy) => ({ id, session: {
+    header: { parentSession },
+    events: [{ type: 'sandbox/mode', data: { mode } }, { type: 'approval/policy', data: { policy } }],
+  } })
+  const root = session('root', null, 'read-only', 'ask')
+  const child = session('child', 'root', 'workspace-write', 'never')
+  const grand = session('grand', 'child', 'danger-full-access', 'never')
+  const runtime = {
+    config: { capabilitySemantics: { followHostPermission: true, planningMode: 'auto-safe' } },
+    agentStates: new Map([root, child, grand].map(agent => [agent.id, { agent }])),
+  }
+  assert.equal(planningModeFor(runtime, grand), 'auto-read')
+  assert.equal(hostNeverAsks(planningPermissionOf(runtime, grand)), false)
+  runtime.config.capabilitySemantics.followHostPermission = false
+  assert.equal(planningModeFor(runtime, grand), 'auto-read', 'manual auto-safe cannot override parent')
+  root.session.events[0].data.mode = 'danger-full-access'
+  assert.equal(planningPermissionOf(runtime, grand).level, 'workspace')
+  assert.equal(planningModeFor(runtime, grand), 'auto-safe')
+  assert.equal(hostNeverAsks(planningPermissionOf(runtime, grand)), false)
+  root.session.events[1].data.policy = 'never'
+  assert.equal(hostNeverAsks(planningPermissionOf(runtime, grand)), true)
+  grand.session.events[0].data.mode = 'read-only'
+  assert.equal(planningModeFor(runtime, grand), 'auto-read')
+  root.session.header.parentSession = 'grand'
+  assert.equal(planningModeFor(runtime, grand), 'suggest', 'cyclic parent chain')
+  runtime.agentStates.delete('root')
+  assert.equal(planningModeFor(runtime, grand), 'suggest', 'disposed parent')
+  assert.equal(planningModeFor(runtime, { session: { header: { origin: 'subagent' } } }), 'suggest')
+  console.log('PASS delegated planner follows the most restrictive live permission and approval chain')
+}
