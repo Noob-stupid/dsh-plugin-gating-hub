@@ -2,7 +2,8 @@
 // 仅定义 JSON Schema，不含任何执行逻辑或外部服务调用；与 executeDomainTool/executeCoreTool 配套。
 export const CORE_TOOLS = ['read', 'write', 'edit', 'grep', 'glob', 'pwsh']
 
-const s = (type, description, extra = {}) => ({ type, description, ...extra })
+// DSH rejects undefined fields before projecting a tool schema to JSON.
+const s = (type, description, extra = {}) => ({ type, ...(description === undefined ? {} : { description }), ...extra })
 function fn(name, description, properties = {}, required = []) {
   return { name, description, parameters: { type: 'object', properties, additionalProperties: false, required } }
 }
