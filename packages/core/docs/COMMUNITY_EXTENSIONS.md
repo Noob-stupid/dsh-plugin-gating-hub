@@ -2,7 +2,7 @@
 
 复制[社区扩展 PR 模板](../../../.github/PULL_REQUEST_TEMPLATE/community-extension.md)，按模板在仓库根目录运行 `node packages/core/scripts/check-community.mjs`。CI 自动检查目录、名称冲突、权限声明与精确版本。若指定 tarball，自检接受文件名为 `<包短名>-<版本>.tgz` 的固定 HTTPS 地址。审核人仍需核对来源与文件完整性。
 
-在隔离 profile 中分别用 `--id word-count --dsh 0.3.0 --installed ./review-profile` 和卸载后的 `--id word-count --dsh 0.3.0 --removed ./review-profile` 复查。换成实际 ID、宿主版本和目录。安装态要求包中提供 `license`、`engines.dsh`、扩展声明、补丁和客户端入口。卸载态检查直接依赖、包目录、补丁和锁文件中的包名，名称相似的依赖可能需人工甄别。脚本不运行扩展代码，不能证明没有进程、缓存或业务数据残留。
+在隔离 profile 中分别用 `--id word-count --dsh 0.3.0 --installed ./review-profile` 和卸载后的 `--id word-count --dsh 0.3.0 --removed ./review-profile` 复查。换成实际 ID、宿主版本和目录。安装态要求包中提供 `license`、DSH 兼容范围（`dsh.engines.framework`、`dsh.compat.framework` 或 `engines.dsh`）、扩展声明、补丁和客户端入口。卸载态检查直接依赖、包目录、补丁和锁文件中的包名，名称相似的依赖可能需人工甄别。脚本不运行扩展代码，不能证明没有进程、缓存或业务数据残留。
 
 第三方扩展先向本仓库提交 PR，维护者审核并合并后才出现在控制台「功能包 → ＋ 添加 / 管理」里。运行时只读取仓库内的 `community-extensions.json` 和本仓 `extensions.json`；不读取作者仓库里的动态清单，也不允许用户在界面里自填下载地址或安装命令。
 

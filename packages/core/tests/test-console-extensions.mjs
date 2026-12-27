@@ -173,6 +173,10 @@ test('community review validates pins, installed compatibility and uninstall lef
     write(join(pkg, 'package.json'), manifest)
     await assert.rejects(checkCommunity({ ...opts, installed: profile, dsh: '1.0.0' }), /engines/)
     assert.equal((await checkCommunity({ ...opts, installed: profile })).profile, 'installed')
+    assert.equal((await checkCommunity({ ...opts, installed: profile, dsh: '0.3.0-rc.1' })).profile, 'installed')
+    manifest.dsh.engines = { framework: '>=0.4.0' }
+    write(join(pkg, 'package.json'), manifest)
+    await assert.rejects(checkCommunity({ ...opts, installed: profile }), /incompatible/)
     await assert.rejects(checkCommunity({ ...opts, removed: profile }), /residue/)
     rmSync(pkg, { recursive: true, force: true })
     write(join(profile, 'package.json'), {})

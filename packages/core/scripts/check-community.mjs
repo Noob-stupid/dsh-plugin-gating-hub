@@ -4,7 +4,7 @@ import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { extensions } from '../lib/server/domain/extensions.js'
-import { parseSemverText, semverRangeMatch } from '../lib/server/infra/semver.js'
+import { parseSemverText, semverRangeMatchLoose } from '../lib/server/infra/semver.js'
 
 const rootDir = fileURLToPath(new URL('../', import.meta.url))
 const json = file => JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/u, ''))
@@ -53,7 +53,9 @@ export async function checkCommunity({ root = rootDir, id, dsh, installed, remov
     const meta = json(join(pkg, 'package.json'))
     check(meta.name === entry.name && meta.version === entry.version, 'Installed package name/version mismatch')
     check(meta.consoleExtension?.id === id && meta.consoleExtension?.api === 1 && meta.dsh?.client, 'Extension API or client mismatch')
-    check(typeof meta.engines?.dsh === 'string' && meta.engines.dsh.trim() && semverRangeMatch(dsh, meta.engines.dsh), 'Missing or incompatible engines.dsh')
+    // Use the same declaration precedence and release-candidate semantics as the host gate.
+    const declared = meta.dsh?.engines?.framework ?? meta.dsh?.compat?.framework ?? meta.engines?.dsh
+    check(typeof declared === 'string' && declared.trim() && semverRangeMatchLoose(dsh, declared), 'Missing or incompatible DSH engines declaration')
     check(typeof meta.license === 'string' && meta.license.trim(), 'Missing license')
     inside(pkg, meta.dsh?.bundle?.patch)
     inside(pkg, meta.exports?.['./client'])
