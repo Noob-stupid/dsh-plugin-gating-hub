@@ -46,6 +46,9 @@ const check = (name, ok, info = '') => {
   if (ok) { pass += 1; console.log(`PASS ${name}${info === '' ? '' : ` — ${info}`}`) } else { fail += 1; console.log(`FAIL ${name}${info === '' ? '' : ` — ${info}`}`) }
 }
 
+/** 路径「落点」比较：POSIX 命令里常写成 "${dir}/" 或 "${backup}/."（Windows 分支 robocopy 没有尾分隔符）。 */
+const samePlace = (p, target) => String(p).replace(/[\\/]\.$/u, '').replace(/[\\/]+$/u, '') === String(target).replace(/[\\/]+$/u, '')
+
 rmSync(BASE, { recursive: true, force: true })
 
 // ── 夹具写盘的**唯一入口**：路径必须先是绝对路径，否则直接抛 ────────────────────────────────────
@@ -230,7 +233,7 @@ const runChannels = async ({ profileDir, pkgDir, job, ch, selfUpdateDeps = null 
     /^(curl\.exe|curl)\s/u.test(command) && command.includes('registry.npmmirror.com'), command.slice(0, 160))
   check('④ ★ manualCommand 里所有路径都是**绝对路径**（没有相对路径）',
     quoted.length >= 3 && quoted.every((p) => /^[A-Za-z]:[\\/]/u.test(p) || p.startsWith('/')), JSON.stringify(quoted))
-  check('④ manualCommand 指向本插件的落点（用户粘贴即用）', quoted.some((p) => p === pkgDir), JSON.stringify(quoted))
+  check('④ manualCommand 指向本插件的落点（用户粘贴即用）', quoted.some((p) => samePlace(p, pkgDir)), JSON.stringify(quoted))
   check('④ 仍然不报装上', res.installedName === null)
 }
 
@@ -682,7 +685,7 @@ if (GUARD_TAR_OK) {
     JSON.stringify(res.errors)?.slice(0, 160))
   check('⑮a ★ manualCommand 是"备份 → 插件落点"的恢复命令，路径全绝对，且备份真的还在盘上（粘贴即用）',
     /^(robocopy|cp)\s/u.test(command) && quoted.length >= 2 && quoted.every((p) => /^[A-Za-z]:[\\/]/u.test(p) || p.startsWith('/'))
-    && quoted.includes(pkgDir) && typeof selfUpdate.backupPath === 'string' && quoted.includes(selfUpdate.backupPath)
+    && quoted.some((p) => samePlace(p, pkgDir)) && typeof selfUpdate.backupPath === 'string' && quoted.some((p) => samePlace(p, selfUpdate.backupPath))
     && existsSync(selfUpdate.backupPath) === true,
     command.slice(0, 200))
   check('⑮a 自愈成功但如实说"没有生效"（healed=true 不等于更新成功）',
