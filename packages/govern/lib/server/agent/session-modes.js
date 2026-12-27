@@ -83,10 +83,15 @@ function rememberedSessionMode(framework, sessionId) {
   return rememberedLegacy(record, framework, sessionId)
 }
 
-function parentSessionIdOf(agent) {
+export function parentSessionIdOf(agent) {
   const header = agent?.session?.header
   const value = header?.parentSession ?? header?.parentSessionId ?? agent?.parentSessionId
   return typeof value === 'string' && value !== '' ? value : null
+}
+
+export function isChildAgent(agent) {
+  const header = agent?.session?.header
+  return parentSessionIdOf(agent) !== null || header?.origin === 'subagent' || Number(header?.delegationDepth) > 0
 }
 
 /** 子 Agent 继承父会话当前 legacy 或记忆中的模式且不写盘；根会话照常持久化。 */
@@ -94,9 +99,8 @@ function resolveAttachPolicy(runtime, agent, options = {}) {
   let roots = null
   try { const list = runtime?.agents?.roots?.(); if (Array.isArray(list)) roots = list } catch {}
   const inRoots = roots === null || roots.some((item) => item === agent || item?.id === agent?.id)
-  const header = agent?.session?.header
   const parentId = parentSessionIdOf(agent) ?? (typeof options.parentSessionId === 'string' ? options.parentSessionId : null)
-  const isChild = parentId !== null || header?.origin === 'subagent' || Number(header?.delegationDepth) > 0 || options.child === true
+  const isChild = isChildAgent(agent) || parentId !== null || options.child === true
   const persist = typeof options.persistMode === 'boolean' ? options.persistMode : (!isChild && inRoots)
   const framework = runtime?.frameworkVersion ?? null
   if (!isChild) return { isChild, persist, legacy: options.legacy === true }

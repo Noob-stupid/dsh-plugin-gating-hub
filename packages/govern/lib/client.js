@@ -5,6 +5,20 @@ window.__ModuleLoader__.load({
 		const el = react.createElement;
 		const NS = "settings.pluginConsole.toolGovern";
 		const zh = {
+			toolGovernNavOverview: "概览",
+			toolGovernNavTools: "可见工具",
+			toolGovernNavGroups: "协作组与反思",
+			toolGovernNavPlanning: "自动规划",
+			toolGovernNavAdvanced: "高级设置",
+			toolGovernNavInspect: "查看会话工具",
+			toolGovernNavMain: "当前会话",
+			toolGovernNavChild: "子任务",
+			toolGovernNavReadOnly: "只读查看，主会话保持不变。",
+			toolGovernNavScope: "作用域工具",
+			toolGovernNavNoProposals: "暂无反思建议。工具多次配合使用后，建议会显示在这里。",
+			toolGovernNavRefresh: "刷新列表",
+			toolGovernNavNoTools: "当前会话暂无可见工具。",
+			toolGovernNavProposals: "建议数",
 			toolGovernLabel: "[tool govern]",
 			toolGovernTitle: "工具治理：按任务动态暴露工具，减少 Schema 膨胀",
 			toolGovernRunning: "运行中",
@@ -130,7 +144,7 @@ window.__ModuleLoader__.load({
 			toolGovernCompositeInvalid: "组合工具 JSON 无效",
 			toolGovernCompositeEdit: "编辑 JSON",
 			toolGovernCompositeHide: "收起 JSON",
-			toolGovernCapWarning: "当前 Agent 存在作用域内工具，宿主 restriction 无法把它们计入硬上限。",
+			toolGovernCapWarning: "部分工具由宿主直接提供，实际可见数量可能超过设置的上限。",
 			toolGovernCodeModeOverrideWarning: "Code Mode 的原生 SDK 描述不支持覆盖；当前描述覆盖只在原生工具模式下生效。",
 			toolGovernHeading: "工具与协作",
 			toolGovernHeadingSub: "按当前任务筛选插件工具。主机核心工具始终保留。",
@@ -261,6 +275,20 @@ window.__ModuleLoader__.load({
 			toolGovernProposalKindRemove: "移出",
 		};
 		const en = {
+			toolGovernNavOverview: "Overview",
+			toolGovernNavTools: "Visible tools",
+			toolGovernNavGroups: "Groups & reflection",
+			toolGovernNavPlanning: "Planning",
+			toolGovernNavAdvanced: "Advanced",
+			toolGovernNavInspect: "Inspect session tools",
+			toolGovernNavMain: "Current session",
+			toolGovernNavChild: "Subagent",
+			toolGovernNavReadOnly: "Read-only view. The main session stays selected.",
+			toolGovernNavScope: "Scope tools",
+			toolGovernNavNoProposals: "No proposals yet. Suggestions appear after repeated tool use together.",
+			toolGovernNavRefresh: "Refresh list",
+			toolGovernNavNoTools: "No visible tools in this session.",
+			toolGovernNavProposals: "Proposals",
 			toolGovernLabel: "[tool govern]",
 			toolGovernTitle: "Tool governance: expose task-relevant tools and reduce Schema bloat",
 			toolGovernRunning: "Running",
@@ -386,7 +414,7 @@ window.__ModuleLoader__.load({
 			toolGovernCompositeInvalid: "Invalid composite JSON",
 			toolGovernCompositeEdit: "Edit JSON",
 			toolGovernCompositeHide: "Hide JSON",
-			toolGovernCapWarning: "This Agent has scope-owned tools that the host restriction cannot include in the hard cap.",
+			toolGovernCapWarning: "Host-provided tools may cause the visible count to exceed the configured limit.",
 			toolGovernCodeModeOverrideWarning: "Code Mode native SDK descriptions do not support overrides; description overrides apply only in native tool mode.",
 			toolGovernHeading: "Tools and collaboration",
 			toolGovernHeadingSub: "Filter plugin tools for the current task. Core host tools stay available.",
@@ -552,7 +580,15 @@ window.__ModuleLoader__.load({
 			.pc_govern .pc_cardTitle{font-size:13px;font-weight:600;line-height:20px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 			.pc_govern .pc_hint{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px;margin:0}
 			.pc_govern .pc_help{color:var(--dsw-alias-label-tertiary);border:1px solid var(--dsw-alias-border-l2);border-radius:999px;font-size:10px;line-height:14px;padding:0 5px;cursor:help;flex:none}
-			.pc_govern .pc_statGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+			.pc_govern .pc_nav {display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);border-radius:12px}
+			.pc_govern .pc_nav button {flex:1 1 auto;cursor:pointer;color:var(--dsw-alias-label-tertiary);background:transparent;border:1px solid transparent;font:inherit;font-size:13px;line-height:20px;padding:7px 10px;border-radius:8px}
+			.pc_govern .pc_nav button[aria-pressed=true] {background:var(--dsw-alias-bg-layer-3);color:var(--gov-accent);font-weight:600;box-shadow:0 1px 3px #0001;border-color:var(--dsw-alias-border-l2)}
+			.pc_govern .pc_nav button:hover {color:var(--gov-accent)}
+			.pc_govern .pc_nav button:focus-visible {outline:2px solid var(--gov-accent);outline-offset:1px}
+			.pc_govern .pc_nav b {font-size:11px;padding:2px 6px;border-radius:12px;color:var(--gov-accent);background:color-mix(in srgb,var(--gov-accent) 12%,transparent)}
+			.pc_govern [data-gov-page][hidden]{display:none}
+			.pc_govern [data-gov-page]{display:flex;flex-direction:column;gap:12px;min-width:0}
+			.pc_govern .pc_statGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 			.pc_govern .pc_stat{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 			.pc_govern .pc_statValue{font-size:18px;font-weight:600;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 			.pc_govern .pc_statLabel{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}
@@ -591,7 +627,8 @@ window.__ModuleLoader__.load({
 			.pc_govern .pc_graphEdge:after {right:0}
 			@container(max-width:520px){
 				.pc_govern .pc_statGrid {grid-template-columns:1fr 1fr}
-				.pc_govern .pc_stat:last-child {grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}
+				.pc_govern .pc_nav button {flex:1 1 28%;padding:6px 4px}
+				.pc_govern .pc_statValue {white-space:normal;overflow-wrap:anywhere}
 				.pc_govern .pc_statValue {font-size:17px}
 				.pc_govern .pc_stat {padding:9px}
 				.pc_govern .pc_govHead>div:first-child {flex-basis:100%!important}
@@ -742,6 +779,8 @@ window.__ModuleLoader__.load({
 			const [groupBusy, setGroupBusy] = react.useState(false);
 			// 2026-12-08 面板重排：默认只留「开关 + 效果数字 + 试一试 + 协作组」，
 			// 其余收进默认收起的折叠区；能力组成员超过 6 个时先只显示前 6 个。
+			const [page, setPage] = react.useState("overview");
+			const [inspectId, setInspectId] = react.useState(null);
 			const [advancedOpen, setAdvancedOpen] = react.useState(false);
 			const [customOpen, setCustomOpen] = react.useState(false);
 			const [planJsonOpen, setPlanJsonOpen] = react.useState(false);
@@ -798,17 +837,23 @@ window.__ModuleLoader__.load({
 				setModelNamingEnabled(data.config?.modelNaming?.enabled === true);
 				setModelNamingDesc(data.config?.modelNaming?.shareDescriptions === true);
 			};
-			const load = async () => {
+			const load = async (options) => {
 				const token = ++requestId.current;
 				setLoadError(null);
 				try {
 					const suffix = typeof sessionId === "string" && sessionId !== "" ? "?sessionId=" + encodeURIComponent(sessionId) : "";
 					const data = await call("/plugin-console/tool-governance/state" + suffix);
 					if (typeof data?.enabled !== "boolean") throw new Error();
-					if (token === requestId.current && selectedId.current === sessionId) syncForm(data);
+					if (token !== requestId.current || selectedId.current !== sessionId) return;
+					if (options?.inspectOnly) setState((prev) => ({ ...prev, agents: data.agents, schemaUsage: data.schemaUsage }));
+					else syncForm(data);
 				}
 				catch (error) {
 					if (token !== requestId.current || selectedId.current !== sessionId) return;
+					if (options?.inspectOnly) {
+						setNote({ text: t("toolGovernLoadFailed"), level: "error" });
+						return;
+					}
 					setState(null);
 					setLoadError([t("toolGovernLoadFailed"), error?.message].filter(Boolean).join(": "));
 				}
@@ -848,6 +893,10 @@ window.__ModuleLoader__.load({
 			};
 			react.useEffect(() => {
 				selectedId.current = sessionId;
+				setInspectId(null);
+				setToolDiff(null);
+				setToolsCopied(false);
+				setToolGroupOpen({});
 				setState(null);
 				setNote(null);
 				load();
@@ -1205,19 +1254,19 @@ window.__ModuleLoader__.load({
 			const copiedTimer = react.useRef(null);
 			react.useEffect(() => () => clearTimeout(copiedTimer.current), []);
 			const copyVisibleTools = () => {
-				if (!selectedAgent || !Array.isArray(selectedAgent.activeTools)) return;
-				if (copyToClipboard(selectedAgent.activeTools.join("\n"))) {
+				if (!inspected || !Array.isArray(inspected.activeTools)) return;
+				if (copyToClipboard(inspected.activeTools.join("\n"))) {
 					setToolsCopied(true);
 					clearTimeout(copiedTimer.current);
 					copiedTimer.current = setTimeout(() => setToolsCopied(false), 1500);
 				}
 			};
 			const compareVisibleTools = () => {
-				if (!selectedAgent || !Array.isArray(selectedAgent.activeTools)) return;
-				const key = "pc-visible-tools:" + String(selectedAgent.id ?? "none");
+				if (!inspected || !Array.isArray(inspected.activeTools)) return;
+				const key = "pc-visible-tools:" + String(inspected.id ?? "none");
 				let prev = null;
 				try { prev = JSON.parse(localStorage.getItem(key) ?? "null"); } catch { prev = null; }
-				const current = [...selectedAgent.activeTools];
+				const current = [...inspected.activeTools];
 				const currentSet = new Set(current);
 				const previousSet = new Set(Array.isArray(prev?.tools) ? prev.tools : []);
 				try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), tools: current })); } catch {}
@@ -1357,7 +1406,37 @@ window.__ModuleLoader__.load({
 			const showCompatMode = selectedMode === "compat";
 			const schemaSummary = schemaReport?.summary ?? {};
 			const availableTotal = selectedAgent?.availableCount ?? state?.catalogCount ?? 0;
-			const activeToolGroups = selectedAgent === undefined ? [] : groupVisibleTools(selectedAgent.activeTools);
+			// Traverse only descendants of the current session. The inspector never retargets writes.
+			const byParent = new Map();
+			for (const agent of state?.agents ?? []) {
+				if (!agent.parentSessionId || !agent.id) continue;
+				if (!byParent.has(agent.parentSessionId)) byParent.set(agent.parentSessionId, []);
+				byParent.get(agent.parentSessionId).push(agent);
+			}
+			const descendants = [];
+			const ids = new Set([selectedAgent?.id]);
+			const collect = (id) => {
+				for (const child of byParent.get(id) ?? []) {
+					if (ids.has(child.id)) continue;
+					ids.add(child.id);
+					descendants.push(child);
+				}
+			};
+			collect(selectedAgent?.id);
+			for (const child of descendants) collect(child.id);
+			const inspected = descendants.find((agent) => agent.id === inspectId) ?? selectedAgent;
+			const viewingChild = inspected !== selectedAgent;
+			const activeToolGroups = inspected === undefined ? [] : groupVisibleTools(inspected.activeTools);
+			const inspect = (id) => {
+				setInspectId(id || null);
+				setToolsCopied(false);
+				setToolDiff(null);
+				setToolGroupOpen({});
+				setActiveToolsOpen(true);
+			};
+			react.useEffect(() => {
+				if (inspectId && !viewingChild) inspect(null);
+			}, [inspectId, viewingChild]);
 			const sessionTodos = Array.isArray(state?.todos) ? state.todos : [];
 			const openTodos = sessionTodos.filter((item) => item?.status !== "completed");
 			const doneTodos = sessionTodos.filter((item) => item?.status === "completed");
@@ -1404,6 +1483,13 @@ window.__ModuleLoader__.load({
 				: effectiveMode === "auto-safe" ? t("toolGovernModeTagAutoSafe")
 					: effectiveMode === "suggest" ? t("toolGovernModeTagSuggest") : t("toolGovernModeTagUnknown");
 			const planSteps = plan?.composite?.steps ?? [];
+			const pages = [
+				["overview", t("toolGovernNavOverview")], ["tools", t("toolGovernNavTools")],
+				["groups", t("toolGovernNavGroups")], ["planning", t("toolGovernNavPlanning")], ["advanced", t("toolGovernNavAdvanced")],
+			];
+			const panel = (key, ...children) => el("section", {
+				"data-gov-page": key, hidden: page !== key, "aria-label": pages.find(([id]) => id === key)[1],
+			}, ...children);
 			const help = (key) => el("span", { className: styles.help, title: t(key), "aria-label": t(key) }, "?");
 			const fold = ({ key, title, tag = undefined, desc = undefined, open, setOpen, body, headProps = undefined }) => el("div", { key: key, className: styles.acc },
 				el("button", {
@@ -1433,6 +1519,17 @@ window.__ModuleLoader__.load({
 					state?.selectedSessionId === null || state?.selectedSessionId === undefined
 						? null
 						: el("span", { className: styles.tag, "data-session-tag": "true" }, formatToolGovern(t("toolGovernSessionTag"), [["id", String(state.selectedSessionId).replace(/^session-/u, "").slice(0, 8)]]))),
+				el("nav", { className: "pc_nav", "aria-label": t("toolGovernHeading") },
+					...pages.map(([id, label]) => el("button", {
+						key: id, type: "button", "data-gov-nav": id, "aria-pressed": page === id,
+						onClick: () => {
+							setPage(id);
+							if (id === "tools") setActiveToolsOpen(true);
+							if (id === "advanced") setAdvancedOpen(true);
+						},
+					}, label, id === "groups" && proposals.length ? el("b", { "aria-label": t("toolGovernNavProposals") }, " ", proposals.length) : null))),
+				note === null ? null : el("p", { role: "status", className: styles.message, "data-error": note.level === "error" ? "true" : undefined }, note.text),
+				panel("overview",
 				el("div", { className: styles.card, "data-tool-govern-status": status },
 					el("label", {
 						className: styles.cardHead,
@@ -1465,7 +1562,7 @@ window.__ModuleLoader__.load({
 						: status === "running" && !state?.error
 							? null
 							: el("p", { className: styles.hint }, statusText + (state?.error && status !== "error" && status !== "conflict" ? " · " + state.error : "")),
-					state?.capEnforced === false ? el("p", { className: styles.message, "data-warn": "true" }, t("toolGovernCapWarning")) : null,
+					(selectedAgent?.capEnforced ?? state?.capEnforced) === false ? el("p", { className: styles.message, "data-warn": "true" }, t("toolGovernCapWarning")) : null,
 					showCompatMode
 						? el("div", { className: styles.rowTop, "data-tool-govern-legacy": "true", "data-tool-govern-compat": "true" },
 							el("span", { className: styles.message, "data-warn": "true", style: { flex: 1 } }, t("toolGovernCompatHint")),
@@ -1473,16 +1570,14 @@ window.__ModuleLoader__.load({
 								? el("button", { type: "button", className: styles.toggle, disabled: sessionBusy, "data-session-upgrade": "true", onClick: upgradeSession }, t("toolGovernCompatUpgrade"))
 								: null)
 						: null,
-					(state?.agents ?? []).some((agent) => agent.bypassed === true)
+					selectedAgent?.bypassed === true
 						? el("p", { className: styles.note }, formatToolGovern(t("toolGovernBypassed"), [
-							["n", String((state.agents.find((agent) => agent.bypassed === true)?.catalogCount ?? state.catalogCount ?? 0))],
+							["n", String((selectedAgent?.catalogCount ?? state.catalogCount ?? 0))],
 							["min", String(state.config?.minCatalogTools ?? 10)],
 						]))
 						: null,
 					state?.descriptionOverridesCodeModeUnsupported === true ? el("p", { className: styles.message, "data-warn": "true" }, t("toolGovernCodeModeOverrideWarning")) : null,
 					...(state?.warnings ?? []).map((warning, index) => el("p", { key: "warning-" + index, className: styles.message, "data-warn": "true" }, warning))),
-				// 操作结果提示放在开关卡下面：折叠区收起时也看得见
-				note === null ? null : el("p", { className: styles.message, "data-error": note.level === "error" ? "true" : undefined }, note.text),
 				el("div", { className: styles.statGrid },
 					el("div", { className: styles.stat },
 						el("span", { className: styles.statValue }, sessionId && !selectedAgent ? "—" : String(selectedAgent?.activeCount ?? summary.lastActiveCount ?? 0) + " / " + String(availableTotal)),
@@ -1500,7 +1595,25 @@ window.__ModuleLoader__.load({
 					el("div", { className: styles.stat, "data-host-permission": String(state?.hostPermission ?? "unknown") },
 						el("span", { className: styles.statValue }, t(state?.hostPermission === "read-only" ? "toolGovernPermReadOnly" : state?.hostPermission === "workspace" ? "toolGovernPermWorkspace" : state?.hostPermission === "full" ? "toolGovernPermFull" : "toolGovernPermUnknown")),
 						el("span", { className: styles.statLabel }, t("toolGovernPermTitle")),
-						el("span", { className: styles.note }, [state?.hostApproval === "never" ? t("toolGovernApprovalNever") : state?.hostApproval ? t("toolGovernApprovalAsk") : "", state?.hostPreset ? String(state.hostPreset) : ""].filter(Boolean).join(" · ") || t("toolGovernPermHint")))),
+						el("span", { className: styles.note }, [state?.hostApproval === "never" ? t("toolGovernApprovalNever") : state?.hostApproval ? t("toolGovernApprovalAsk") : "", state?.hostPreset ? String(state.hostPreset) : ""].filter(Boolean).join(" · ") || t("toolGovernPermHint"))))),
+				panel("tools",
+				el("div", { className: styles.card },
+					el("div", { className: styles.cardHead },
+						el("span", { className: styles.cardTitle }, t("toolGovernNavInspect")),
+						el("button", { type: "button", className: styles.toggle, "data-agent-refresh": "true", onClick: () => load({ inspectOnly: true }) }, t("toolGovernNavRefresh"))),
+					descendants.length ? el("select", {
+						className: styles.noteInput, "data-agent-inspector": "true", "aria-label": t("toolGovernNavInspect"),
+						value: viewingChild ? inspected.id : "", onChange: (event) => inspect(event.target.value),
+					}, el("option", { value: "" }, t("toolGovernNavMain") + " · " + selectedAgent.id),
+					...descendants.map((child) => el("option", { key: child.id, value: child.id }, t("toolGovernNavChild") + " · " + child.id + " (" + child.parentSessionId + ")"))) : null,
+					!viewingChild ? null : el("div", { "data-agent-detail": inspected.id },
+						el("p", { className: styles.hint }, t("toolGovernNavReadOnly")),
+						el("div", { className: styles.pillRow },
+							el("span", { className: styles.tag }, t("toolGovernPermTitle") + " · " + t(inspected.hostPermission === "read-only" ? "toolGovernPermReadOnly" : inspected.hostPermission === "workspace" ? "toolGovernPermWorkspace" : inspected.hostPermission === "full" ? "toolGovernPermFull" : "toolGovernPermUnknown")),
+							el("span", { className: styles.tag }, t(inspected.mode === "compat" ? "toolGovernModeCompat" : "toolGovernModeFull")),
+							el("span", { className: styles.tag }, t("toolGovernNavScope") + " · " + String(inspected.scopeOwnedCount ?? 0))),
+						inspected.capEnforced === false ? el("p", { className: styles.message, "data-warn": "true" }, t("toolGovernCapWarning")) : null)),
+				viewingChild ? null :
 				el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } },
 					el("button", {
 						type: "button",
@@ -1513,11 +1626,11 @@ window.__ModuleLoader__.load({
 					(selectedAgent?.exposureChanges ?? 0) >= 3
 						? el("span", { className: styles.message, "data-warn": "true", "data-exposure-warning": "true" }, formatToolGovern(t("toolGovernExposureWarning"), [["n", String(selectedAgent.exposureChanges)]]))
 						: null),
-				selectedAgent === undefined || !Array.isArray(selectedAgent.activeTools) || selectedAgent.activeTools.length === 0
-					? null
+				inspected === undefined || !Array.isArray(inspected.activeTools) || inspected.activeTools.length === 0
+					? el("p", { className: styles.note }, t("toolGovernNavNoTools"))
 					: fold({
 						key: "active-tools",
-						title: t("toolGovernActiveTitle") + " (" + String(selectedAgent.activeTools.length) + ")",
+						title: (viewingChild ? t("toolGovernNavChild") : t("toolGovernActiveTitle")) + " (" + String(inspected.activeTools.length) + ")",
 						open: activeToolsOpen,
 						setOpen: setActiveToolsOpen,
 						body: el("div", { style: { display: "flex", flexDirection: "column", gap: "6px" } },
@@ -1543,6 +1656,45 @@ window.__ModuleLoader__.load({
 										...shown.map((name) => el("span", { key: name, className: styles.tag, title: t("toolGovernActiveHint"), "data-active-tool": name }, String(name)))));
 							})),
 					}),
+				fold({
+					key: "schema",
+					title: t("toolGovernSchemaTitle"),
+					tag: String(schemaSummary.toolsWithIssues ?? 0),
+					open: schemaOpen,
+					setOpen: setSchemaOpen,
+					headProps: { "data-schema-fold": "true" },
+					body: [
+						el("p", { className: styles.hint }, formatToolGovern(t("toolGovernSchemaSummary"), [
+							["tools", String(schemaSummary.tools ?? 0)],
+							["withIssues", String(schemaSummary.toolsWithIssues ?? 0)],
+							["high", String(schemaSummary.highIssues ?? 0)],
+							["bytes", String(schemaSummary.totalSchemaBytes ?? 0)],
+						])),
+						schemaItems.length === 0 ? el("p", { className: styles.note }, t("toolGovernSchemaEmpty")) : null,
+						...schemaItems.map((item) => el("div", { key: item.name, className: styles.groupCard },
+							el("div", { className: styles.cardHead },
+								el("span", { className: styles.nameWrap, title: item.name }, item.name),
+								el("span", { className: styles.tag }, String(item.issues.length))),
+							el("p", { className: styles.note }, t("toolGovernSchemaIssues") + "：" + item.issues.map((issue) => issue.message).join("；")),
+							el("textarea", {
+								className: styles.noteInput,
+								rows: 2,
+								value: schemaDrafts[item.name] ?? "",
+								onChange: (event) => setSchemaDrafts((prev) => ({ ...prev, [item.name]: event.target.value })),
+							}),
+							el("button", { type: "button", className: styles.toggle, disabled: schemaBusy || state === null, onClick: () => applyDescription(item.name) }, t("toolGovernSchemaApply")))),
+						schemaAllItems.length > 8
+							? el("button", {
+								type: "button",
+								className: styles.toggle,
+								style: { padding: "1px 8px", fontSize: "11px" },
+								"data-schema-expand": "true",
+								onClick: () => setSchemaAll((v) => !v),
+							}, schemaAll === true ? t("toolGovernGroupCollapse") : t("toolGovernGroupShowAll"))
+							: null,
+					],
+				})),
+				panel("planning",
 				el("div", { className: styles.card },
 					el("div", { className: styles.cardHead },
 						el("span", { className: styles.cardTitle }, t("toolGovernTryTitle")),
@@ -1635,6 +1787,49 @@ window.__ModuleLoader__.load({
 							setOpen: setPlanJsonOpen,
 							body: el("textarea", { className: styles.noteInput, rows: 8, readOnly: true, value: JSON.stringify(plan.composite, null, 2) }),
 						}))),
+				),
+				panel("groups",
+				el("div", { className: styles.card, "data-reflection": "true" },
+					el("span", { className: styles.cardTitle }, t("toolGovernGroupProposalsTitle")),
+					proposals.length === 0 ? el("p", { className: styles.note }, t("toolGovernNavNoProposals")) : el("div", { style: { display: "flex", flexDirection: "column", gap: "4px" } },
+
+								el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } },
+									el("button", {
+										type: "button",
+										className: styles.toggle,
+										"data-group-adopt-all": "true",
+										"data-adoptable-count": String(adoptableProposals.length),
+										disabled: groupBusy || adoptableProposals.length === 0,
+										onClick: () => adoptAllProposals(),
+									}, formatToolGovern(t("toolGovernGroupAdoptAll"), [["n", String(adoptableProposals.length)]])),
+									groupAdoptNote === null ? null : el("span", { className: styles.note, "data-group-adopt-note": String(groupAdoptNote.level ?? "ok") }, String(groupAdoptNote.text ?? ""))),
+								...shownProposals.map((proposal) => el("div", { key: proposal.id, className: styles.groupCard },
+									el("div", { className: styles.cardHead },
+										el("span", { className: styles.nameWrap, title: proposal.label }, proposal.label),
+										el("span", { className: styles.tag, "data-proposal-kind": String(proposal.kind ?? "") }, t(proposal.kind === "new" ? "toolGovernProposalKindNew" : proposal.kind === "merge" ? "toolGovernProposalKindMerge" : "toolGovernProposalKindRemove")),
+										el("span", { className: styles.tag }, proposal.evidence)),
+									el("p", { className: styles.note }, (proposal.members ?? []).join(" · ")),
+									el("div", { style: { display: "flex", gap: "6px", alignItems: "center" } },
+										el("input", {
+											className: styles.noteInput,
+											style: { flex: 1 },
+											value: groupLabelDrafts[proposal.id] ?? proposal.label,
+											onChange: (event) => setGroupLabelDrafts((prev) => ({ ...prev, [proposal.id]: event.target.value })),
+										}),
+										proposal.kind !== "remove" && (proposal.members ?? []).length > 0
+											? el("button", { type: "button", className: styles.toggle, "data-group-name-suggest": proposal.id, disabled: groupBusy || namingBusyKey !== null || modelNamingEnabled !== true, title: modelNamingEnabled !== true ? t("toolGovernNamingEnableHint") : t("toolGovernNamingSuggest"), onClick: () => suggestGroupName(proposal.id, proposal.id, groupLabelDrafts[proposal.id] ?? proposal.label, (proposal.members ?? []).map((m) => typeof m === "string" ? m : m?.name)) }, namingBusyKey === proposal.id ? t("toolGovernNamingBusy") : t("toolGovernNamingSuggest"))
+											: null,
+										el("button", { type: "button", className: styles.toggle, "data-group-adopt": proposal.id, disabled: groupBusy, onClick: () => adoptGroupProposal(proposal) }, t("toolGovernGroupAdopt"))))),
+								proposals.length > 3
+									? el("button", {
+										type: "button",
+										className: styles.toggle,
+										style: { padding: "1px 8px", fontSize: "11px" },
+										"data-proposal-expand": "true",
+										onClick: () => setProposalOpen((v) => !v),
+									}, proposalOpen === true ? t("toolGovernGroupCollapse") : t("toolGovernGroupShowAll"))
+									: null),
+					namingNote === null ? null : el("p", { key: "naming-note", className: namingNote.level === "error" ? styles.message : styles.note, "data-group-naming-note": String(namingNote.level ?? "ok") }, namingNote.text)),
 				el("div", { className: styles.card, "data-capability-groups": "true" },
 					el("div", { className: styles.cardHead },
 						el("span", { className: styles.cardTitle }, t("toolGovernGroupsTitle")),
@@ -1742,44 +1937,6 @@ window.__ModuleLoader__.load({
 						setOpen: setCustomOpen,
 						headProps: { "data-custom-fold": "true" },
 						body: [
-							proposals.length === 0 ? null : el("div", { style: { display: "flex", flexDirection: "column", gap: "4px" } },
-								el("span", { className: styles.name }, t("toolGovernGroupProposalsTitle")),
-								el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } },
-									el("button", {
-										type: "button",
-										className: styles.toggle,
-										"data-group-adopt-all": "true",
-										"data-adoptable-count": String(adoptableProposals.length),
-										disabled: groupBusy || adoptableProposals.length === 0,
-										onClick: () => adoptAllProposals(),
-									}, formatToolGovern(t("toolGovernGroupAdoptAll"), [["n", String(adoptableProposals.length)]])),
-									groupAdoptNote === null ? null : el("span", { className: styles.note, "data-group-adopt-note": String(groupAdoptNote.level ?? "ok") }, String(groupAdoptNote.text ?? ""))),
-								...shownProposals.map((proposal) => el("div", { key: proposal.id, className: styles.groupCard },
-									el("div", { className: styles.cardHead },
-										el("span", { className: styles.nameWrap, title: proposal.label }, proposal.label),
-										el("span", { className: styles.tag, "data-proposal-kind": String(proposal.kind ?? "") }, t(proposal.kind === "new" ? "toolGovernProposalKindNew" : proposal.kind === "merge" ? "toolGovernProposalKindMerge" : "toolGovernProposalKindRemove")),
-										el("span", { className: styles.tag }, proposal.evidence)),
-									el("p", { className: styles.note }, (proposal.members ?? []).join(" · ")),
-									el("div", { style: { display: "flex", gap: "6px", alignItems: "center" } },
-										el("input", {
-											className: styles.noteInput,
-											style: { flex: 1 },
-											value: groupLabelDrafts[proposal.id] ?? proposal.label,
-											onChange: (event) => setGroupLabelDrafts((prev) => ({ ...prev, [proposal.id]: event.target.value })),
-										}),
-										proposal.kind !== "remove" && (proposal.members ?? []).length > 0
-											? el("button", { type: "button", className: styles.toggle, "data-group-name-suggest": proposal.id, disabled: groupBusy || namingBusyKey !== null || modelNamingEnabled !== true, title: modelNamingEnabled !== true ? t("toolGovernNamingEnableHint") : t("toolGovernNamingSuggest"), onClick: () => suggestGroupName(proposal.id, proposal.id, groupLabelDrafts[proposal.id] ?? proposal.label, (proposal.members ?? []).map((m) => typeof m === "string" ? m : m?.name)) }, namingBusyKey === proposal.id ? t("toolGovernNamingBusy") : t("toolGovernNamingSuggest"))
-											: null,
-										el("button", { type: "button", className: styles.toggle, "data-group-adopt": proposal.id, disabled: groupBusy, onClick: () => adoptGroupProposal(proposal) }, t("toolGovernGroupAdopt"))))),
-								proposals.length > 3
-									? el("button", {
-										type: "button",
-										className: styles.toggle,
-										style: { padding: "1px 8px", fontSize: "11px" },
-										"data-proposal-expand": "true",
-										onClick: () => setProposalOpen((v) => !v),
-									}, proposalOpen === true ? t("toolGovernGroupCollapse") : t("toolGovernGroupShowAll"))
-									: null),
 							el("div", { key: "custom-manage-heading", className: styles.name }, t("toolGovernGroupManageTitle")),
 							...(state === null ? [] : (state.capabilityGroups ?? []).filter((group) => group.kind === "custom")).map((group) => el("div", { key: "rename-" + group.id, style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" } },
 								el("input", {
@@ -1794,7 +1951,6 @@ window.__ModuleLoader__.load({
 								el("button", { type: "button", className: styles.toggle, "data-group-rename": group.id, disabled: groupBusy, onClick: () => renameCustomGroup(group) }, t("toolGovernGroupRename")),
 								el("button", { type: "button", className: styles.toggle, "data-group-delete": group.id, disabled: groupBusy || memberEdit !== null, onClick: () => deleteCustomGroup(group) }, t("toolGovernGroupDelete")),
 								memberEditor(group))),
-							namingNote === null ? null : el("p", { key: "naming-note", className: namingNote.level === "error" ? styles.message : styles.note, "data-group-naming-note": String(namingNote.level ?? "ok") }, namingNote.text),
 							el("div", { style: { display: "flex", flexDirection: "column", gap: "6px", borderTop: "1px solid var(--dsw-alias-border-secondary, rgba(127,127,127,.18))", paddingTop: "8px" } },
 								el("span", { className: styles.name }, t("toolGovernGroupImportTitle")),
 								el("p", { className: styles.note }, t("toolGovernGroupImportHint")),
@@ -1818,46 +1974,8 @@ window.__ModuleLoader__.load({
 									: null,
 								...(groupImportMissing ?? []).map((item) => missingActionRow(item, "import"))),
 						],
-					})),
-				fold({
-					key: "schema",
-					title: t("toolGovernSchemaTitle"),
-					tag: String(schemaSummary.toolsWithIssues ?? 0),
-					open: schemaOpen,
-					setOpen: setSchemaOpen,
-					headProps: { "data-schema-fold": "true" },
-					body: [
-						el("p", { className: styles.hint }, formatToolGovern(t("toolGovernSchemaSummary"), [
-							["tools", String(schemaSummary.tools ?? 0)],
-							["withIssues", String(schemaSummary.toolsWithIssues ?? 0)],
-							["high", String(schemaSummary.highIssues ?? 0)],
-							["bytes", String(schemaSummary.totalSchemaBytes ?? 0)],
-						])),
-						schemaItems.length === 0 ? el("p", { className: styles.note }, t("toolGovernSchemaEmpty")) : null,
-						...schemaItems.map((item) => el("div", { key: item.name, className: styles.groupCard },
-							el("div", { className: styles.cardHead },
-								el("span", { className: styles.nameWrap, title: item.name }, item.name),
-								el("span", { className: styles.tag }, String(item.issues.length))),
-							el("p", { className: styles.note }, t("toolGovernSchemaIssues") + "：" + item.issues.map((issue) => issue.message).join("；")),
-							el("textarea", {
-								className: styles.noteInput,
-								rows: 2,
-								value: schemaDrafts[item.name] ?? "",
-								onChange: (event) => setSchemaDrafts((prev) => ({ ...prev, [item.name]: event.target.value })),
-							}),
-							el("button", { type: "button", className: styles.toggle, disabled: schemaBusy || state === null, onClick: () => applyDescription(item.name) }, t("toolGovernSchemaApply")))),
-						schemaAllItems.length > 8
-							? el("button", {
-								type: "button",
-								className: styles.toggle,
-								style: { padding: "1px 8px", fontSize: "11px" },
-								"data-schema-expand": "true",
-								onClick: () => setSchemaAll((v) => !v),
-							}, schemaAll === true ? t("toolGovernGroupCollapse") : t("toolGovernGroupShowAll"))
-							: null,
-					],
-				}),
-				fold({
+					}))),
+				panel("advanced", fold({
 					key: "advanced",
 					title: t("toolGovernAdvanced"),
 					desc: t("toolGovernAdvancedDesc"),
@@ -1980,7 +2098,7 @@ window.__ModuleLoader__.load({
 								? formatToolGovern(t("toolGovernSemanticBridge"), [["port", String(state.semanticBridge.port)], ["status", t(state.semanticBridge.status === "running" ? "toolGovernSemanticRunning" : state.semanticBridge.status === "starting" ? "toolGovernSemanticStarting" : state.semanticBridge.status === "error" ? "toolGovernSemanticError" : "toolGovernSemanticOff")]])
 								: t("toolGovernSemanticOff"))),
 					],
-				}));
+				})));
 		}
 
 		function createPanel(ctx) {
