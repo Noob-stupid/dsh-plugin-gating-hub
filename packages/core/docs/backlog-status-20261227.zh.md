@@ -1,6 +1,6 @@
 # 待办与完成真相快照（2026-12-27）
 
-> 基线（本批开工前）：core **0.5.136** / govern **0.1.1**（`c1007c0`）；本批候选版本为 **core 0.5.137 / govern 0.1.2**，发布完成与否以 npm 与 GitHub Release 上的实际 tag 为准（见文首提交时的实际 tag）。
+> 基线（本批开工前）：core **0.5.136** / govern **0.1.1**（`c1007c0`）；本批已发布版本为 **core 0.5.137 / govern 0.1.2**（npm `latest` 已核对为 `0.5.137` / `0.1.2`，GitHub Release 标签 `v0.5.137` 为 Latest、`govern-v0.1.2` 为独立 Release；两者均经 GitHub Actions `publish-*.yml` 使用更新后的 `NPM_TOKEN` 发布成功）。
 > 本文只汇总「截至 2026-12-27 已落地什么、正在做什么、还没做什么」，不改写 [ROADMAP.md](ROADMAP.md) / [roadmap.zh.md](roadmap.zh.md) 正文旧表；没有证据的项目一律写为未完成或未验证。
 > 发布凭据背景：维护者已于 2026-12-27 更新 GitHub Actions secret `NPM_TOKEN`；两个 `publish-*.yml` 的 `dry_run=true` 已改为走 `npm publish --dry-run` 做 registry 认证/权限预检（仍不上传版本），非 dry-run 的 tag 与版本严格门禁不变。
 
@@ -38,7 +38,7 @@
 ## 2. 用户口径（优先级取舍）
 - 维护者判断现有数据已基本足够，随后明确「后续 P0 用现有数据推进」并授权完全权限；因此本轮先用本机已有 **11,569 条真实遥测事件**（冻结快照、4,135 次工具执行 1:1 配对）完成轨迹挖掘，再补零成本离线改写评测与小额真实模型验证，没有大规模重造数据。
 
-## 3. 本轮代码已完成、随 0.5.137 / 0.1.2 候选交付的项
+## 3. 本轮已随 0.5.137 / 0.1.2 正式发布的项
 1. **协作组插件组合分享闭环**：`group-export`（导出带 `plugins` 包声明的 JSON）、`group-import`（分级解析包名来源：`declared` / `runtime` / `hint` / `search`，存 `importManifest`）、`group-recheck`（补齐回流新装成员）；UI 一键复制导出、去市场预填、确认后安装缺失包（取消则不装、失败如实显示）、补齐按钮，以及 `{total} 个成员 · 当前可用 {available} 个` 诚实计数（区分不可用与治理内部工具）。证据：`packages/govern/lib/server/domain/group-manifest.js`、`agent/group-share.js`、`agent/group-import.js`、`tests/test-group-share.mjs`（17 项，已挂 `test.yml`）。
 2. **模型起名面板集成（默认关闭）**：纯逻辑迁入 `lib/server/agent/group-naming.js`，`scripts/suggest-group-names.mjs` 变为薄封装；新增 `modelNaming` 配置（深合并保留兄弟开关）与 `POST /tool-governance/group-name-suggest`（`max_tokens=2000` 防推理截断，30s 超时；描述需双侧开关同时允许才发送；密钥只服务端读取）。面板只把建议填进 `groupLabelDrafts`，必须点原「采纳」或「改名」才落盘。
 3. **面板最小收敛（非整体重设计）**：学习词条与语义桥占位状态移入高级折叠；去掉头部重复权限文字与重复「高级设置」标题（改 `toolGovernApiModeTitle`）；`proposal.kind` 本地化标签、4 个 Help 去 raw 配置字段名；修 `saveComposites` 冲掉未保存表单草稿；补回 `sharedDecayDays` 输入框。保持了 `test-governance-ui-polish.mjs` 与 `test-group-share.mjs` 全部原有测试钉点。
