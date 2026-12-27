@@ -2,7 +2,7 @@
 
 ## 离线验证
 
-所有命令在仓库根目录运行。参考答案自检只能说明执行链路和评分器能跑通。
+以下命令在源码仓库的 `packages/govern` 目录运行，任务卡和参考资料保存在相邻的 `packages/core`。参考答案自检只能说明执行链路和评分器能跑通。
 
 ```sh
 node scripts/eval-task-cards.mjs --list

@@ -843,6 +843,9 @@ jobs:
           node tests/test-plugin-evaluation.mjs
           node tests/test-rollout.mjs
           node tests/test-routing-lab.mjs
+          node scripts/routing-lab.mjs
+          node scripts/eval-task-cards.mjs --reference-offline
+          node scripts/eval-agent-matrix.mjs
           node tests/test-routing-repro.mjs
           node tests/test-semantic-bridge.mjs
           node tests/test-session-modes.mjs

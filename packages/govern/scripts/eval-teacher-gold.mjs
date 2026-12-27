@@ -1,7 +1,7 @@
 // Teacher 轨迹采集：让真实模型在“全量工具”下选一次工具，得到 gold set，再对比路由器首次覆盖。
 // 用法：node scripts/eval-teacher-gold.mjs [--limit N]
 // 读取 DEEPSEEK_API_KEY（env 或 ~/.dsh/.credentials.yaml），不打印 key。
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { buildCatalog } from '../lib/server/agent/catalog.js'
@@ -120,5 +120,6 @@ for (const row of results) {
 }
 console.log('')
 console.log(JSON.stringify(summary))
+mkdirSync(join(process.cwd(), 'docs'), { recursive: true })
 writeFileSync(join(process.cwd(), 'docs', 'eval-teacher-gold-20261203.json'), JSON.stringify({ summary, results }, null, 2) + '\n', 'utf8')
 console.log('已写 docs/eval-teacher-gold-20261203.json')

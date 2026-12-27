@@ -3,7 +3,7 @@
 // 每任务最多 2 轮：第一轮只给可见工具；若模型选不齐，第二轮给 search 结果（模拟 search+activate）。
 // 指标：成功率、平均轮数、prompt tokens（usage 真值）。
 // 这是“工具选择 + 一轮补搜”的 A/B，不是完整 Agent E2E。
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { buildCatalog } from '../lib/server/agent/catalog.js'
@@ -116,6 +116,7 @@ for (const [arm, rows] of Object.entries(results)) {
   const fails = rows.filter((row) => !row.success)
   if (fails.length > 0) console.log('MISS', arm, fails.map((row) => row.id).join(','))
 }
+mkdirSync(join(process.cwd(), 'docs'), { recursive: true })
 writeFileSync(join(process.cwd(), 'docs', 'eval-model-ab-20261203.json'), JSON.stringify(results, null, 2) + '\n', 'utf8')
 console.log('已写 docs/eval-model-ab-20261203.json')
 import { writeFileSync } from 'node:fs'
