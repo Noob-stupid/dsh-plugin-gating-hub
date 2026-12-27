@@ -105,3 +105,19 @@ Baseline: core **0.5.136** / govern **0.1.1**. Full Chinese status and boundarie
 - **DSH 0.3 API adaptation (0.5.128)**: uses `getAll()`, `names(agent).known`, and conditional `include()` registration, with settings under `settings.section`.
 - **Compatibility range and 0.3 warning fix (0.5.136 / govern 0.1.1)**: `engines.dsh` is now `>=0.1.5-rc.2 <0.4.0-0`, and the supported-web pattern accepts 0.3.x so 0.3.0-rc.1 no longer gets a stale warning.
 - **Scope note**: apart from the completed supplements above, all other **P0/P1** items (real-task full Agent E2E, multi-model verification, ≥200 real traces / LTR, online core-row write, full sub-agent governance) still follow the unfinished items in the body above and the linked status document.
+
+---
+
+## Remaining backlog plan — 2026-12-27 (maintainer-confirmed)
+
+Published baseline: **core 0.5.137 / govern 0.1.2** (`v0.5.137` / `govern-v0.1.2` on npm and GitHub Releases).
+Full item-by-item scope and acceptance notes are in [backlog-status-20261227.zh.md](backlog-status-20261227.zh.md#5-剩余待办计划书2026-12-27-维护者确认版--共-6-项). The original body above is kept for history; where it disagrees with this section, this section governs.
+
+- **Cancelled by maintainer decision (no longer a backlog item)**: re-running the remaining `deepseek-v4-pro` E2E pairs and external real-hardware/service E2E (originally P0-1 follow-up). The existing P0/P0-2/P0-3 evidence reports stay as published.
+- **Remaining 6 items (plan only; not implemented in this update)**:
+  1. Overall `tool govern` panel UI / information-architecture redesign (keeping tested interactions and `data-*` contracts).
+  2. 20-group human quality review of model naming suggestions (`reviewNames` ≥80% approval; panel integration already shipped, default off).
+  3. Full sub-agent governance closure: per-sub-agent visible-tools view, parent-child permission inheritance contract, and real `subagent` E2E (compat inheritance and non-persistence of child session modes already fixed in 0.1.2).
+  4. Real semantic routing (embedding / LTR behind the still-off semantic bridge) and cross-machine/cross-person artifact handoff with explicit user consent before context injection (local non-destructive snapshot list already shipped in 0.1.2).
+  5. Safe host-core-tool / core-row alignment path with online hot-write kept OFF by default (prefer moving host tools behind `tool_search` / `run_code` over replacing live package directories; offline drill before any disk write path).
+  6. First PR-reviewed community extension admitted into `community-extensions.json` and the README table (with a ready-to-use PR template / validation script).
