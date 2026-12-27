@@ -1395,6 +1395,18 @@ window.__ModuleLoader__.load({
 			safetyCoreRowsBtn: "预览差异",
 			safetyCoreRowsEmpty: "没有需要对齐的核心行（版本已一致，或框架目录里找不到同名包）。",
 			safetyCoreRowsNote: "只读预览；执行能力待真机实测后开放。",
+			safetyCoreAlignPrepareTitle: "离线对齐准备（不自动执行）",
+			safetyCoreAlignPrepareHint: "不会自动关闭服务或改文件；请在停止目标 profile 服务后于终端执行。",
+			safetyCoreAlignFwPlaceholder: "目标框架目录（或 node_modules 目录）",
+			safetyCoreAlignPkgPlaceholder: "包名，如 @deepseek-ai/dsh-...",
+			safetyCoreAlignPrepareBtn: "生成离线对齐命令",
+			safetyCoreAlignBusy: "正在预检…",
+			safetyCoreAlignOk: "预检通过（仍需在停机终端手动执行）",
+			safetyCoreAlignBlocked: "预检未通过（请按下方原因处理）：",
+			safetyCoreAlignPreviewLabel: "1. 预览命令（只读，输出 digest）：",
+			safetyCoreAlignApplyLabel: "2. 应用命令模板（带 --confirm 才会写入）：",
+			safetyCoreAlignCopyBtn: "复制",
+			safetyCoreAlignCopied: "已复制",
 			fwPreflightBtn: "升级预检",
 			fwPreflightTitle: "升级前契约预检：抓目标版本的会话格式契约（迁移边），扫描 .agent-presets 与已装插件里的旧形状消息来源；可一键适配并自动备份（.bak-preflight-*）",
 			fwPreflightRunning: "预检中…",
@@ -2296,6 +2308,18 @@ window.__ModuleLoader__.load({
 			safetyCoreRowsBtn: "Preview diff",
 			safetyCoreRowsEmpty: "No core rows need alignment (versions match, or the framework has no package with that name).",
 			safetyCoreRowsNote: "Read-only preview; applying is enabled after on-device verification.",
+			safetyCoreAlignPrepareTitle: "Offline alignment preparation (never auto-run)",
+			safetyCoreAlignPrepareHint: "Does not stop services or modify files automatically. Run in a terminal only after stopping the target profile service.",
+			safetyCoreAlignFwPlaceholder: "Target framework dir (or its node_modules dir)",
+			safetyCoreAlignPkgPlaceholder: "Package name, e.g. @deepseek-ai/dsh-...",
+			safetyCoreAlignPrepareBtn: "Generate offline alignment commands",
+			safetyCoreAlignBusy: "Checking...",
+			safetyCoreAlignOk: "Precheck passed (still run manually with services stopped)",
+			safetyCoreAlignBlocked: "Precheck failed (see reasons below):",
+			safetyCoreAlignPreviewLabel: "1. Preview command (read-only, prints digest):",
+			safetyCoreAlignApplyLabel: "2. Apply command template (writes only with --confirm):",
+			safetyCoreAlignCopyBtn: "Copy",
+			safetyCoreAlignCopied: "Copied",
 			fwPreflightBtn: "Pre-upgrade preflight",
 			fwPreflightTitle: "Pre-upgrade contract preflight: fetch the target session-format contract (migration edges) and scan .agent-presets + installed plugins for legacy message sources; one click adapts with .bak-preflight-* backups",
 			fwPreflightRunning: "Preflighting…",
@@ -9396,6 +9420,11 @@ const RESTART_FAILED_NOTE = "重启请求失败";
 			//     · 纯函数沿用模块级的 selfAutoUpdateEnabledOf / …LastCheckOf / …LastResultOf / selfUpdateOutcomeText。
 			const [corePlan, setCorePlan] = react.useState(null);
 			const [corePlanBusy, setCorePlanBusy] = react.useState(false);
+			const [coreAlignFwDir, setCoreAlignFwDir] = react.useState("");
+			const [coreAlignPkg, setCoreAlignPkg] = react.useState("");
+			const [coreAlignPrepare, setCoreAlignPrepare] = react.useState(null);
+			const [coreAlignBusy, setCoreAlignBusy] = react.useState(false);
+			const [coreAlignCopied, setCoreAlignCopied] = react.useState(null);
 			const [selfUpdateInfo, setSelfUpdateInfo] = react.useState(null);
 			const [selfUpdateBusy, setSelfUpdateBusy] = react.useState(false);
 			const selfUpdateEnabled = selfAutoUpdateEnabledOf(selfUpdateInfo);
@@ -9594,6 +9623,25 @@ const RESTART_FAILED_NOTE = "重启请求失败";
 					setNote({ text: (error && error.message) || t("safetySwitchFailed"), level: "error" });
 				} finally { setCorePlanBusy(false); }
 			};
+			const runCoreAlignPrepare = async () => {
+				if (coreAlignBusy) return;
+				const fallbackPkg = (corePlan !== null && Array.isArray(corePlan.rows) ? corePlan.rows : []).find((r) => r.kind === "profile-dep");
+				const pkgName = coreAlignPkg.trim() !== "" ? coreAlignPkg.trim() : String(fallbackPkg !== undefined ? fallbackPkg.module : "");
+				const fwDir = coreAlignFwDir.trim() !== "" ? coreAlignFwDir.trim() : String(corePlan !== null && corePlan.frameworkRoot ? corePlan.frameworkRoot : "");
+				setCoreAlignBusy(true);
+				setCoreAlignCopied(null);
+				try {
+					const data = await call("/plugin-console/framework-core-align-prepare", { packageName: pkgName, frameworkDir: fwDir });
+					setCoreAlignPrepare(data !== null && data.prepare ? data.prepare : { ok: false, reasons: [t("safetySwitchFailed")], warnings: [], previewCommand: "", applyCommandTemplate: "" });
+				} catch (error) {
+					setCoreAlignPrepare({ ok: false, reasons: [String((error && error.message) || t("safetySwitchFailed"))], warnings: [], previewCommand: "", applyCommandTemplate: "" });
+				} finally { setCoreAlignBusy(false); }
+			};
+			const coreAlignCommandBlock = (labelText, cmdText, tag) => el("div", { key: tag, style: { marginTop: "4px" } },
+				el("div", { style: { opacity: .85 } }, labelText),
+				el("div", { style: { display: "flex", alignItems: "flex-start", gap: "6px" } },
+					el("pre", { "data-core-align-cmd": tag, style: { flex: "1 1 auto", minWidth: 0, margin: "4px 0", padding: "6px 8px", borderRadius: "6px", background: "rgba(127,127,127,.12)", fontSize: "11px", whiteSpace: "pre-wrap", wordBreak: "break-all" } }, cmdText || "—"),
+					el("button", { type: "button", className: styles.toggle, "data-core-align-copy": tag, disabled: !cmdText, onClick: () => { copyToClipboard(cmdText); setCoreAlignCopied(tag); } }, coreAlignCopied === tag ? t("safetyCoreAlignCopied") : t("safetyCoreAlignCopyBtn"))));
 			const applyBackfill = async () => {
 				if (busy) return;
 				setBusy(true);
@@ -9829,6 +9877,19 @@ const RESTART_FAILED_NOTE = "重启请求失败";
 				corePlan === null ? null : el("div", { style: { fontSize: "12px", padding: "0 12px 8px", display: "flex", flexDirection: "column", gap: "2px" } },
 					el("div", { style: { opacity: .8 } }, (corePlan.rows ?? []).length === 0 ? t("safetyCoreRowsEmpty") : t("safetyCoreRowsNote")),
 					...(corePlan.rows ?? []).map((row) => el("div", { key: row.kind + ":" + row.id + ":" + row.module, "data-core-row": row.id }, String(row.id) + "：" + String(row.currentVersion ?? "?") + " → " + String(row.targetVersion ?? "?") + "（" + String(row.reason ?? "") + "）"))),
+				el("div", { "data-core-align-prepare-block": "true", style: { padding: "4px 12px 8px", borderTop: "1px dashed var(--dsw-alias-border-secondary, rgba(127,127,127,.2))", display: "flex", flexDirection: "column", gap: "4px" } },
+					el("div", { style: { fontSize: "12px", fontWeight: 500 } }, t("safetyCoreAlignPrepareTitle")),
+					el("div", { style: { fontSize: "12px", opacity: .75 } }, t("safetyCoreAlignPrepareHint")),
+					el("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" } },
+						el("input", { type: "text", value: coreAlignFwDir, placeholder: t("safetyCoreAlignFwPlaceholder"), "data-core-align-input": "framework", onChange: (e) => setCoreAlignFwDir(e.target.value), style: { flex: "2 1 260px", minWidth: "180px", fontSize: "12px", padding: "3px 6px" } }),
+						el("input", { type: "text", value: coreAlignPkg, placeholder: t("safetyCoreAlignPkgPlaceholder"), "data-core-align-input": "package", onChange: (e) => setCoreAlignPkg(e.target.value), style: { flex: "1 1 200px", minWidth: "160px", fontSize: "12px", padding: "3px 6px" } }),
+						el("button", { type: "button", className: styles.toggle, "data-core-align-prepare": "true", disabled: coreAlignBusy, onClick: runCoreAlignPrepare }, coreAlignBusy ? t("safetyCoreAlignBusy") : t("safetyCoreAlignPrepareBtn"))),
+					coreAlignPrepare === null ? null : el("div", { "data-core-align-result": coreAlignPrepare.ok === true ? "ok" : "blocked", style: { display: "flex", flexDirection: "column", gap: "3px", marginTop: "4px" } },
+						el("div", { style: { fontSize: "12px", fontWeight: 500, color: coreAlignPrepare.ok === true ? "#2e7d32" : "#b26a00" } }, coreAlignPrepare.ok === true ? t("safetyCoreAlignOk") : t("safetyCoreAlignBlocked")),
+						...(Array.isArray(coreAlignPrepare.reasons) ? coreAlignPrepare.reasons.map((reason, idx) => el("div", { key: "reason-" + idx, "data-core-align-reason": "true", style: { fontSize: "12px", color: "#b26a00", wordBreak: "break-word" } }, "• " + String(reason))) : []),
+						...(Array.isArray(coreAlignPrepare.warnings) ? coreAlignPrepare.warnings.map((warn, idx) => el("div", { key: "warn-" + idx, style: { fontSize: "11px", opacity: .75, wordBreak: "break-word" } }, String(warn))) : []),
+						coreAlignPrepare.previewCommand ? coreAlignCommandBlock(t("safetyCoreAlignPreviewLabel"), String(coreAlignPrepare.previewCommand), "preview") : null,
+						coreAlignPrepare.applyCommandTemplate ? coreAlignCommandBlock(t("safetyCoreAlignApplyLabel"), String(coreAlignPrepare.applyCommandTemplate), "apply") : null)),
 				note === null ? null : el("div", { style: { fontSize: "12px", opacity: .8, padding: "0 12px 6px" } }, note.text),
 				el("div", { style: { padding: "4px 12px 2px" } },
 					jump("market", t("safetyJumpMarket")),

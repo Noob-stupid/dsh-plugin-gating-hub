@@ -46,8 +46,20 @@ function rememberedLegacy(record, framework, sessionId) {
   return record.sessions[sessionId]?.mode !== 'full'
 }
 
-function rememberSessionMode(framework, sessionId, legacy) {
+const volatileModes = new Map()
+
+function volatileKey(framework, sessionId) {
+  return String(framework ?? '') + '\u0000' + sessionId
+}
+
+function rememberSessionMode(framework, sessionId, legacy, { persist = true } = {}) {
   if (typeof sessionId !== 'string' || sessionId === '') return
+  volatileModes.set(volatileKey(framework, sessionId), { legacy: legacy === true, at: Date.now() })
+  if (volatileModes.size > MAX_SESSIONS) {
+    const oldest = [...volatileModes.entries()].sort((a, b) => a[1].at - b[1].at).slice(0, volatileModes.size - MAX_SESSIONS)
+    for (const [key] of oldest) volatileModes.delete(key)
+  }
+  if (!persist) return
   const record = readSessionModes()
   if (framework !== null && record.framework !== framework) {
     record.framework = framework
@@ -62,4 +74,40 @@ function rememberSessionMode(framework, sessionId, legacy) {
   writeSessionModes(record)
 }
 
-export { readSessionModes, rememberSessionMode, rememberedLegacy, writeSessionModes }
+function rememberedSessionMode(framework, sessionId) {
+  if (typeof sessionId !== 'string' || sessionId === '') return null
+  const hit = volatileModes.get(volatileKey(framework, sessionId))
+  if (hit !== undefined) return hit.legacy
+  const record = readSessionModes()
+  if (record.sessions[sessionId] === undefined) return null
+  return rememberedLegacy(record, framework, sessionId)
+}
+
+function parentSessionIdOf(agent) {
+  const header = agent?.session?.header
+  const value = header?.parentSession ?? header?.parentSessionId ?? agent?.parentSessionId
+  return typeof value === 'string' && value !== '' ? value : null
+}
+
+/** 子 Agent 继承父会话当前 legacy 或记忆中的模式且不写盘；根会话照常持久化。 */
+function resolveAttachPolicy(runtime, agent, options = {}) {
+  let roots = null
+  try { const list = runtime?.agents?.roots?.(); if (Array.isArray(list)) roots = list } catch {}
+  const inRoots = roots === null || roots.some((item) => item === agent || item?.id === agent?.id)
+  const header = agent?.session?.header
+  const parentId = parentSessionIdOf(agent) ?? (typeof options.parentSessionId === 'string' ? options.parentSessionId : null)
+  const isChild = parentId !== null || header?.origin === 'subagent' || Number(header?.delegationDepth) > 0 || options.child === true
+  const persist = typeof options.persistMode === 'boolean' ? options.persistMode : (!isChild && inRoots)
+  const framework = runtime?.frameworkVersion ?? null
+  if (!isChild) return { isChild, persist, legacy: options.legacy === true }
+  if (parentId !== null) {
+    const liveParent = runtime?.agentStates?.get?.(parentId)
+    if (typeof liveParent?.legacy === 'boolean') return { isChild, persist: false, legacy: liveParent.legacy }
+    const rememberedParent = rememberedSessionMode(framework, parentId)
+    if (rememberedParent !== null) return { isChild, persist: false, legacy: rememberedParent }
+  }
+  if (typeof options.legacy === 'boolean') return { isChild, persist: false, legacy: options.legacy }
+  return { isChild, persist: false, legacy: rememberedSessionMode(framework, agent?.id) ?? true }
+}
+
+export { readSessionModes, rememberSessionMode, rememberedLegacy, rememberedSessionMode, resolveAttachPolicy, writeSessionModes }

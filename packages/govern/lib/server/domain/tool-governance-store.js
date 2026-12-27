@@ -1,6 +1,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { dshHome } from '../infra/paths.js'
+import { normalizeImportManifest, normalizeToolNames } from './group-manifest.js'
 
 const CONFIG_FILE = 'tool-governance.json'
 const AUDIT_FILE = 'tool-governance-audit.jsonl'
@@ -47,6 +48,10 @@ const DEFAULT_CONFIG = {
     enabled: false,
     port: 17890,
     token: '',
+  },
+  modelNaming: {
+    enabled: false,
+    shareDescriptions: false,
   },
 }
 
@@ -314,10 +319,15 @@ function normalizeCapabilityGroups(value) {
     if (item === null || typeof item !== 'object' || Array.isArray(item)) continue
     const id = typeof item.id === 'string' ? item.id.trim().slice(0, 80) : ''
     if (id === '' || !CAPABILITY_PATTERN.test(id) || seen.has(id)) continue
-    const members = normalizeNames(item.members).slice(0, 50)
+    const members = normalizeToolNames(item.members, 50)
     if (members.length === 0) continue
     seen.add(id)
     const group = { id, label: typeof item.label === 'string' && item.label.trim() !== '' ? item.label.trim().slice(0, 60) : id, members }
+    // 导入组的完整原始清单（含当时缺失的成员与包声明），供装包后补齐；旧数据没有该字段时照常工作。
+    if (item.importManifest !== null && typeof item.importManifest === 'object' && !Array.isArray(item.importManifest)) {
+      const manifest = normalizeImportManifest(item.importManifest, members)
+      if (manifest.sourceMembers.length > 0) group.importManifest = manifest
+    }
     // 来源只用于面板展示「这个组是哪来的」，不参与任何匹配判据。
     if (item.origin === 'proposal' || item.origin === 'import') group.origin = item.origin
     if (item.origin === 'proposal' && Number.isSafeInteger(item.adoptedAt) && item.adoptedAt > 0) group.adoptedAt = item.adoptedAt
@@ -350,6 +360,14 @@ function normalizeSemanticBridge(value) {
   }
 }
 
+function normalizeModelNaming(value) {
+  const source = value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}
+  return {
+    enabled: source.enabled === true,
+    shareDescriptions: source.shareDescriptions === true,
+  }
+}
+
 function normalizeConfig(raw) {
   const source = raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
   const maxActiveTools = finiteNumber(source.maxActiveTools)
@@ -372,6 +390,7 @@ function normalizeConfig(raw) {
     capabilitySemantics: normalizeCapabilitySemantics(source.capabilitySemantics),
     optimizeDescriptions: typeof source.optimizeDescriptions === 'boolean' ? source.optimizeDescriptions : DEFAULT_CONFIG.optimizeDescriptions,
     semanticBridge: normalizeSemanticBridge(source.semanticBridge),
+    modelNaming: normalizeModelNaming(source.modelNaming),
   }
 }
 
@@ -408,8 +427,8 @@ function writeToolGovernanceConfig(patch = {}, { home = undefined } = {}) {
   for (const [key, value] of Object.entries(source)) {
     if (value !== undefined && !UNSAFE_KEYS.has(key)) merged[key] = value
   }
-  // capabilitySemantics / semanticBridge 只做局部 patch 时深合并；非对象 patch 明确拒绝，绝不静默重置为默认值。
-  for (const key of ['capabilitySemantics', 'semanticBridge']) {
+  // capabilitySemantics / semanticBridge / modelNaming 只做局部 patch 时深合并；非对象 patch 明确拒绝，绝不静默重置为默认值。
+  for (const key of ['capabilitySemantics', 'semanticBridge', 'modelNaming']) {
     if (!Object.hasOwn(source, key) || source[key] === undefined) continue
     const value = source[key]
     if (value === null || typeof value !== 'object' || Array.isArray(value)) {

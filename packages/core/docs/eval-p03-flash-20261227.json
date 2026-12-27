@@ -1,0 +1,1982 @@
+{
+  "model": "deepseek-flash",
+  "maxTokens": 2000,
+  "source": "fixture",
+  "retrieval": [
+    {
+      "id": "P01",
+      "visible": 9,
+      "missing": []
+    },
+    {
+      "id": "P02",
+      "visible": 9,
+      "missing": []
+    },
+    {
+      "id": "P03",
+      "visible": 6,
+      "missing": []
+    },
+    {
+      "id": "P04",
+      "visible": 10,
+      "missing": []
+    },
+    {
+      "id": "P05",
+      "visible": 9,
+      "missing": []
+    },
+    {
+      "id": "P06",
+      "visible": 9,
+      "missing": []
+    },
+    {
+      "id": "P07",
+      "visible": 9,
+      "missing": []
+    },
+    {
+      "id": "P08",
+      "visible": 8,
+      "missing": []
+    },
+    {
+      "id": "P09",
+      "visible": 8,
+      "missing": []
+    },
+    {
+      "id": "P10",
+      "visible": 6,
+      "missing": []
+    },
+    {
+      "id": "P11",
+      "visible": 8,
+      "missing": []
+    },
+    {
+      "id": "P12",
+      "visible": 8,
+      "missing": []
+    },
+    {
+      "id": "P13",
+      "visible": 5,
+      "missing": []
+    },
+    {
+      "id": "P14",
+      "visible": 5,
+      "missing": []
+    },
+    {
+      "id": "P15",
+      "visible": 6,
+      "missing": []
+    },
+    {
+      "id": "P16",
+      "visible": 9,
+      "missing": []
+    },
+    {
+      "id": "P17",
+      "visible": 8,
+      "missing": []
+    },
+    {
+      "id": "P18",
+      "visible": 9,
+      "missing": []
+    },
+    {
+      "id": "P19",
+      "visible": 10,
+      "missing": []
+    },
+    {
+      "id": "P20",
+      "visible": 5,
+      "missing": []
+    }
+  ],
+  "results": [
+    {
+      "id": "P01",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 430,
+      "completionTokens": 59,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 430,
+      "completionTokens": 155,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 430,
+      "completionTokens": 82,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 248,
+      "completionTokens": 78,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 248,
+      "completionTokens": 62,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P01",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 248,
+      "completionTokens": 38,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 426,
+      "completionTokens": 116,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 245,
+      "completionTokens": 85,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 426,
+      "completionTokens": 99,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 426,
+      "completionTokens": 82,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 245,
+      "completionTokens": 115,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P02",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 245,
+      "completionTokens": 70,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 423,
+      "completionTokens": 109,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 423,
+      "completionTokens": 62,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 423,
+      "completionTokens": 35,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 167,
+      "completionTokens": 129,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 167,
+      "completionTokens": 171,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P03",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 167,
+      "completionTokens": 193,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 427,
+      "completionTokens": 159,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 427,
+      "completionTokens": 262,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 427,
+      "completionTokens": 96,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation",
+        "hw_network_set_reading"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 265,
+      "completionTokens": 175,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 265,
+      "completionTokens": 181,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P04",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 265,
+      "completionTokens": 264,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_set_occlusion",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 420,
+      "completionTokens": 206,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 420,
+      "completionTokens": 112,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 420,
+      "completionTokens": 121,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 238,
+      "completionTokens": 99,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 238,
+      "completionTokens": 113,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P05",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 238,
+      "completionTokens": 98,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_run_simulation"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 422,
+      "completionTokens": 93,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 422,
+      "completionTokens": 116,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 422,
+      "completionTokens": 144,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 240,
+      "completionTokens": 116,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 240,
+      "completionTokens": 119,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P06",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 240,
+      "completionTokens": 279,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_save_project",
+        "read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 420,
+      "completionTokens": 273,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 420,
+      "completionTokens": 173,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "read",
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 239,
+      "completionTokens": 109,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 239,
+      "completionTokens": 84,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 239,
+      "completionTokens": 126,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 423,
+      "completionTokens": 53,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 423,
+      "completionTokens": 42,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 423,
+      "completionTokens": 38,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 198,
+      "completionTokens": 44,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 198,
+      "completionTokens": 47,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P07",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 420,
+      "completionTokens": 317,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__write"
+      ],
+      "error": null
+    },
+    {
+      "id": "P08",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 198,
+      "completionTokens": 45,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_peer_work"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 425,
+      "completionTokens": 45,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 425,
+      "completionTokens": 207,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 200,
+      "completionTokens": 73,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 425,
+      "completionTokens": 37,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 200,
+      "completionTokens": 45,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P09",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 200,
+      "completionTokens": 42,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 421,
+      "completionTokens": 103,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 421,
+      "completionTokens": 140,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 421,
+      "completionTokens": 84,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_list",
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 172,
+      "completionTokens": 96,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 172,
+      "completionTokens": 99,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P11",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 196,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P10",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 172,
+      "completionTokens": 109,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_create"
+      ],
+      "error": null
+    },
+    {
+      "id": "P11",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 115,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P11",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 206,
+      "completionTokens": 83,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P11",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 206,
+      "completionTokens": 209,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P11",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 39,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P12",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 140,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_card_tool",
+        "connection_send"
+      ],
+      "error": null
+    },
+    {
+      "id": "P11",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 206,
+      "completionTokens": 239,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P12",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 194,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_card_tool",
+        "connection_send"
+      ],
+      "error": null
+    },
+    {
+      "id": "P12",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 189,
+      "completionTokens": 135,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_send"
+      ],
+      "error": null
+    },
+    {
+      "id": "P12",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 189,
+      "completionTokens": 34,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_send"
+      ],
+      "error": null
+    },
+    {
+      "id": "P12",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 125,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_send",
+        "connection_card_tool"
+      ],
+      "error": null
+    },
+    {
+      "id": "P12",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 189,
+      "completionTokens": 85,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_send"
+      ],
+      "error": null
+    },
+    {
+      "id": "P13",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 82,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P13",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 44,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P13",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 144,
+      "completionTokens": 43,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P13",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 144,
+      "completionTokens": 85,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P13",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 71,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P13",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 144,
+      "completionTokens": 82,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "plugin_manager"
+      ],
+      "error": null
+    },
+    {
+      "id": "P14",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 413,
+      "completionTokens": 74,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "skill"
+      ],
+      "error": null
+    },
+    {
+      "id": "P14",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 413,
+      "completionTokens": 54,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "skill"
+      ],
+      "error": null
+    },
+    {
+      "id": "P14",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 136,
+      "completionTokens": 85,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "skill"
+      ],
+      "error": null
+    },
+    {
+      "id": "P14",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 413,
+      "completionTokens": 92,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "skill"
+      ],
+      "error": null
+    },
+    {
+      "id": "P14",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 136,
+      "completionTokens": 77,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "skill"
+      ],
+      "error": null
+    },
+    {
+      "id": "P14",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 136,
+      "completionTokens": 38,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "skill"
+      ],
+      "error": null
+    },
+    {
+      "id": "P15",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 416,
+      "completionTokens": 69,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_list"
+      ],
+      "error": null
+    },
+    {
+      "id": "P15",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 416,
+      "completionTokens": 27,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_list"
+      ],
+      "error": null
+    },
+    {
+      "id": "P15",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 167,
+      "completionTokens": 40,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_list"
+      ],
+      "error": null
+    },
+    {
+      "id": "P15",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 416,
+      "completionTokens": 26,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_list"
+      ],
+      "error": null
+    },
+    {
+      "id": "P15",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 167,
+      "completionTokens": 41,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_list"
+      ],
+      "error": null
+    },
+    {
+      "id": "P15",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 167,
+      "completionTokens": 41,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "task_board_list"
+      ],
+      "error": null
+    },
+    {
+      "id": "P16",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 146,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_network_set_reading"
+      ],
+      "error": null
+    },
+    {
+      "id": "P16",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 107,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_network_set_reading"
+      ],
+      "error": null
+    },
+    {
+      "id": "P16",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 232,
+      "completionTokens": 173,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_network_set_reading"
+      ],
+      "error": null
+    },
+    {
+      "id": "P16",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 249,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_network_set_reading"
+      ],
+      "error": null
+    },
+    {
+      "id": "P16",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 232,
+      "completionTokens": 168,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_network_set_reading"
+      ],
+      "error": null
+    },
+    {
+      "id": "P16",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 232,
+      "completionTokens": 102,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_network_set_reading"
+      ],
+      "error": null
+    },
+    {
+      "id": "P17",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 36,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_card_tool"
+      ],
+      "error": null
+    },
+    {
+      "id": "P17",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 189,
+      "completionTokens": 28,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_card_tool"
+      ],
+      "error": null
+    },
+    {
+      "id": "P17",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 28,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_card_tool"
+      ],
+      "error": null
+    },
+    {
+      "id": "P17",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 189,
+      "completionTokens": 29,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_card_tool"
+      ],
+      "error": null
+    },
+    {
+      "id": "P17",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 189,
+      "completionTokens": 31,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_card_tool"
+      ],
+      "error": null
+    },
+    {
+      "id": "P17",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 414,
+      "completionTokens": 39,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "connection_card_tool"
+      ],
+      "error": null
+    },
+    {
+      "id": "P18",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 415,
+      "completionTokens": 104,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P18",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 415,
+      "completionTokens": 68,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P18",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 233,
+      "completionTokens": 54,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P18",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 415,
+      "completionTokens": 95,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P18",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 233,
+      "completionTokens": 93,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P18",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 233,
+      "completionTokens": 71,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "hw_get_assembly",
+        "hw_save_project"
+      ],
+      "error": null
+    },
+    {
+      "id": "P19",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 415,
+      "completionTokens": 36,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search"
+      ],
+      "error": null
+    },
+    {
+      "id": "P19",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 415,
+      "completionTokens": 36,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search"
+      ],
+      "error": null
+    },
+    {
+      "id": "P19",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 232,
+      "completionTokens": 43,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search"
+      ],
+      "error": null
+    },
+    {
+      "id": "P19",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 415,
+      "completionTokens": 84,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search"
+      ],
+      "error": null
+    },
+    {
+      "id": "P19",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 232,
+      "completionTokens": 58,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search"
+      ],
+      "error": null
+    },
+    {
+      "id": "P19",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 232,
+      "completionTokens": 102,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "mcp__openviking__search",
+        "mcp__openviking__read"
+      ],
+      "error": null
+    },
+    {
+      "id": "P20",
+      "arm": "baseline",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 417,
+      "completionTokens": 134,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P20",
+      "arm": "baseline",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 417,
+      "completionTokens": 149,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "skill",
+        "read",
+        "write",
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P20",
+      "arm": "governed",
+      "run": 1,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 148,
+      "completionTokens": 200,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P20",
+      "arm": "baseline",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 417,
+      "completionTokens": 155,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "write",
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P20",
+      "arm": "governed",
+      "run": 3,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 148,
+      "completionTokens": 54,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    },
+    {
+      "id": "P20",
+      "arm": "governed",
+      "run": 2,
+      "firstHit": true,
+      "rounds": 1,
+      "tokens": 148,
+      "completionTokens": 157,
+      "truncated": false,
+      "success": true,
+      "chosen": [
+        "blender_rt_worker"
+      ],
+      "error": null
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "n": 60,
+      "firstPass": 1,
+      "success": 1,
+      "successRange": [
+        1,
+        1
+      ],
+      "rounds": 1,
+      "tokens": 419,
+      "completionTokens": 107,
+      "truncated": 0
+    },
+    "governed": {
+      "n": 60,
+      "firstPass": 1,
+      "success": 1,
+      "successRange": [
+        1,
+        1
+      ],
+      "rounds": 1,
+      "tokens": 204,
+      "completionTokens": 100,
+      "truncated": 0
+    }
+  },
+  "savedPct": 51.3126491646778
+}

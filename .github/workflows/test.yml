@@ -837,6 +837,8 @@ jobs:
           node tests/test-governance-data-safety.mjs
           node tests/test-governance-todos-route.mjs
           node tests/test-governance-ui-polish.mjs
+          node tests/test-group-share.mjs
+          node scripts/eval-e2e-paired.mjs --selfcheck
           node tests/test-learning.mjs
           node tests/test-plugin-evaluation.mjs
           node tests/test-rollout.mjs

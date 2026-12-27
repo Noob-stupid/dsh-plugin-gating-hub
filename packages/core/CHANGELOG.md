@@ -2,6 +2,13 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.137 — 2026-12-27
+
+- **核心行离线对齐安全切片**：新增只读 `POST /plugin-console/framework-core-align-prepare` 与「核心行版本对齐」卡下的「离线对齐准备（不自动执行）」面板。服务端只做预检（拒绝当前运行中 profile、`app.asar`、软链或路径穿越目标）并生成 `align-core.mjs` 预览/确认命令供复制，绝不执行写入或重启服务。
+- **官方扩展目录**：同步到 `@noob-stupid/dsh-plugin-tool-govern@0.1.2`（协作组带插件来源分享、模型起名建议、子 Agent compat 继承与跨会话产物只读列表等，详见该包 CHANGELOG）。
+- **评测与待办文档**：补充现有真实轨迹挖掘报告（11,569 条事件冻结分析）、P0-2 改写覆盖（7/13→12/13）与 P0-1/P0-3 双模型实测报告及原始 JSON；ROADMAP/README 仅追加增量说明。
+- **CI dry_run 修复**：`publish-npm.yml` 与 `publish-govern.yml` 的 `dry_run=true` 现可在非 tag 分支运行并执行 `npm publish --dry-run` 验证 `NPM_TOKEN` 权限（不上传版本）；正式发版 tag 门禁不变。
+
 ## 0.5.136 — 2026-12-22
 
 - **兼容性回归修复**：`engines.dsh` 改为 `>=0.1.5-rc.2 <0.4.0-0`，覆盖 README 已声明支持的 DSH 0.1.5-rc.2+ / 0.2.x / 0.3.x（含 0.3.0-rc.1）；0.5.135 的 `^0.3.0-rc.4` 会误拒 Web 端 0.3.0-rc.1。

@@ -1,0 +1,53 @@
+{
+  "model": "deepseek-v4-pro",
+  "note": "Run aborted by external billing HTTP 402 Insufficient Balance; 41 billing-aborted episodes excluded from model performance denominator (0 grader failures occurred among non-error episodes).",
+  "attemptedRows": 120,
+  "billingErrorEpisodes": 41,
+  "cleanPairedEpisodesPerArm": 39,
+  "baseline": {
+    "n": 39,
+    "ok": 39,
+    "success": 100,
+    "avgSteps": 4.23,
+    "avgPromptTokens": 20675,
+    "avgCompletionTokens": 323,
+    "searches": 0,
+    "trunc": 0,
+    "offeredToolsAvg": 40
+  },
+  "governed": {
+    "n": 39,
+    "ok": 39,
+    "success": 100,
+    "avgSteps": 4.08,
+    "avgPromptTokens": 10209,
+    "avgCompletionTokens": 348,
+    "searches": 0,
+    "trunc": 0,
+    "offeredToolsAvg": 18
+  },
+  "savedPromptTokensPct": 50.62,
+  "domains": {
+    "hardware": {
+      "n": 12,
+      "bOk": 12,
+      "gOk": 12
+    },
+    "memory": {
+      "n": 12,
+      "bOk": 12,
+      "gOk": 12
+    },
+    "connection": {
+      "n": 9,
+      "bOk": 9,
+      "gOk": 9
+    },
+    "taskboard": {
+      "n": 6,
+      "bOk": 6,
+      "gOk": 6
+    }
+  },
+  "totalPromptTokensAllAttemptsIncluding402Aborts": 1274711
+}

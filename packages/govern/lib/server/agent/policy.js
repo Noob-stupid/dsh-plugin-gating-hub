@@ -1,6 +1,7 @@
 import { tokenize } from './catalog.js'
 import { scoreCapability, selectGroupCapabilities } from './capability.js'
 import { learnedBoost } from './learning.js'
+import { intentTokens } from './task-lexicon.js'
 
 const INTERNAL_GOVERNANCE_TOOLS = new Set(['plugin_console_tool_search', 'plugin_console_tool_activate', 'plugin_console_auto_plan', 'run_code'])
 
@@ -111,7 +112,7 @@ function selectActiveTools({
   }
   for (const name of baselineTools) add(name)
   for (const name of pinnedTools) addWithDependencies(name)
-  const taskTokens = tokenize(taskText)
+  const taskTokens = [...new Set([...tokenize(taskText), ...intentTokens(taskText)])]
   const semanticsEnabled = capabilityOptions.enabled !== false
   const smartSelection = semanticsEnabled && capabilityOptions.smartSelection !== false
   const groupScores = new Map()

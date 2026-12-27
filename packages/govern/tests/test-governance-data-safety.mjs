@@ -274,6 +274,124 @@ try {
   let nullScore = null
   const nullError = errorOf(() => { nullScore = scoreCapability(null, ['x']) })
   check('scoreCapability 非对象参数安全返回 0', nullError === null && nullScore === 0, nullError ?? String(nullScore))
+
+  // ── 模型起名：配置深合并/布尔白名单、domain 隐私与容错、路由校验（全部假 fetch） ──
+  {
+    const { suggestGroupNames } = await import('../lib/server/agent/group-naming.js')
+    const { routeToolGovernanceGroupNameSuggest } = await import('../lib/server/routes/group-name-suggest.js')
+    const { handle: govHandle } = await import('../lib/server/routes/index.js')
+    const namingHome = join(HOME, 'model-naming-home')
+    mkdirSync(namingHome, { recursive: true })
+    const prevEnvHome = process.env.DSH_HOME
+    process.env.DSH_HOME = namingHome
+    const makeRes = () => ({ status: null, body: null, writeHead(code) { this.status = code }, end(text) { this.body = JSON.parse(text) } })
+
+    const w1 = writeToolGovernanceConfig({ modelNaming: { enabled: true, shareDescriptions: true } }, { home: namingHome })
+    check('modelNaming default shape and initial write ok', w1.ok === true && w1.config.modelNaming.enabled === true && w1.config.modelNaming.shareDescriptions === true)
+    const w2 = writeToolGovernanceConfig({ modelNaming: { enabled: false } }, { home: namingHome })
+    check('modelNaming partial patch deep-merges without resetting shareDescriptions', w2.ok === true && w2.config.modelNaming.enabled === false && w2.config.modelNaming.shareDescriptions === true, JSON.stringify(w2.config.modelNaming))
+    const w3 = writeToolGovernanceConfig({ modelNaming: { enabled: 'yes', shareDescriptions: 1 } }, { home: namingHome })
+    check('modelNaming strict boolean normalization', w3.ok === true && w3.config.modelNaming.enabled === false && w3.config.modelNaming.shareDescriptions === false, JSON.stringify(w3.config.modelNaming))
+    const fileBeforeBad = readFileSync(join(namingHome, 'plugin-console', 'tool-governance.json'), 'utf8')
+    const w4 = writeToolGovernanceConfig({ modelNaming: 'nope' }, { home: namingHome })
+    check('modelNaming non-object patch rejected and file unchanged', w4.ok === false && readFileSync(join(namingHome, 'plugin-console', 'tool-governance.json'), 'utf8') === fileBeforeBad)
+    check('readToolGovernanceConfig returns modelNaming defaults on fresh home', readToolGovernanceConfig({ home: join(HOME, 'fresh-mn') }).config.modelNaming?.enabled === false)
+
+    const sentPayloads = []
+    const fakeFetch = async (url, options) => {
+      const body = JSON.parse(options.body)
+      sentPayloads.push({ url, auth: options.headers?.Authorization, body, hasSignal: Boolean(options.signal) })
+      const user = JSON.parse(body.messages[1].content)
+      const firstTool = user.members[0]?.name
+      if (firstTool === 'tool_fail') return { ok: true, json: async () => ({ choices: [{ finish_reason: 'length', message: { content: '{"label":"被截断' } }] }) }
+      if (firstTool === 'tool_bad') return { ok: true, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: '{"label":"<script>bad</script>"}' } }] }) }
+      if (firstTool === 'tool_d') return { ok: true, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: '{"label":"第四组"}' } }] }) }
+      return { ok: true, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ label: '水文建模方案' }) } }] }) }
+    }
+    const targets = [
+      { key: 'SECRET_TARGET_KEY_NEVER_SENT', label: '原标签', members: ['tool_a', 'tool_b'], descriptions: ['DESC_SECRET_SHOULD_NOT_LEAK', 'd2'] },
+      { key: 'k-fail', members: ['tool_fail'] },
+      { key: 'k-bad', members: ['tool_bad'] },
+    ]
+    const noShare = await suggestGroupNames({ targets, apiKey: 'sk-fake-domain-key', model: 'deepseek-flash', fetchImpl: fakeFetch, shareDescriptions: false })
+    check('suggestGroupNames returns partial valid suggestions and filters length/label failures',
+      noShare.ok === true && JSON.stringify(noShare.suggestions) === JSON.stringify([{ key: 'SECRET_TARGET_KEY_NEVER_SENT', label: '水文建模方案' }]), JSON.stringify(noShare))
+    const domainReq = sentPayloads[0]
+    check('model request uses json_object + max_tokens 2000 + timeout signal + Bearer auth',
+      domainReq.url === 'https://api.deepseek.com/chat/completions' && domainReq.body.max_tokens === 2000 && domainReq.body.response_format?.type === 'json_object' && domainReq.hasSignal === true && domainReq.auth === 'Bearer sk-fake-domain-key')
+    const userText = domainReq.body.messages[0].content + '|' + domainReq.body.messages[1].content
+    check('privacy default sends neither key nor descriptions to the model',
+      !userText.includes('SECRET_TARGET_KEY_NEVER_SENT') && !userText.includes('DESC_SECRET_SHOULD_NOT_LEAK') && userText.includes('tool_a'), userText)
+
+    sentPayloads.length = 0
+    const withShare = await suggestGroupNames({ targets: [targets[0]], apiKey: 'sk-fake', shareDescriptions: true, fetchImpl: fakeFetch, model: 'bad model name!' })
+    const sharedUserText = JSON.parse(sentPayloads[0].body.messages[1].content)
+    check('shareDescriptions:true includes descriptions and invalid model falls back to deepseek-flash',
+      withShare.ok === true && sharedUserText.members[0].description === 'DESC_SECRET_SHOULD_NOT_LEAK' && sentPayloads[0].body.model === 'deepseek-flash', JSON.stringify(sharedUserText))
+
+    const allFail = await suggestGroupNames({ targets: [{ key: 'x', members: ['tool_fail'] }], apiKey: 'sk-fake', fetchImpl: async () => { throw new Error('network down') } })
+    check('all model calls failing returns ok:false with timeout/failure prefix', allFail.ok === false && allFail.error.startsWith('模型起名失败或超时'), JSON.stringify(allFail))
+    let fetchCalledWithoutKey = false
+    const noKey = await suggestGroupNames({ targets: [{ key: 'x', members: ['a'] }], apiKey: '', fetchImpl: async () => { fetchCalledWithoutKey = true } })
+    check('missing apiKey never calls fetch and returns ok:false', noKey.ok === false && fetchCalledWithoutKey === false)
+
+    // 路由：默认关闭 → 200 + code:'disabled'；开启后非法 body → 400；合法请求走 fake global fetch。
+    writeToolGovernanceConfig({ modelNaming: { enabled: false, shareDescriptions: true } }, { home: namingHome })
+    const rDisabled = makeRes()
+    await routeToolGovernanceGroupNameSuggest({}, rDisabled, { body: { targets: [{ key: 'k', members: ['tool_a'] }] } })
+    check('group-name-suggest route disabled returns HTTP 200 + ok:false + code:disabled',
+      rDisabled.status === 200 && rDisabled.body.ok === false && rDisabled.body.code === 'disabled' && typeof rDisabled.body.error === 'string', JSON.stringify(rDisabled.body))
+
+    writeToolGovernanceConfig({ modelNaming: { enabled: true, shareDescriptions: true } }, { home: namingHome })
+    for (const badBody of [
+      { targets: [] },
+      { targets: Array.from({ length: 11 }, (_, i) => ({ key: 'k' + i, members: ['a'] })) },
+      { targets: [{ key: 'k'.repeat(121), members: ['a'] }] },
+      { targets: [{ key: 'k', members: [] }] },
+      { targets: [{ key: 'k', members: ['ok', 123] }] },
+      { targets: [{ key: 'k', members: ['a'] }], model: 'bad model!!' },
+    ]) {
+      const rBad = makeRes()
+      await routeToolGovernanceGroupNameSuggest({}, rBad, { body: badBody })
+      check('group-name-suggest invalid body returns HTTP 400: ' + JSON.stringify(badBody).slice(0, 45), rBad.status === 400 && rBad.body.ok === false)
+    }
+
+    const prevFetch = globalThis.fetch
+    const prevKey = process.env.DEEPSEEK_API_KEY
+    let routeFetchCount = 0
+    let routeUserPayload = null
+    process.env.DEEPSEEK_API_KEY = 'sk-route-test-secret'
+    globalThis.fetch = async (_url, opts) => {
+      routeFetchCount += 1
+      routeUserPayload = JSON.parse(JSON.parse(opts.body).messages[1].content)
+      return { ok: true, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: '{"label":"路由起名结果"}' } }] }) }
+    }
+    try {
+      // 路由经中央 handle 分派：确认注册进 ROUTES（不会 404）。
+      const req = { url: '/plugin-console/tool-governance/group-name-suggest', method: 'POST', async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ targets: [{ key: 'route-k', label: '原标签', members: ['tool_a'], descriptions: ['路由描述附带'] }], shareDescriptions: true })) } }
+      const rOk = makeRes()
+      await govHandle({ get: () => undefined }, req, rOk, new AbortController().signal)
+      check('registered group-name-suggest route dispatches via handle and returns suggestion without key',
+        rOk.status === 200 && rOk.body.ok === true && rOk.body.suggestions[0]?.key === 'route-k' && rOk.body.suggestions[0]?.label === '路由起名结果'
+          && routeFetchCount === 1 && routeUserPayload?.members?.[0]?.description === '路由描述附带' && !JSON.stringify(rOk.body).includes('sk-route-test-secret'), JSON.stringify(rOk.body))
+      const savedCfgText = readFileSync(join(namingHome, 'plugin-console', 'tool-governance.json'), 'utf8')
+      check('API key never written into config file or response', !savedCfgText.includes('sk-route-test-secret'))
+
+      // 配置 shareDescriptions=false 而 body.shareDescriptions=true：仍不发描述（双开关同时开启才发）。
+      writeToolGovernanceConfig({ modelNaming: { shareDescriptions: false } }, { home: namingHome })
+      routeFetchCount = 0
+      routeUserPayload = null
+      const rNoDesc = makeRes()
+      await routeToolGovernanceGroupNameSuggest({}, rNoDesc, { body: { targets: [{ key: 'k2', members: ['tool_a'], descriptions: ['MUST_NOT_SEND_DESC'] }], shareDescriptions: true } })
+      check('route requires both config and body flags before sending descriptions',
+        rNoDesc.status === 200 && rNoDesc.body.ok === true && routeFetchCount === 1 && JSON.stringify(routeUserPayload).includes('tool_a') && !JSON.stringify(routeUserPayload).includes('MUST_NOT_SEND_DESC'), JSON.stringify(routeUserPayload))
+    } finally {
+      globalThis.fetch = prevFetch
+      if (prevKey === undefined) delete process.env.DEEPSEEK_API_KEY
+      else process.env.DEEPSEEK_API_KEY = prevKey
+      process.env.DSH_HOME = prevEnvHome
+    }
+  }
 } catch (error) {
   failed += 1
   console.log('FAIL 未捕获异常：' + String(error?.stack ?? error))

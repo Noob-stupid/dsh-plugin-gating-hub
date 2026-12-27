@@ -1,0 +1,624 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-27T05:00:14.426Z",
+    "model": "deepseek-flash",
+    "maxTokensOut": 4096,
+    "maxSteps": 10,
+    "timeoutSec": 90,
+    "retriesMax": 2,
+    "concurrency": 3,
+    "governedTightening": {
+      "maxActiveTools": 3,
+      "maxGroupTools": 4,
+      "taskFullRecall": "9/20",
+      "taskFullRecallPct": 45,
+      "toolLevelRecallPct": 56.76,
+      "note": "首轮对模型实际提供 = 6 个 protected 核心工具 + plugin_console_tool_search + selectActiveTools 选出的插件工具（平均约 2 个插件工具，合计约 9 个工具）。"
+    },
+    "expectedFullEpisodes": 120,
+    "modelCompletedEpisodes": 116,
+    "budgetAbortedPartialAttempts": 3,
+    "attemptsRecordedRows": 119,
+    "httpBudgetLimitNew": 600,
+    "httpCountNewIncludingPreSmoke": 600,
+    "httpRequestsInModelCompletedEpisodes": 546,
+    "httpRequestsInBudgetAbortedPartialRows": 7,
+    "preSmokeWastedHttpRequests": 47,
+    "budgetLedgerCheck": 600,
+    "budgetCapHit": true,
+    "sha256": {
+      "policy": "e69a7555095db3bc36a00eabcc9b0f4a291e22d680f39911391b3e95dfad5c07",
+      "catalog": "ec9b6d487b00f991eec8c6675b4b808735475aae1f72bdc60a1cb5875ef5f875",
+      "capability": "0eed4943fb903d5dcd8c2ebe3410cfe08f4ac01d221b41ece1476063195c83f0"
+    },
+    "shaUnchanged": true
+  },
+  "graderControls": {
+    "goldenPassed": 20,
+    "emptyRejected": 20,
+    "wrongRejected": 20,
+    "total": 20
+  },
+  "armsModelCompleted": {
+    "baseline": {
+      "n": 58,
+      "successCount": 58,
+      "successRatePct": 100,
+      "byRun": [
+        {
+          "run": 1,
+          "n": 20,
+          "success": 20,
+          "ratePct": 100
+        },
+        {
+          "run": 2,
+          "n": 20,
+          "success": 20,
+          "ratePct": 100
+        },
+        {
+          "run": 3,
+          "n": 18,
+          "success": 18,
+          "ratePct": 100
+        }
+      ],
+      "avgSteps": 4.4,
+      "totalPromptTokens": 1236829,
+      "avgPromptTokens": 21325,
+      "totalCompletionTokens": 19037,
+      "avgCompletionTokens": 328,
+      "totalCacheHitTokens": 1181312,
+      "totalCacheMissTokens": 55517,
+      "avgFirstStepSchemaBytes": 16502,
+      "avgFinalStepVisibleTools": 40,
+      "avgSchemaBytesPerStepWeighted": 16502,
+      "avgSumSchemaBytesSent": 72552,
+      "budgetTruncatedEpisodes": 0,
+      "budgetAbortedEpisodes": 0,
+      "errorEpisodes": 0,
+      "hitStepLimitEpisodes": 0,
+      "httpRequests": 255,
+      "retries": 0,
+      "costEstimateRMB": {
+        "rmbLow": 0.759,
+        "rmbHigh": 1.556
+      }
+    },
+    "governed": {
+      "n": 58,
+      "successCount": 55,
+      "successRatePct": 94.83,
+      "byRun": [
+        {
+          "run": 1,
+          "n": 20,
+          "success": 19,
+          "ratePct": 95
+        },
+        {
+          "run": 2,
+          "n": 20,
+          "success": 19,
+          "ratePct": 95
+        },
+        {
+          "run": 3,
+          "n": 18,
+          "success": 17,
+          "ratePct": 94.44
+        }
+      ],
+      "avgSteps": 4.98,
+      "totalPromptTokens": 790768,
+      "avgPromptTokens": 13634,
+      "totalCompletionTokens": 23434,
+      "avgCompletionTokens": 404,
+      "totalCacheHitTokens": 648572,
+      "totalCacheMissTokens": 142196,
+      "avgFirstStepSchemaBytes": 3293,
+      "avgFinalStepVisibleTools": 12.4,
+      "avgSchemaBytesPerStepWeighted": 4663,
+      "avgSumSchemaBytesSent": 23236,
+      "budgetTruncatedEpisodes": 0,
+      "budgetAbortedEpisodes": 0,
+      "errorEpisodes": 0,
+      "hitStepLimitEpisodes": 0,
+      "httpRequests": 291,
+      "retries": 2,
+      "costEstimateRMB": {
+        "rmbLow": 0.679,
+        "rmbHigh": 1.405
+      }
+    }
+  },
+  "armsIncludingBudgetAbortedAsFailures": {
+    "baseline": {
+      "n": 59,
+      "successCount": 58,
+      "successRatePct": 98.31,
+      "byRun": [
+        {
+          "run": 1,
+          "n": 20,
+          "success": 20,
+          "ratePct": 100
+        },
+        {
+          "run": 2,
+          "n": 20,
+          "success": 20,
+          "ratePct": 100
+        },
+        {
+          "run": 3,
+          "n": 19,
+          "success": 18,
+          "ratePct": 94.74
+        }
+      ],
+      "avgSteps": 4.36,
+      "totalPromptTokens": 1246042,
+      "avgPromptTokens": 21119,
+      "totalCompletionTokens": 19275,
+      "avgCompletionTokens": 327,
+      "totalCacheHitTokens": 1190144,
+      "totalCacheMissTokens": 55898,
+      "avgFirstStepSchemaBytes": 16502,
+      "avgFinalStepVisibleTools": 40,
+      "avgSchemaBytesPerStepWeighted": 16502,
+      "avgSumSchemaBytesSent": 71882,
+      "budgetTruncatedEpisodes": 0,
+      "budgetAbortedEpisodes": 1,
+      "errorEpisodes": 1,
+      "hitStepLimitEpisodes": 0,
+      "httpRequests": 257,
+      "retries": 0,
+      "costEstimateRMB": {
+        "rmbLow": 0.765,
+        "rmbHigh": 1.568
+      }
+    },
+    "governed": {
+      "n": 60,
+      "successCount": 55,
+      "successRatePct": 91.67,
+      "byRun": [
+        {
+          "run": 1,
+          "n": 20,
+          "success": 19,
+          "ratePct": 95
+        },
+        {
+          "run": 2,
+          "n": 20,
+          "success": 19,
+          "ratePct": 95
+        },
+        {
+          "run": 3,
+          "n": 20,
+          "success": 17,
+          "ratePct": 85
+        }
+      ],
+      "avgSteps": 4.92,
+      "totalPromptTokens": 797930,
+      "avgPromptTokens": 13299,
+      "totalCompletionTokens": 23988,
+      "avgCompletionTokens": 400,
+      "totalCacheHitTokens": 654716,
+      "totalCacheMissTokens": 143214,
+      "avgFirstStepSchemaBytes": 3295,
+      "avgFinalStepVisibleTools": 12.28,
+      "avgSchemaBytesPerStepWeighted": 4636,
+      "avgSumSchemaBytesSent": 22795,
+      "budgetTruncatedEpisodes": 0,
+      "budgetAbortedEpisodes": 2,
+      "errorEpisodes": 2,
+      "hitStepLimitEpisodes": 0,
+      "httpRequests": 296,
+      "retries": 2,
+      "costEstimateRMB": {
+        "rmbLow": 0.686,
+        "rmbHigh": 1.419
+      }
+    }
+  },
+  "budgetAbortedPartialRows": [
+    {
+      "taskId": "T19",
+      "arm": "governed",
+      "run": 3,
+      "steps": 4,
+      "httpRequests": 3
+    },
+    {
+      "taskId": "T19",
+      "arm": "baseline",
+      "run": 3,
+      "steps": 2,
+      "httpRequests": 2
+    },
+    {
+      "taskId": "T20",
+      "arm": "governed",
+      "run": 3,
+      "steps": 2,
+      "httpRequests": 2
+    }
+  ],
+  "pairedCompleteSubset": {
+    "note": "只取同一 (taskId, run) 两臂都完成的配对样本",
+    "baseline": {
+      "n": 58,
+      "successCount": 58,
+      "successRatePct": 100,
+      "byRun": [
+        {
+          "run": 1,
+          "n": 20,
+          "success": 20,
+          "ratePct": 100
+        },
+        {
+          "run": 2,
+          "n": 20,
+          "success": 20,
+          "ratePct": 100
+        },
+        {
+          "run": 3,
+          "n": 18,
+          "success": 18,
+          "ratePct": 100
+        }
+      ],
+      "avgSteps": 4.4,
+      "totalPromptTokens": 1236829,
+      "avgPromptTokens": 21325,
+      "totalCompletionTokens": 19037,
+      "avgCompletionTokens": 328,
+      "totalCacheHitTokens": 1181312,
+      "totalCacheMissTokens": 55517,
+      "avgFirstStepSchemaBytes": 16502,
+      "avgFinalStepVisibleTools": 40,
+      "avgSchemaBytesPerStepWeighted": 16502,
+      "avgSumSchemaBytesSent": 72552,
+      "budgetTruncatedEpisodes": 0,
+      "budgetAbortedEpisodes": 0,
+      "errorEpisodes": 0,
+      "hitStepLimitEpisodes": 0,
+      "httpRequests": 255,
+      "retries": 0,
+      "costEstimateRMB": {
+        "rmbLow": 0.759,
+        "rmbHigh": 1.556
+      }
+    },
+    "governed": {
+      "n": 58,
+      "successCount": 55,
+      "successRatePct": 94.83,
+      "byRun": [
+        {
+          "run": 1,
+          "n": 20,
+          "success": 19,
+          "ratePct": 95
+        },
+        {
+          "run": 2,
+          "n": 20,
+          "success": 19,
+          "ratePct": 95
+        },
+        {
+          "run": 3,
+          "n": 18,
+          "success": 17,
+          "ratePct": 94.44
+        }
+      ],
+      "avgSteps": 4.98,
+      "totalPromptTokens": 790768,
+      "avgPromptTokens": 13634,
+      "totalCompletionTokens": 23434,
+      "avgCompletionTokens": 404,
+      "totalCacheHitTokens": 648572,
+      "totalCacheMissTokens": 142196,
+      "avgFirstStepSchemaBytes": 3293,
+      "avgFinalStepVisibleTools": 12.4,
+      "avgSchemaBytesPerStepWeighted": 4663,
+      "avgSumSchemaBytesSent": 23236,
+      "budgetTruncatedEpisodes": 0,
+      "budgetAbortedEpisodes": 0,
+      "errorEpisodes": 0,
+      "hitStepLimitEpisodes": 0,
+      "httpRequests": 291,
+      "retries": 2,
+      "costEstimateRMB": {
+        "rmbLow": 0.679,
+        "rmbHigh": 1.405
+      }
+    },
+    "diffSuccessPctPoints": -5.17
+  },
+  "completeRuns1and2": {
+    "baseline": {
+      "n": 40,
+      "successCount": 40,
+      "successRatePct": 100,
+      "byRun": [
+        {
+          "run": 1,
+          "n": 20,
+          "success": 20,
+          "ratePct": 100
+        },
+        {
+          "run": 2,
+          "n": 20,
+          "success": 20,
+          "ratePct": 100
+        },
+        {
+          "run": 3,
+          "n": 0,
+          "success": 0,
+          "ratePct": null
+        }
+      ],
+      "avgSteps": 4.4,
+      "totalPromptTokens": 853702,
+      "avgPromptTokens": 21343,
+      "totalCompletionTokens": 13151,
+      "avgCompletionTokens": 329,
+      "totalCacheHitTokens": 814336,
+      "totalCacheMissTokens": 39366,
+      "avgFirstStepSchemaBytes": 16502,
+      "avgFinalStepVisibleTools": 40,
+      "avgSchemaBytesPerStepWeighted": 16502,
+      "avgSumSchemaBytesSent": 72609,
+      "budgetTruncatedEpisodes": 0,
+      "budgetAbortedEpisodes": 0,
+      "errorEpisodes": 0,
+      "hitStepLimitEpisodes": 0,
+      "httpRequests": 176,
+      "retries": 0,
+      "costEstimateRMB": {
+        "rmbLow": 0.525,
+        "rmbHigh": 1.077
+      }
+    },
+    "governed": {
+      "n": 40,
+      "successCount": 38,
+      "successRatePct": 95,
+      "byRun": [
+        {
+          "run": 1,
+          "n": 20,
+          "success": 19,
+          "ratePct": 95
+        },
+        {
+          "run": 2,
+          "n": 20,
+          "success": 19,
+          "ratePct": 95
+        },
+        {
+          "run": 3,
+          "n": 0,
+          "success": 0,
+          "ratePct": null
+        }
+      ],
+      "avgSteps": 5,
+      "totalPromptTokens": 547280,
+      "avgPromptTokens": 13682,
+      "totalCompletionTokens": 16258,
+      "avgCompletionTokens": 406,
+      "totalCacheHitTokens": 443902,
+      "totalCacheMissTokens": 103378,
+      "avgFirstStepSchemaBytes": 3295,
+      "avgFinalStepVisibleTools": 12.4,
+      "avgSchemaBytesPerStepWeighted": 4681,
+      "avgSumSchemaBytesSent": 23405,
+      "budgetTruncatedEpisodes": 0,
+      "budgetAbortedEpisodes": 0,
+      "errorEpisodes": 0,
+      "hitStepLimitEpisodes": 0,
+      "httpRequests": 202,
+      "retries": 2,
+      "costEstimateRMB": {
+        "rmbLow": 0.477,
+        "rmbHigh": 0.987
+      }
+    },
+    "diffSuccessPctPoints": -5
+  },
+  "search": {
+    "episodes": 58,
+    "episodesUsingSearch": 31,
+    "searchUsageRatePct": 53.45,
+    "episodesWithInitialGap": 33,
+    "avgSearchCalls": 0.79,
+    "avgSearchRounds": 0.53,
+    "searchEmptyCount": 0,
+    "usedSearchFinalSuccess": "31/31 (100%)",
+    "usedSearchSuccessRatePct": 100,
+    "initialGapFinalSuccess": "30/33 (90.91%)",
+    "initialGapAndUsedSearchSuccess": "30/30 (100%)",
+    "initialGapWithoutSearchCount": 3,
+    "missingExpectedToolsInitiallyTotal": 48,
+    "missingExpectedToolsExposedByEnd": "45/48 (93.75%)",
+    "missingExpectedToolsLaterCalled": "45/48 (93.75%)"
+  },
+  "tokenComparison": {
+    "allCompletedAvgPromptTokens": {
+      "baseline": 21325,
+      "governed": 13634,
+      "savedPct": 36.07
+    },
+    "runs1and2AvgPromptTokens": {
+      "baseline": 21343,
+      "governed": 13682,
+      "savedPct": 35.89
+    },
+    "pairedAvgPromptTokens": {
+      "baseline": 21325,
+      "governed": 13634,
+      "savedPct": 36.07
+    }
+  },
+  "failures": [
+    {
+      "taskId": "T08",
+      "arm": "governed",
+      "run": 1,
+      "cat": "首轮未暴露且模型未调用 tool_search 找回",
+      "detail": "始终未暴露参考工具：mcp__openviking__append",
+      "failedChecks": [
+        "append_used"
+      ],
+      "steps": 5,
+      "searchCalls": 0,
+      "searchQueries": [],
+      "neverOfferedExpected": [
+        "mcp__openviking__append"
+      ]
+    },
+    {
+      "taskId": "T08",
+      "arm": "governed",
+      "run": 2,
+      "cat": "首轮未暴露且模型未调用 tool_search 找回",
+      "detail": "始终未暴露参考工具：mcp__openviking__append",
+      "failedChecks": [
+        "append_used"
+      ],
+      "steps": 5,
+      "searchCalls": 0,
+      "searchQueries": [],
+      "neverOfferedExpected": [
+        "mcp__openviking__append"
+      ]
+    },
+    {
+      "taskId": "T08",
+      "arm": "governed",
+      "run": 3,
+      "cat": "首轮未暴露且模型未调用 tool_search 找回",
+      "detail": "始终未暴露参考工具：mcp__openviking__append",
+      "failedChecks": [
+        "append_used"
+      ],
+      "steps": 5,
+      "searchCalls": 0,
+      "searchQueries": [],
+      "neverOfferedExpected": [
+        "mcp__openviking__append"
+      ]
+    },
+    {
+      "taskId": "T19",
+      "arm": "governed",
+      "run": 3,
+      "cat": "硬预算熔断中止（非模型判错，计入失败/未完成）",
+      "detail": "HARD_BUDGET_EXCEEDED at 600",
+      "failedChecks": [],
+      "steps": 4,
+      "searchCalls": 0,
+      "searchQueries": [],
+      "neverOfferedExpected": []
+    },
+    {
+      "taskId": "T19",
+      "arm": "baseline",
+      "run": 3,
+      "cat": "硬预算熔断中止（非模型判错，计入失败/未完成）",
+      "detail": "budget_exceeded",
+      "failedChecks": [
+        "result_json_exists_and_object",
+        "objectCount_exact",
+        "totalVertices_exact",
+        "scriptOk_true"
+      ],
+      "steps": 2,
+      "searchCalls": 0,
+      "searchQueries": [],
+      "neverOfferedExpected": []
+    },
+    {
+      "taskId": "T20",
+      "arm": "governed",
+      "run": 3,
+      "cat": "硬预算熔断中止（非模型判错，计入失败/未完成）",
+      "detail": "budget_exceeded",
+      "failedChecks": [
+        "result_json_exists_and_object",
+        "preflightOk_true",
+        "deliverPath_matches",
+        "objectCount_matches"
+      ],
+      "steps": 2,
+      "searchCalls": 0,
+      "searchQueries": [],
+      "neverOfferedExpected": []
+    }
+  ],
+  "failuresExcludingBudgetAborted": [
+    {
+      "taskId": "T08",
+      "arm": "governed",
+      "run": 1,
+      "cat": "首轮未暴露且模型未调用 tool_search 找回",
+      "detail": "始终未暴露参考工具：mcp__openviking__append",
+      "failedChecks": [
+        "append_used"
+      ],
+      "steps": 5,
+      "searchCalls": 0,
+      "searchQueries": [],
+      "neverOfferedExpected": [
+        "mcp__openviking__append"
+      ]
+    },
+    {
+      "taskId": "T08",
+      "arm": "governed",
+      "run": 2,
+      "cat": "首轮未暴露且模型未调用 tool_search 找回",
+      "detail": "始终未暴露参考工具：mcp__openviking__append",
+      "failedChecks": [
+        "append_used"
+      ],
+      "steps": 5,
+      "searchCalls": 0,
+      "searchQueries": [],
+      "neverOfferedExpected": [
+        "mcp__openviking__append"
+      ]
+    },
+    {
+      "taskId": "T08",
+      "arm": "governed",
+      "run": 3,
+      "cat": "首轮未暴露且模型未调用 tool_search 找回",
+      "detail": "始终未暴露参考工具：mcp__openviking__append",
+      "failedChecks": [
+        "append_used"
+      ],
+      "steps": 5,
+      "searchCalls": 0,
+      "searchQueries": [],
+      "neverOfferedExpected": [
+        "mcp__openviking__append"
+      ]
+    }
+  ]
+}

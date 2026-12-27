@@ -21,7 +21,7 @@ import { createTelemetry } from './telemetry.js'
 import { buildToolGovernanceState } from './state.js'
 import { findTodoSuggestion, governanceTodoNoticeText, seedTodos, taskContext } from './todo-link.js'
 import { currentFrameworkVersion } from '../domain/framework.js'
-import { readSessionModes, rememberSessionMode, rememberedLegacy } from './session-modes.js'
+import { readSessionModes, rememberSessionMode, rememberedLegacy, resolveAttachPolicy } from './session-modes.js'
 import { attachSemanticBridge, detachSemanticBridge, publishSemanticSelection } from './semantic-bridge.js'
 
 export { TOOL_GOVERN_ACTIVATE, TOOL_GOVERN_SEARCH }
@@ -57,7 +57,7 @@ function reconcileAgents(runtime) {
   if (runtime === null || runtime === undefined || runtime.agents === undefined) return
   for (const agent of listAgents(runtime.agents)) {
     if (typeof agent?.id !== 'string' || runtime.agentStates.has(agent.id)) continue
-    attachAgent(runtime, agent, { legacy: false })
+    attachAgent(runtime, agent)
   }
 }
 
@@ -92,13 +92,13 @@ function ensureScopedAgent(runtime, agent) {
   }
   return runtime.agentStates.get(agent.id)
 }
-
 function attachAgent(runtime, agent, options = {}) {
   if (runtime.agentStates.has(agent.id)) return
+  const policy = resolveAttachPolicy(runtime, agent, options)
   const state = {
     runtime,
     agent,
-    legacy: options.legacy === true,
+    legacy: policy.legacy,
     available: new Map(),
     scopedTools: null,
     restrictionDispose: null,
@@ -121,7 +121,7 @@ function attachAgent(runtime, agent, options = {}) {
     semanticsEnabled: rolloutEnabled(agent.id, runtime.config.capabilitySemantics?.rolloutPercent ?? 100),
   }
   runtime.agentStates.set(agent.id, state)
-  rememberSessionMode(runtime.frameworkVersion ?? null, agent.id, state.legacy === true)
+  rememberSessionMode(runtime.frameworkVersion ?? null, agent.id, state.legacy === true, { persist: policy.persist })
   seedTodos(runtime, agent?.session)
   if (typeof agent?.ctx?.inject === 'function') {
     try {
@@ -518,7 +518,7 @@ function updateToolGovernanceConfig(ctx, patch = {}) {
     resetRollout(activeRuntime)
     // 重新开启不重新注册工具：只有 composites 配置真的变了才同步注册。
     if (compositesChanged) syncCompositeTools(activeRuntime)
-    refreshAll(activeRuntime)
+    refreshAll(activeRuntime); refreshCapabilitySemantics(activeRuntime) // 组配置变了但目录未变时也立即重建分组
   }
   if (activeRuntime !== null) activeRuntime.configWarnings = written.warnings ?? []
   appendToolGovernanceAudit({ action: 'config', enabled: written.config.enabled, maxActiveTools: written.config.maxActiveTools })

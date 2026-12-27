@@ -9,7 +9,7 @@ on:
         required: false
         default: latest
       dry_run:
-        description: 只打包校验，不发布
+        description: dry-run 发布预检（校验 NPM_TOKEN 权限，不真正发布）
         required: false
         default: false
 
@@ -32,8 +32,16 @@ jobs:
           node-version: '24'
           registry-url: https://registry.npmjs.org
       - name: tag gate — core only, vX.Y.Z equals packages/core/package.json
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          case "$GITHUB_REF" in refs/tags/v*) ;; *) echo "use a vX.Y.Z tag"; exit 1;; esac
+          case "$GITHUB_REF" in refs/tags/v*) ;; *)
+            if [ "$DRY_RUN" = "true" ] && [ "${GITHUB_REF#refs/tags/}" = "$GITHUB_REF" ]; then
+              echo "dry_run mode: non-tag ref $GITHUB_REF; skipping tag version check"
+              exit 0
+            fi
+            echo "use a vX.Y.Z tag"; exit 1
+            ;; esac
           PKG=$(node -p "require('./package.json').version")
           TAGVER="${GITHUB_REF#refs/tags/v}"
           echo "tag v$TAGVER / package $PKG"
@@ -60,9 +68,13 @@ jobs:
         run: npm publish --access public --registry=https://registry.npmjs.org/ --tag "${{ inputs.dist_tag }}"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: pack dry-run
+      - name: publish dry-run (NPM_TOKEN preflight, no publish)
         if: ${{ inputs.dry_run == 'true' }}
-        run: npm pack --dry-run
+        run: |
+          echo "dry_run mode: running a dry-run publish to check NPM_TOKEN auth and permission; nothing will be published."
+          npm publish --dry-run --access public --registry=https://registry.npmjs.org/
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: verify npm dist-tag (report only)
         if: ${{ inputs.dry_run != 'true' }}
         run: npm view @noob-stupid/dsh-plugin-console dist-tags

@@ -246,6 +246,8 @@ Requires: DSH ≥ 0.1.0-rc.6 (web profile, with `dsh-client-modules` / `dsh-host
 ## Features
 
 ### Tool governance [tool govern]
+> Since 0.5.135, Tool Governance has been split into the optional official extension `@noob-stupid/dsh-plugin-tool-govern` and is no longer enabled by default with core.
+> Install it from **Feature pack → + Add / manage**; the descriptions below apply once that extension is installed.
 
 - Adds a **`[tool govern]`** switch to the **Feature pack** menu, enabled by default;
 - Dynamically limits model-visible tools to the current task to reduce Schema/context bloat;

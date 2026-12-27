@@ -90,3 +90,18 @@ See the [branch checklist](roadmap-progress-20261213.zh.md) for validation scope
 ---
 
 *The Chinese version is [roadmap.zh.md](roadmap.zh.md).*
+
+---
+
+## Status supplement — 2026-12-27
+
+Baseline: core **0.5.136** / govern **0.1.1**. Full Chinese status and boundaries:
+[backlog-status-20261227.zh.md](backlog-status-20261227.zh.md). Items completed after 0.5.124 that the older tables above did not update:
+
+- **Session-switch reload**: since 0.5.128 the panel binds to the official `uiSession.current` and subscribes to session switches to re-fetch state (`packages/govern/lib/client.js`).
+- **Full-size estimate display**: the Schema card now shows the estimated full-catalog size and reduction (e.g. `usage.fullBytes` in `packages/govern/lib/client.js`), not just one byte count.
+- **Optional Tool Governance split (0.5.135)**: governance moved out of core into the optional official extension `@noob-stupid/dsh-plugin-tool-govern`, installed from **Feature pack → + Add / manage**.
+- **2026-12-16 audit data-safety/protection fixes**: corrupt `tool-governance.json` refuses overwrite, `capabilitySemantics`/`semanticBridge` deep-merge, `compat-pending` malformed-shape guards, central `null` JSON body normalization (plus `applyExposure` hot-path isolation).
+- **DSH 0.3 API adaptation (0.5.128)**: uses `getAll()`, `names(agent).known`, and conditional `include()` registration, with settings under `settings.section`.
+- **Compatibility range and 0.3 warning fix (0.5.136 / govern 0.1.1)**: `engines.dsh` is now `>=0.1.5-rc.2 <0.4.0-0`, and the supported-web pattern accepts 0.3.x so 0.3.0-rc.1 no longer gets a stale warning.
+- **Scope note**: apart from the completed supplements above, all other **P0/P1** items (real-task full Agent E2E, multi-model verification, ≥200 real traces / LTR, online core-row write, full sub-agent governance) still follow the unfinished items in the body above and the linked status document.

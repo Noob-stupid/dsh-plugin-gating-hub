@@ -91,3 +91,16 @@
 ---
 
 *英文版见 [ROADMAP.md](ROADMAP.md)。*
+---
+
+## 7. 增量进展补充（2026-12-27）
+
+基线：core **0.5.136** / govern **0.1.1**。完整待办真相与边界见 [backlog-status-20261227.zh.md](backlog-status-20261227.zh.md)。以下为 0.5.124 之后已完成、但正文旧表/清单未更新的要点：
+
+- **会话切换重载**：0.5.128 起绑定官方 `uiSession.current` 并订阅会话切换自动重新拉取治理状态（`packages/govern/lib/client.js`）；
+- **全量估算显示**：Schema 卡片显示“全量估算字节数 / 节省比例”（如 `packages/govern/lib/client.js` 的 `usage.fullBytes`），不再只给单一字节数；
+- **可选 tool govern 拆分（0.5.135）**：工具治理拆为可选官方扩展 `@noob-stupid/dsh-plugin-tool-govern`，从「功能包 → ＋ 添加 / 管理」按需安装；
+- **12-16 审计数据安全/防护修复**：坏 `tool-governance.json` 拒写、`capabilitySemantics`/`semanticBridge` 深合并、`compat-pending` 坏结构防护、JSON `null` body 中央归一（另含 `applyExposure` 热路径隔离）；
+- **0.3 API 适配（0.5.128）**：改用 `getAll()`、`names(agent).known` 与条件 `include()` 注册，设置入口迁至 `settings.section`；
+- **engines 范围与 0.3 警告修复（0.5.136 / govern 0.1.1）**：`engines.dsh` 修正为 `>=0.1.5-rc.2 <0.4.0-0`，`SUPPORTED_WEB_APP_PATTERN` 覆盖 0.3.x，0.3.0-rc.1 不再误报不受支持；
+- **口径说明**：除上述已完成补充项外，其余 **P0/P1** 未完成项仍以正文未完成项及上方链接的待办状态文档为准，不因本节追加而视为完成。

@@ -10,12 +10,16 @@ import {
   routeToolGovernanceTodos,
   routeToolGovernanceSessionMode,
   routeToolGovernanceGroupImport,
+  routeToolGovernanceGroupExport,
+  routeToolGovernanceGroupRecheck,
   routeToolGovernanceGroupAdopt,
   routeToolGovernanceGroupRename,
   routeToolGovernanceGroupDelete,
   routeToolGovernanceEvaluationRun,
   routeToolGovernanceSchemaPreview,
 } from './tool-governance.js'
+import { routeToolGovernanceGroupNameSuggest } from './group-name-suggest.js'
+import { routeToolGovernanceArtifactRead, routeToolGovernanceArtifactsList } from './artifacts.js'
 
 // WebServer 先匹配精确路径，再取最长的整段前缀；不占用控制台其他接口。
 export const ROUTE_PREFIX = '/plugin-console/tool-governance'
@@ -34,11 +38,16 @@ const ROUTES = [
   { methods: ['POST'], path: `${ROUTE_PREFIX}/todos`, handler: routeToolGovernanceTodos },
   { methods: ['POST'], path: `${ROUTE_PREFIX}/session-mode`, handler: routeToolGovernanceSessionMode },
   { methods: ['POST'], path: `${ROUTE_PREFIX}/group-import`, handler: routeToolGovernanceGroupImport },
+  { methods: ['POST'], path: `${ROUTE_PREFIX}/group-export`, handler: routeToolGovernanceGroupExport },
+  { methods: ['POST'], path: `${ROUTE_PREFIX}/group-recheck`, handler: routeToolGovernanceGroupRecheck },
   { methods: ['POST'], path: `${ROUTE_PREFIX}/group-adopt`, handler: routeToolGovernanceGroupAdopt },
   { methods: ['POST'], path: `${ROUTE_PREFIX}/group-rename`, handler: routeToolGovernanceGroupRename },
   { methods: ['POST'], path: `${ROUTE_PREFIX}/group-delete`, handler: routeToolGovernanceGroupDelete },
   { methods: ['POST'], path: `${ROUTE_PREFIX}/evaluation`, handler: routeToolGovernanceEvaluationRun },
   { methods: ['POST'], path: `${ROUTE_PREFIX}/schema-preview`, handler: routeToolGovernanceSchemaPreview },
+  { methods: ['POST'], path: `${ROUTE_PREFIX}/group-name-suggest`, handler: routeToolGovernanceGroupNameSuggest },
+  { methods: ['POST'], path: `${ROUTE_PREFIX}/artifacts-list`, handler: routeToolGovernanceArtifactsList },
+  { methods: ['POST'], path: `${ROUTE_PREFIX}/artifact-read`, handler: routeToolGovernanceArtifactRead },
 ]
 
 function normalizeRequestBody(value) {

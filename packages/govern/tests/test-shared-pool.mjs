@@ -238,3 +238,67 @@ import { clusterTraces, projectCountsForTools } from '../lib/server/agent/projec
   assert.equal(clusterTraces([['mail', 'search'], ['calendar', 'search'], ['z'], ['w']]).clusters.length, 4)
   console.log('PASS bounded telemetry and private session fingerprints')
 }
+
+{
+  // ⑩ projectKey 盐持久化：同一 DSH_HOME 下两次独立 Node 进程得到同一 projectKey，且不泄露路径。
+  const { spawnSync } = await import('node:child_process')
+  const fs = await import('node:fs')
+  const os = await import('node:os')
+  const path = await import('node:path')
+  const saltHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-project-salt-'))
+  const saltDir = path.join(saltHome, 'plugin-console', 'project-salt')
+  const telemetryUrl = new URL('../lib/server/agent/telemetry.js', import.meta.url).href
+  const runOnce = (homeEnv, cwdPath, otherPath) => {
+    const script = [
+      'const { createTelemetry } = await import(' + JSON.stringify(telemetryUrl) + ')',
+      'const t = createTelemetry({ maxEvents: 10 })',
+      'const key1 = t.finish({ agent: { session: { header: { cwd: ' + JSON.stringify(cwdPath) + ' } } }, callId: "a" }, {}).projectKey',
+      'const key2 = t.finish({ agent: { session: { header: { cwd: ' + JSON.stringify(otherPath) + ' } } }, callId: "b" }, {}).projectKey',
+      'process.stdout.write(JSON.stringify({ key1, key2 }))',
+    ].join('\n')
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+      env: { ...process.env, DSH_HOME: homeEnv }, encoding: 'utf8', timeout: 20000,
+    })
+    assert.equal(r.status, 0, 'telemetry subprocess failed: ' + r.stderr)
+    return JSON.parse(r.stdout)
+  }
+  try {
+    const projA = path.resolve('D:/projects/private-alpha-workspace')
+    const projB = path.resolve('D:/projects/private-beta-workspace')
+    const first = runOnce(saltHome, projA, projB)
+    const second = runOnce(saltHome, projA, projB)
+    assert.ok(first.key1 && /^[0-9a-f]{64}$/u.test(first.key1), 'projectKey is sha256 hex')
+    assert.equal(first.key1, second.key1, 'same project cwd across two fresh processes produces identical projectKey')
+    assert.equal(first.key2, second.key2, 'second project also stable across restarts')
+    assert.notEqual(first.key1, first.key2, 'different project cwds still differ')
+    const saltText = fs.readFileSync(saltDir, 'utf8').trim()
+    assert.match(saltText, /^[0-9a-f]{64}$/u, 'salt file persisted as 32-byte hex')
+    assert.ok(!saltText.includes('private-alpha') && !first.key1.includes('alpha'), 'no plaintext path in salt or key')
+
+    // 盐路径被目录占用（读取失败）时退回内存盐，绝不抛错阻塞。
+    const badHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-project-salt-bad-'))
+    fs.mkdirSync(path.join(badHome, 'plugin-console', 'project-salt'), { recursive: true })
+    const fallback = runOnce(badHome, projA, projB)
+    assert.ok(fallback.key1 && /^[0-9a-f]{64}$/u.test(fallback.key1), 'fallback in-memory salt still yields projectKey')
+    fs.rmSync(badHome, { recursive: true, force: true })
+    console.log('PASS projectKey salt persists across processes without leaking paths')
+  } finally {
+    fs.rmSync(saltHome, { recursive: true, force: true })
+  }
+}
+
+{
+  // ⑪ inactiveCalls 不把治理自身的搜索/激活/规划工具算作「已知未激活」用户工具。
+  const { createTelemetry } = await import('../lib/server/agent/telemetry.js')
+  const t = createTelemetry({ maxEvents: 50 })
+  for (const tool of ['plugin_console_tool_search', 'plugin_console_tool_activate', 'plugin_console_auto_plan']) {
+    t.record({ kind: 'selection', tool, known: true, active: false })
+  }
+  t.record({ kind: 'selection', tool: 'user_real_tool', known: true, active: false })
+  t.record({ kind: 'selection', tool: 'user_real_tool', known: true, active: true })
+  t.record({ kind: 'selection', tool: 'not_in_catalog_tool', known: false, active: false })
+  const s = t.summary()
+  assert.equal(s.inactiveCalls, 1, 'only user_real_tool is an inactive known call: ' + JSON.stringify(s))
+  assert.equal(s.unknownCalls, 1, 'unknownCalls behavior unchanged')
+  console.log('PASS inactiveCalls excludes governance self tools')
+}

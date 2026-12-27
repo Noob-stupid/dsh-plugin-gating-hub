@@ -1,7 +1,36 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { isAbsolute, normalize } from 'node:path'
-import { appendFileSync, existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { dshHome } from '../infra/paths.js'
+
+const NON_USER_ACTIVE_TOOLS = new Set(['plugin_console_tool_search', 'plugin_console_tool_activate', 'plugin_console_auto_plan'])
+const SALT_RE = /^[0-9a-f]{32,128}$/iu
+
+// 项目指纹盐持久化在 DSH_HOME/plugin-console/project-salt：跨重启同一项目簇一致，且不落明文路径。
+function loadProjectSalt(home = dshHome()) {
+  const fallback = () => randomBytes(32).toString('hex')
+  try {
+    const dir = join(home, 'plugin-console')
+    const file = join(dir, 'project-salt')
+    if (existsSync(file)) {
+      const existing = readFileSync(file, 'utf8').trim()
+      if (SALT_RE.test(existing)) return existing
+    }
+    const next = randomBytes(32).toString('hex')
+    mkdirSync(dir, { recursive: true })
+    const tmp = `${file}.tmp-${process.pid}-${Date.now()}`
+    try {
+      writeFileSync(tmp, next, { encoding: 'utf8', mode: 0o600 })
+      renameSync(tmp, file)
+    } catch {
+      try { rmSync(tmp, { force: true }) } catch {}
+    }
+    try { chmodSync(file, 0o600) } catch {}
+    const reread = existsSync(file) ? readFileSync(file, 'utf8').trim() : ''
+    return SALT_RE.test(reread) ? reread : next
+  } catch { return fallback() }
+}
 
 function emptyTelemetrySummary() {
   return {
@@ -25,12 +54,13 @@ function createTelemetry({ maxEvents = 500, file = null, maxFileBytes = 1024 * 1
   function beginTask(agent, mode) {
     if (agent && typeof agent === 'object') episodes.set(agent, { episodeId: randomUUID(), mode })
   }
-  const salt = randomBytes(32)
-  // 只在本进程内关联相同工作区，不记录路径，也不将指纹写入日志。
+  let salt = null
+  // 跨重启关联同一工作区，不记录路径；盐文件不可读时才退回本次进程内存随机盐。
   function projectKey(agent) {
     try {
       const cwd = agent?.session?.header?.cwd
       if (typeof cwd !== 'string' || !isAbsolute(cwd)) return null
+      if (salt === null) salt = loadProjectSalt()
       const dir = normalize(cwd).replace(/[\\/]$/u, '')
       return createHmac('sha256', salt).update(process.platform === 'win32' ? dir.toLowerCase() : dir).digest('hex')
     } catch { return null }
@@ -129,7 +159,7 @@ function createTelemetry({ maxEvents = 500, file = null, maxFileBytes = 1024 * 1
       totalEvents: events.length,
       toolCalls: calls.length,
       unknownCalls: calls.filter((event) => !event.known).length,
-      inactiveCalls: calls.filter((event) => event.known && !event.active).length,
+      inactiveCalls: calls.filter((event) => event.known && !event.active && !NON_USER_ACTIVE_TOOLS.has(event.tool)).length,
       failedCalls: errors.length,
       avgDurationMs: durations.length === 0 ? null : Math.round(durations.reduce((sum, value) => sum + value, 0) / durations.length),
       lastSchemaBytes: [...events].reverse().find((event) => event.kind === 'exposure')?.schemaBytes ?? null,

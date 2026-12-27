@@ -1,5 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { createCompositeTool, parametersOf, resolveValue, syncCompositeTools, validateArgs } from '../lib/server/agent/composite.js'
+import { mkdtempSync as _mkdtempTop } from 'node:fs'
+import { tmpdir as _tmpdirTop } from 'node:os'
+import { join as _joinTop } from 'node:path'
+process.env.DSH_HOME = _mkdtempTop(_joinTop(_tmpdirTop(), 'dsh-composite-test-home-'))
 
 let passed = 0
 const check = (name, fn) => {
@@ -533,6 +537,150 @@ await checkAsync('⑲ late success after cancellation is not accepted as an arti
   assert.equal(lateSideEffect, true)
   assert.equal(result.results[1].isError, true)
   assert.equal('artifacts' in result.results[1], false)
+})
+
+
+await checkAsync('artifact snapshots: metadata-only list, non-destructive read, size/sensitive/TTL/path guards', async () => {
+  const fs = await import('node:fs')
+  const path = await import('node:path')
+  const os = await import('node:os')
+  const { publishArtifacts, listArtifacts, readArtifact } = await import('../lib/server/agent/artifact-store.js')
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-artifact-store-'))
+  const dir = path.join(home, 'plugin-console', 'artifacts')
+  try {
+    const secretMarker = 'PRIVATE_SNAPSHOT_VALUE_9f3a'
+    const many = Array.from({ length: 35 }, (_, i) => ({
+      step: 's' + i, field: i === 0 ? 'body' : 'out',
+      value: i === 0 ? secretMarker + ' hello world' : { title: 'JSON_DOC_' + i, idx: i },
+    }))
+    const res1 = publishArtifacts({ home, from: 'session-a', composite: 'plugin_console_demo', fields: many })
+    assert.equal(res1.published, 30)
+    assert.equal(res1.skipped, 5, 'items beyond 30 per publish are skipped: ' + JSON.stringify(res1))
+    const items = listArtifacts({ home, limit: 50 })
+    assert.equal(items.length, 30)
+    const listedText = JSON.stringify(items)
+    assert.ok(!listedText.includes(secretMarker), 'list must never include artifact values')
+    assert.ok(!listedText.includes('JSON_DOC_'), 'list never leaks JSON payloads')
+    for (const item of items) {
+      for (const k of ['id', 'from', 'composite', 'step', 'field', 'bytes', 'sha256', 'createdAt', 'expiresAt']) assert.ok(k in item, 'meta key ' + k)
+      assert.equal('value' in item, false)
+      assert.match(item.sha256, /^[0-9a-f]{64}$/u)
+    }
+
+    const resBad = publishArtifacts({ home, from: 'session-a', composite: 'plugin_console_demo', fields: [
+      { step: 's1', field: 'secret', value: { sensitive: true, token: 'NEVER_EXPORT_ME' } },
+      { step: 's1', field: 'huge', value: 'x'.repeat(256 * 1024 + 1) },
+      { step: 's1', field: 'hugeJson', value: { data: 'y'.repeat(256 * 1024 + 1) } },
+      { step: '../escape', field: 'bad', value: 'nope' },
+    ] })
+    assert.deepEqual(resBad, { published: 0, skipped: 4 })
+    assert.equal(listArtifacts({ home }).length, 30)
+
+    const target = items.find((i) => i.field === 'body')
+    const first = readArtifact({ home, id: target.id })
+    const second = readArtifact({ home, id: target.id })
+    assert.equal(first.ok, true)
+    assert.equal(second.ok, true)
+    assert.deepEqual(first.item, second.item)
+    assert.ok(first.item.value.includes(secretMarker))
+    assert.ok(fs.readdirSync(dir).some((n) => n.startsWith(target.id)), 'file still exists after two reads (non-destructive)')
+
+    for (const badId of ['../secret', '..%2f', 'a/b', '..', 'short', 'zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz']) {
+      const r = readArtifact({ home, id: badId })
+      assert.equal(r.ok, false, 'rejected traversal/invalid id: ' + badId)
+    }
+    assert.equal(readArtifact({ home, id: '00000000-0000-0000-0000-000000000000' }).ok, false)
+
+    const targetFile = path.join(dir, target.id + '.json')
+    const tampered = JSON.parse(fs.readFileSync(targetFile, 'utf8'))
+    tampered.value = 'tampered-payload'
+    fs.writeFileSync(targetFile, JSON.stringify(tampered), 'utf8')
+    assert.equal(readArtifact({ home, id: target.id }).ok, false)
+
+    const ttlHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-artifact-ttl-'))
+    publishArtifacts({ home: ttlHome, from: 'a', composite: 'c', fields: [{ step: 's', field: 'f', value: 'ttl-value' }] })
+    const ttlDir = path.join(ttlHome, 'plugin-console', 'artifacts')
+    const ttlFile = path.join(ttlDir, fs.readdirSync(ttlDir)[0])
+    const oldDate = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000)
+    fs.utimesSync(ttlFile, oldDate, oldDate)
+    assert.equal(listArtifacts({ home: ttlHome }).length, 0)
+    assert.equal(fs.existsSync(ttlFile), false)
+    fs.rmSync(ttlHome, { recursive: true, force: true })
+
+    const capHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-artifact-cap-'))
+    const capDir = path.join(capHome, 'plugin-console', 'artifacts')
+    fs.mkdirSync(capDir, { recursive: true })
+    const now = Date.now()
+    for (let i = 0; i < 505; i += 1) {
+      const id = '00000000-0000-4000-8000-' + String(i).padStart(12, '0')
+      fs.writeFileSync(path.join(capDir, id + '.json'), JSON.stringify({ id, from: 'a', composite: 'c', step: 's', field: 'f', bytes: 1, sha256: '0'.repeat(64), createdAt: now - (600 - i) * 1000, expiresAt: now + 100000, value: i }), 'utf8')
+    }
+    publishArtifacts({ home: capHome, from: 'a', composite: 'c', fields: [{ step: 's', field: 'trigger', value: 'ok' }] })
+    const remaining = fs.readdirSync(capDir).filter((n) => n.endsWith('.json')).length
+    assert.ok(remaining <= 500, 'artifact file count capped at 500, got ' + remaining)
+    fs.rmSync(capHome, { recursive: true, force: true })
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+await checkAsync('composite DAG publishes non-sensitive snapshots and artifact routes enforce read-only contract', async () => {
+  const fs = await import('node:fs')
+  const path = await import('node:path')
+  const os = await import('node:os')
+  const { listArtifacts } = await import('../lib/server/agent/artifact-store.js')
+  const { routeToolGovernanceArtifactsList, routeToolGovernanceArtifactRead } = await import('../lib/server/routes/artifacts.js')
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-artifact-dag-'))
+  const prevHome = process.env.DSH_HOME
+  process.env.DSH_HOME = home
+  const callRes = () => ({ status: null, body: null, writeHead(code) { this.status = code }, end(text) { this.body = JSON.parse(text) } })
+  try {
+    const runtime = makeRuntime()
+    runtime.artifactHome = home
+    runtime.tools.register({
+      name: 'produce_sources',
+      execute: async () => ({ isError: false, value: { answer: 'VALUE_ONLY_XYZ' }, content: [{ type: 'text', text: 'TEXT_ART_XYZ' }] }),
+    })
+    const def = {
+      name: 'plugin_console_artifact_dag', description: 'artifact snapshot test', mode: 'dag', inputs: {},
+      steps: [{ id: 'one', tool: 'produce_sources', args: {}, requires: [], produces: { val: 'value', txt: 'text', raw: 'result', body: 'content' } }],
+    }
+    const tool = createCompositeTool(runtime, def)
+    const out = await tool.execute({}, exec())
+    assert.equal(out.ok, true, JSON.stringify(out))
+    const items = listArtifacts({ home })
+    assert.deepEqual(items.map((i) => i.field).sort(), ['txt', 'val'], 'only text/value published, result & content excluded')
+
+    const rList = callRes()
+    await routeToolGovernanceArtifactsList({}, rList, { body: {} })
+    assert.equal(rList.status, 200)
+    assert.equal(rList.body.ok, true)
+    assert.equal(rList.body.items.length, 2)
+    assert.ok(!JSON.stringify(rList.body.items).includes('VALUE_ONLY_XYZ'))
+
+    const rRead = callRes()
+    await routeToolGovernanceArtifactRead({}, rRead, { body: { id: items[0].id } })
+    assert.equal(rRead.status, 200)
+    assert.equal(rRead.body.ok, true)
+    assert.ok(rRead.body.item.value !== undefined)
+
+    const rBad = callRes()
+    await routeToolGovernanceArtifactRead({}, rBad, { body: { id: '../../etc/passwd' } })
+    assert.equal(rBad.status, 400)
+    assert.equal(rBad.body.ok, false)
+
+    const rMissing = callRes()
+    await routeToolGovernanceArtifactRead({}, rMissing, { body: { id: '11111111-1111-4111-8111-111111111111' } })
+    assert.equal(rMissing.status, 200)
+    assert.equal(rMissing.body.ok, false)
+
+    // Child composite executions (exec.parent set) never publish snapshots.
+    await tool.execute({}, { ...exec(), parent: Symbol('parent-call'), token: Symbol('child-token') })
+    assert.equal(listArtifacts({ home }).length, 2)
+  } finally {
+    process.env.DSH_HOME = prevHome
+    fs.rmSync(home, { recursive: true, force: true })
+  }
 })
 
 console.log(`\n${passed} passed`)

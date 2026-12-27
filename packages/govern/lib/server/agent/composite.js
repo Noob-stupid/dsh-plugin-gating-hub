@@ -1,4 +1,5 @@
 import { offerHandoff } from './handoff.js'
+import { collectPublishableFields, publishArtifacts } from './artifact-store.js'
 
 const ARTIFACT_SOURCES = new Set(['value', 'content', 'text', 'json', 'result'])
 const MAX_ARTIFACT_BYTES = 1_000_000
@@ -395,6 +396,8 @@ async function runDag(runtime, definition, args, exec) {
   if (!exec.signal?.aborted && !exec.parent) {
     try { offerHandoff(exec.agent?.id, definition, artifactState.values) }
     catch (error) { runtime.lastError = 'Handoff failed: ' + error.message }
+    try { publishArtifacts({ home: runtime.artifactHome, from: exec.agent?.id ?? null, composite: definition.name, fields: collectPublishableFields(definition, artifactState.values) }) }
+    catch (error) { runtime.lastError = 'Artifact snapshot failed: ' + String(error?.message ?? error).slice(0, 200) }
   }
   return { ok: true, completedSteps: results.length, totalSteps: definition.steps.length, results }
 }

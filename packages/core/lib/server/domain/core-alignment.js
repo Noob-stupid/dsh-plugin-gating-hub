@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, sep } from 'node:path'
 import { lockVersionText, planLockImporterEntry } from './lock-importer.js'
 import { parseSemverText } from '../infra/semver.js'
 
+const CORE_PACKAGE_NAME_RE = /^@deepseek-ai\/dsh-[a-z0-9][a-z0-9-]*$/u
 const manifest = 'package.json'
 const lock = 'pnpm-lock.yaml'
 const patch = 'cordis.patch.yml'
@@ -16,7 +17,7 @@ function within(root, dir) {
 }
 
 function snapshot({ profile, framework, name }) {
-  if (!/^@deepseek-ai\/dsh-[a-z0-9][a-z0-9-]*$/u.test(name)) throw new Error('Only named @deepseek-ai/dsh-* dependencies are supported')
+  if (!CORE_PACKAGE_NAME_RE.test(name)) throw new Error('Only named @deepseek-ai/dsh-* dependencies are supported')
   const dir = realpathSync(profile)
   const root = realpathSync(framework)
   const modules = join(dir, 'node_modules')
@@ -50,6 +51,7 @@ function snapshot({ profile, framework, name }) {
     updates: { [manifest]: JSON.stringify(profilePkg, null, 2) + '\n', [lock]: next.text } }
 }
 
+export { CORE_PACKAGE_NAME_RE }
 export function previewAlignment(options) { return snapshot(options).plan }
 
 export function applyAlignment(options, { verify = () => {} } = {}) {

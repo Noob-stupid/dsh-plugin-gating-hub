@@ -545,5 +545,141 @@ await checkAsync('⑦c 切会话后 adoptAllProposals 在第一条 await 后即�
   fetchHook = null
 })
 
+
+await checkAsync('UX 收敛：learned/bridge 行移入高级、去 perm 重复、Help 不暴露 raw 配置名、kind 中文标签', async () => {
+  for (const key of ['toolGovernStatusHelp', 'toolGovernGroupsHelp', 'toolGovernAutoHelp', 'toolGovernLimitsHelp']) {
+    for (const val of [zh[key], en[key]]) {
+      assert.equal(typeof val, 'string')
+      assert.ok(!val.includes('原名：') && !val.includes('Formerly:'), key + ' still has Formerly prefix')
+      for (const raw of ['capabilitySemantics', 'maxActiveTools', 'hiddenTools', 'pinnedTools']) assert.ok(!val.includes(raw), key + ' exposes ' + raw)
+    }
+  }
+  assert.ok(!zh.toolGovernSessionTag.includes('{perm}'), 'session tag template no longer repeats perm')
+  assert.equal(zh.toolGovernApiModeTitle, 'Agent 调用方式说明')
+  mockState = { ...proposalState, selectedSessionId: 'session-abcdef123456', hostPermission: 'workspace' }
+  fetchHook = null
+  const panel = await mount(client.react, client.exports)
+  await loadPanelState(panel)
+  let flat = panel.view()
+  assert.ok(flat.texts.includes(zh.toolGovernHeading), 'first screen heading intact')
+  assert.equal(flat.nodes.some((n) => n.props?.['data-learned-aliases'] !== undefined), false, 'learned aliases hidden from first screen')
+  assert.equal(flat.nodes.some((n) => n.props?.['data-semantic-bridge'] !== undefined), false, 'semantic bridge hidden from first screen')
+  const tagNode = flat.nodes.find((n) => n.props?.['data-session-tag'] === 'true')
+  assert.ok(tagNode, 'session tag node kept')
+  assert.ok(!String(tagNode.props.children).includes(zh.toolGovernPermWorkspace), 'session tag no longer repeats workspace perm')
+  flat.nodes.find((n) => n.props?.['data-custom-fold'] === 'true').props.onClick()
+  flat = panel.view()
+  assert.ok(!flat.texts.includes('new') && !flat.texts.includes('merge'), 'raw proposal.kind not rendered as text')
+  flat.nodes.find((n) => n.props?.['data-proposal-expand'] === 'true')?.props.onClick()
+  flat = panel.view()
+  assert.ok(flat.texts.includes('新增') && flat.texts.includes('合并') && flat.texts.includes('移出'), 'kind tags mapped via i18n')
+  assert.ok(flat.texts.includes('自定义组管理'), 'middle custom group management heading present')
+  flat.nodes.find((n) => n.props?.['data-advanced-fold'] === 'true').props.onClick()
+  flat = panel.view()
+  assert.ok(flat.nodes.some((n) => n.props?.['data-learned-aliases'] !== undefined), 'learned aliases preserved inside advanced')
+  assert.ok(flat.nodes.some((n) => n.props?.['data-semantic-bridge'] !== undefined), 'semantic bridge preserved inside advanced')
+  assert.ok(flat.texts.includes('Agent 调用方式说明'), 'api mode summary renamed to unique title')
+})
+
+await checkAsync('saveComposites 不冲掉未保存草稿；sharedDecayDays 输入存在且 save 提交该值', async () => {
+  mockState = { ...baseState, config: { ...baseState.config, composites: [] } }
+  fetchHook = null
+  const panel = await mount(client.react, client.exports)
+  await loadPanelState(panel)
+  panel.view().nodes.find((n) => n.props?.['data-advanced-fold'] === 'true').props.onClick()
+  const decayInput = panel.view().nodes.find((n) => n.props?.['data-shared-decay-days'] === 'true')
+  assert.ok(decayInput && decayInput.props.type === 'number', 'sharedDecayDays number input rendered in advanced')
+  decayInput.props.onChange({ target: { value: '30' } })
+  panel.view().nodes.find((n) => n.props?.['data-model-naming-enabled'] === 'true').props.onChange({ target: { checked: true } })
+  const beforeSave = fetchLog.length
+  panel.view().nodes.find((n) => n.props?.children === zh.toolGovernCompositeSave).props.onClick()
+  await settle(20)
+  const afterComp = fetchLog.slice(beforeSave)
+  assert.ok(afterComp.some((e) => e.path === '/plugin-console/tool-governance/config' && Array.isArray(e.body.composites)), 'composite save posted config')
+  assert.equal(afterComp.some((e) => e.path.startsWith('/plugin-console/tool-governance/state')), false, 'saveComposites does not trigger full load()')
+  let flat = panel.view()
+  assert.equal(String(flat.nodes.find((n) => n.props?.['data-shared-decay-days'] === 'true').props.value), '30', 'unsaved decay draft survived saveComposites')
+  assert.equal(flat.nodes.find((n) => n.props?.['data-model-naming-enabled'] === 'true').props.checked, true, 'unsaved modelNaming draft survived saveComposites')
+
+  flat.nodes.find((n) => n.tag === 'button' && n.props?.children === zh.toolGovernSave).props.onClick()
+  await settle(20)
+  const cfgCall = [...fetchLog].reverse().find((e) => e.path === '/plugin-console/tool-governance/config')
+  assert.equal(cfgCall.body.sharedDecayDays, 30, 'save() submits edited sharedDecayDays')
+  assert.deepEqual(cfgCall.body.modelNaming, { enabled: true, shareDescriptions: false }, 'save() submits modelNaming object')
+})
+
+await checkAsync('模型起名建议：只填 draft 不自动写盘，复用现有采纳/改名按钮，开关关闭时禁用', async () => {
+  const namingProposals = [
+    { id: 'p-name-1', label: '原始建议名', kind: 'new', evidence: 'test', members: ['tool_a', 'tool_b'] },
+    { id: 'p-name-rem', label: '移除建议', kind: 'remove', evidence: 'unused', members: ['tool_a'] },
+  ]
+  const namingGroups = [
+    { id: 'custom:g1', label: '自定义组一', kind: 'custom', origin: 'custom', confidence: 1, members: [{ name: 'tool_a' }, { name: 'tool_b' }] },
+    { id: 'custom:empty', label: '空组', kind: 'custom', origin: 'custom', confidence: 1, members: [] },
+  ]
+  const mkState = (enabled) => ({ ...baseState, config: { ...baseState.config, modelNaming: { enabled, shareDescriptions: false }, capabilityGroups: namingGroups.filter((g) => g.id !== 'custom:empty' || enabled) }, capabilityGroups: namingGroups, groupProposals: namingProposals })
+
+  // 关闭开关：提案和改名建议按钮 disabled。
+  mockState = mkState(false)
+  fetchHook = null
+  let panel = await mount(client.react, client.exports)
+  await loadPanelState(panel)
+  panel.view().nodes.find((n) => n.props?.['data-custom-fold'] === 'true').props.onClick()
+  let suggestBtns = panel.view().nodes.filter((n) => n.props?.['data-group-name-suggest'] !== undefined)
+  assert.equal(suggestBtns.length, 1, 'remove proposal has no suggest button')
+  assert.equal(suggestBtns[0].disabled, true, 'suggest disabled when modelNaming disabled')
+  const disabledRenameBtn = panel.view().nodes.find((n) => n.props?.['data-group-name-suggest-rename'] === 'custom:g1')
+  assert.ok(disabledRenameBtn && disabledRenameBtn.disabled, 'rename suggest disabled when modelNaming disabled')
+  assert.equal(panel.view().nodes.some((n) => n.props?.['data-group-name-suggest-rename'] === 'custom:empty'), false, 'empty group has no rename suggest')
+
+  // 开启开关：点击只更新对应 draft，不发 adopt/rename，随后用户点击现有按钮才写盘。
+  mockState = mkState(true)
+  const beforeEnable = fetchLog.length
+  panel = await mount(client.react, client.exports)
+  await loadPanelState(panel)
+  panel.view().nodes.find((n) => n.props?.['data-custom-fold'] === 'true').props.onClick()
+  const callsBefore = fetchLog.length
+  fetchHook = async (entry) => {
+    if (entry.path === '/plugin-console/tool-governance/group-name-suggest') {
+      return reply({ ok: true, suggestions: [{ key: entry.body.targets[0].key, label: 'AI建议名_' + entry.body.targets[0].key }] })
+    }
+    if (entry.path === '/plugin-console/tool-governance/group-rename') return reply({ ok: true, state: mockState })
+    return undefined
+  }
+  panel.view().nodes.find((n) => n.props?.['data-group-name-suggest'] === 'p-name-1').props.onClick()
+  await settle(15)
+  assert.ok(panel.view().nodes.some((n) => n.tag === 'input' && n.props.value === 'AI建议名_p-name-1'), 'proposal draft updated with model suggestion')
+  let paths = fetchLog.slice(callsBefore).map((e) => e.path)
+  assert.ok(paths.includes('/plugin-console/tool-governance/group-name-suggest'))
+  assert.equal(paths.includes('/plugin-console/tool-governance/group-adopt') || paths.includes('/plugin-console/tool-governance/group-rename'), false, 'suggest never auto-adopts or auto-renames')
+
+  panel.view().nodes.find((n) => n.props?.['data-group-adopt'] === 'p-name-1').props.onClick()
+  await settle(20)
+  const adoptCall = fetchLog.slice(callsBefore).find((e) => e.path === '/plugin-console/tool-governance/group-adopt')
+  assert.ok(adoptCall && adoptCall.body.label === 'AI建议名_p-name-1', 'existing adopt button submits the filled draft label')
+
+  const beforeRenameSug = fetchLog.length
+  panel.view().nodes.find((n) => n.props?.['data-group-name-suggest-rename'] === 'custom:g1').props.onClick()
+  await settle(15)
+  assert.ok(panel.view().nodes.some((n) => n.tag === 'input' && n.props.value === 'AI建议名_custom:g1'), 'rename draft updated without touching proposal draft')
+  assert.equal(fetchLog.slice(beforeRenameSug).some((e) => e.path === '/plugin-console/tool-governance/group-rename'), false, 'no auto rename on suggest')
+
+  panel.view().nodes.find((n) => n.props?.['data-group-rename'] === 'custom:g1').props.onClick()
+  await settle(20)
+  const renameCall = fetchLog.slice(beforeRenameSug).find((e) => e.path === '/plugin-console/tool-governance/group-rename')
+  assert.ok(renameCall && renameCall.body.id === 'custom:g1' && renameCall.body.label === 'AI建议名_custom:g1', 'existing rename button submits filled draft label')
+
+  // 失败原因文案展示，不弹 alert、不写 draft。
+  fetchHook = async (entry) => {
+    if (entry.path === '/plugin-console/tool-governance/group-name-suggest') return reply({ ok: false, error: '模型起名失败或超时：HTTP 429' })
+    return undefined
+  }
+  panel.view().nodes.find((n) => n.props?.['data-group-name-suggest'] === 'p-name-1').props.onClick()
+  await settle(15)
+  const noteNode = panel.view().nodes.find((n) => n.props?.['data-group-naming-note'] !== undefined)
+  assert.ok(noteNode && String(noteNode.props.children).includes('模型起名失败或超时'), 'failure reason shown on panel')
+  void beforeEnable
+})
+
 console.log(passed + ' passed')
 if (process.exitCode === undefined) process.exitCode = 0

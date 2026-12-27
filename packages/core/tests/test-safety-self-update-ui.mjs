@@ -385,4 +385,89 @@ console.log('=== ⑥ /state.selfAutoUpdate 缺失：按开启显示、时间是�
   })
 }
 
+
+console.log('=== ⑦ 核心行「离线对齐准备（不自动执行）」块：按钮/输入/调用只读预检路由/展示 reasons 与命令 ===')
+{
+  const U = await boot({ target: 'safety', cacheKey: 'safety-core-align-prepare-ui', stateBody: { ok: true, selfAutoUpdate: SELF_ON }, selfUpdate: () => reply({ ok: true }) })
+  const prevFetch = globalThis.fetch
+  const prepCalls = []
+  try {
+    globalThis.fetch = async (path, options) => {
+      if (String(path) === '/plugin-console/framework-core-align-prepare') {
+        const body = options?.body === undefined ? null : JSON.parse(options.body)
+        prepCalls.push({ path: String(path), body, method: options?.method ?? 'GET' })
+        return reply({ ok: true, prepare: {
+          ok: false,
+          reasons: ['当前 profile 正在运行，请换停机 profile 或用独立终端在停止服务后执行'],
+          warnings: ['本预检只读'],
+          previewCommand: 'node "D:/scripts/align-core.mjs" --profile "D:/p"',
+          applyCommandTemplate: 'node "D:/scripts/align-core.mjs" --profile "D:/p" --confirm "<digest>"',
+          confirmDigest: null,
+        } })
+      }
+      if (String(path) === '/plugin-console/framework-core-plan') {
+        return reply({ ok: true, writable: false, frameworkRoot: 'D:/fw-nm', rows: [{ kind: 'profile-dep', id: '@deepseek-ai/dsh-prefill', module: '@deepseek-ai/dsh-prefill', currentVersion: '0.1.0', targetVersion: '0.2.0', reason: 'diff' }] })
+      }
+      return prevFetch(path, options)
+    }
+    await U.settle()
+    await U.openPanel()
+    await checkAsync('⑦-a 原核心行预览按钮 data-core-plan 不动，新增 data-core-align-prepare 按钮与两个输入框，静态提示不自动执行', () => {
+      const view = U.view()
+      assert.ok(view.buttons.some((b) => b.props?.['data-core-plan'] === 'true'), '原 data-core-plan 按钮丢失')
+      const prepBtn = view.buttons.find((b) => b.props?.['data-core-align-prepare'] === 'true')
+      assert.ok(prepBtn !== undefined, '找不到 data-core-align-prepare 按钮')
+      assert.ok(U.btnText(prepBtn).includes('safetyCoreAlignPrepareBtn'), '按钮文案走 i18n')
+      assert.ok(view.nodes.some((n) => n.props?.['data-core-align-input'] === 'framework'), '缺目标框架目录输入')
+      assert.ok(view.nodes.some((n) => n.props?.['data-core-align-input'] === 'package'), '缺包名输入')
+      assert.ok(view.texts.some((x) => x.includes('safetyCoreAlignPrepareHint')), '缺“不自动关闭服务或改文件”提示')
+    })
+    await checkAsync('⑦-b 填入框架目录与包名点击 → POST 预检路由，展示琥珀原因列表与两条可复制命令，零自动执行', async () => {
+      const inputOf = (kind) => U.view().nodes.find((n) => n.props?.['data-core-align-input'] === kind)
+      inputOf('framework').props.onChange({ target: { value: 'D:/target-fw' } })
+      inputOf('package').props.onChange({ target: { value: '@deepseek-ai/dsh-foo' } })
+      const prepBtn = U.view().buttons.find((b) => b.props?.['data-core-align-prepare'] === 'true')
+      prepBtn.props.onClick()
+      await U.waitUntil(() => U.view().nodes.some((n) => n.props?.['data-core-align-cmd'] === 'apply'), 'apply 命令文本块')
+      assert.equal(prepCalls.length, 1)
+      assert.equal(prepCalls[0].method, 'POST')
+      assert.deepEqual(prepCalls[0].body, { packageName: '@deepseek-ai/dsh-foo', frameworkDir: 'D:/target-fw' })
+      const view = U.view()
+      assert.ok(view.nodes.some((n) => n.props?.['data-core-align-result'] === 'blocked'), '预检未通过状态标记缺失')
+      assert.ok(view.nodes.some((n) => n.props?.['data-core-align-reason'] === 'true'), 'reasons 列表未渲染')
+      assert.ok(view.texts.some((x) => x.includes('当前 profile 正在运行')), 'reason 原文未显示')
+      const previewPre = view.nodes.find((n) => n.props?.['data-core-align-cmd'] === 'preview')
+      const applyPre = view.nodes.find((n) => n.props?.['data-core-align-cmd'] === 'apply')
+      const textOfNode = (node) => { const o = []; flatten(node, { texts: o, buttons: [], nodes: [] }); return o.join('') }
+      assert.ok(textOfNode(previewPre).includes('--profile'), '预览命令未展示')
+      assert.ok(textOfNode(applyPre).includes('--confirm'), '应用命令模板未展示')
+      const copyPreview = view.buttons.find((b) => b.props?.['data-core-align-copy'] === 'preview')
+      assert.ok(copyPreview !== undefined, '复制按钮未渲染')
+      U.fire(copyPreview)
+      await U.settle(2)
+      const copiedBtn = U.view().buttons.find((b) => b.props?.['data-core-align-copy'] === 'preview')
+      assert.ok(U.btnText(copiedBtn).includes('safetyCoreAlignCopied'), '点击复制后应有已复制反馈')
+      assert.equal(prepCalls.length, 1, '预检与复制均不得触发额外请求')
+    })
+    await checkAsync('⑦-c 包名留空时从核心行预览第一个 profile-dep 预填，框架目录回退到预览 frameworkRoot', async () => {
+      const planBtn = U.view().buttons.find((b) => b.props?.['data-core-plan'] === 'true')
+      U.fire(planBtn)
+      await U.waitUntil(() => U.view().nodes.some((n) => n.props?.['data-core-row']), 'core plan 行')
+      inputOfClear(U, 'package')
+      inputOfClear(U, 'framework')
+      const prepBtn = U.view().buttons.find((b) => b.props?.['data-core-align-prepare'] === 'true')
+      U.fire(prepBtn)
+      await U.waitUntil(() => prepCalls.length === 2, '第二次预检请求')
+      assert.equal(prepCalls[1].body.packageName, '@deepseek-ai/dsh-prefill')
+      assert.equal(prepCalls[1].body.frameworkDir, 'D:/fw-nm')
+    })
+  } finally {
+    globalThis.fetch = prevFetch
+  }
+}
+
+function inputOfClear(U, kind) {
+  const node = U.view().nodes.find((n) => n.props?.['data-core-align-input'] === kind)
+  node.props.onChange({ target: { value: '' } })
+}
 console.log(passed > 0 && process.exitCode !== 1 ? `\n${passed} PASS / 全绿` : `\n${passed} PASS / 有失败`)

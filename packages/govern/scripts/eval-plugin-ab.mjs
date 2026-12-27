@@ -20,6 +20,8 @@ const models = [...new Set((flag('--models') ?? process.env.DEEPSEEK_MODEL ?? 'd
 const useHost = process.argv.includes('--host')
 const catalogFile = flag('--catalog')
 const taskFile = flag('--tasks')
+const maxTokens = Number(flag('--max-tokens') ?? process.env.EVAL_MAX_TOKENS ?? 2000)
+if (!Number.isInteger(maxTokens) || maxTokens < 400) throw new Error('Invalid --max-tokens')
 const read = (p) => JSON.parse(readFileSync(p, 'utf8').replace(/^\uFEFF/u, ''))
 const defs = [
   ['hw_get_assembly', '读取当前虚拟硬件装配状态：组件、连线、告警与供电摘要', 'hardware'],
@@ -104,7 +106,7 @@ function toolList(names) {
 }
 async function ask(model, task, visible, search) {
   const body = {
-    model, temperature: 0, max_tokens: 400, response_format: { type: 'json_object' },
+    model, temperature: 0, max_tokens: maxTokens, response_format: { type: 'json_object' },
     messages: [
       { role: 'system', content: '你是执行任务的 Agent。只从当前可见工具中选完成任务所需的工具。输出 JSON：{"tools":["工具名"]}。' },
       { role: 'user', content: '任务：' + task.text + '\n\n当前可见工具：\n' + toolList(visible) + (search === undefined ? '' : '\n\n可激活的候选：\n' + toolList(search)) },
@@ -122,7 +124,7 @@ async function ask(model, task, visible, search) {
   try { const parsed = JSON.parse(m === null ? '{}' : m[0]); tools = Array.isArray(parsed.tools) ? parsed.tools.filter((x) => typeof x === 'string') : [] } catch {}
   const offered = new Set([...visible, ...(search ?? [])])
   if (tools.some((name) => !offered.has(name))) tools = []
-  return { tools, tokens: data?.usage?.prompt_tokens ?? 0 }
+  return { tools, tokens: data?.usage?.prompt_tokens ?? 0, completionTokens: data?.usage?.completion_tokens ?? 0, finishReason: data?.choices?.[0]?.finish_reason ?? null }
 }
 // 每个模型独立统计。重复运行同一任务并非独立样本，区间报告三轮的实际波动范围。
 function summarize(rows) {
@@ -132,6 +134,7 @@ function summarize(rows) {
   return {
     n: rows.length, firstPass: fraction(rows, 'firstHit'), success: fraction(rows, 'success'),
     successRange: [Math.min(...repeats), Math.max(...repeats)], rounds: mean('rounds'), tokens: Math.round(mean('tokens')),
+    completionTokens: Math.round(mean('completionTokens')), truncated: rows.filter((row) => row.truncated).length,
   }
 }
 const arms = { baseline: () => all, governed: (text) => router(text) }
@@ -144,20 +147,20 @@ for (const model of models) {
     while (cursor < queue.length) {
       const item = queue[cursor]; cursor += 1
       const visible = arms[item.arm](item.task.text)
-      let firstHit = false, rounds = 1, tokens = 0, chosen = [], error = null
+      let firstHit = false, rounds = 1, tokens = 0, completionTokens = 0, truncated = false, chosen = [], error = null
       try {
         const first = await ask(model, item.task, visible)
-        tokens += first.tokens; chosen = first.tools
+        tokens += first.tokens; completionTokens += first.completionTokens; truncated = first.finishReason === 'length'; chosen = first.tools
         firstHit = item.task.expected.every((n) => chosen.includes(n))
         if (!firstHit) {
           rounds = 2
           const search = searchCatalog(catalog, item.task.text, 10).items.map((entry) => entry.name)
           const second = await ask(model, item.task, visible, search)
-          tokens += second.tokens; chosen = second.tools
+          tokens += second.tokens; completionTokens += second.completionTokens; truncated = truncated || second.finishReason === 'length'; chosen = second.tools
         }
       } catch (e) { error = String(e?.message ?? e) }
       const success = error === null && item.task.expected.every((n) => chosen.includes(n))
-      results.push({ id: item.task.id, arm: item.arm, run: item.run, firstHit, rounds, tokens, success, chosen, error })
+      results.push({ id: item.task.id, arm: item.arm, run: item.run, firstHit, rounds, tokens, completionTokens, truncated, success, chosen, error })
     }
   }
   await Promise.all([worker(), worker(), worker()])
@@ -170,7 +173,7 @@ for (const model of models) {
   for (const [arm, s] of Object.entries(summary)) console.log(arm.padEnd(9), (s.success * 100).toFixed(1).padStart(6) + '%', s.rounds.toFixed(2).padStart(7), String(s.tokens).padStart(15))
   const savedPct = summary.baseline.tokens ? 100 * (1 - summary.governed.tokens / summary.baseline.tokens) : null
   const out = join(process.cwd(), 'plugin-ab-' + source + '-' + model.replace(/[^a-zA-Z0-9_.-]/gu, '_') + '-' + Date.now() + '.json')
-  writeFileSync(out, JSON.stringify({ model, source, retrieval, results, summary, savedPct }, null, 2) + '\n', { flag: 'wx' })
+  writeFileSync(out, JSON.stringify({ model, maxTokens, source, retrieval, results, summary, savedPct }, null, 2) + '\n', { flag: 'wx' })
   if (results.some((r) => r.error) || summary.governed.success < summary.baseline.success) process.exitCode = 1
   console.log('wrote', out)
 }

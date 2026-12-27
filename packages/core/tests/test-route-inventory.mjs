@@ -119,6 +119,8 @@ const ROUTES = [
   '/extensions',
   '/preset-contract',
   '/framework-core-plan',
+  // 离线对齐预检（纯只读）：只生成预检结论与终端命令文本，绝不写文件或杀进程
+  '/framework-core-align-prepare',
 ]
 // 分层后路由可能写在 lib/server/routes/**（表项）或 index.js（内联分支）—— 两种写法都要认
 const walkSrc = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -195,12 +197,28 @@ const SCHEMAS = [
   // Generic extension directory: core lists official + PR-reviewed community entries; writes are managed by the host plugin manager.
   ['GET', '/plugin-console/extensions', undefined, 200, ['entries', 'ok']],
   ['POST', '/plugin-console/framework-core-plan', {}, 200, ['ok', 'rows', 'writable', 'note', 'frameworkRoot', 'frameworkPackages']],
+  // 离线预检：HTTP ok 只代表接口受理成功；预检放行与否看 prepare.ok（默认 profile 正在运行 ⇒ prepare.ok=false）。
+  ['POST', '/plugin-console/framework-core-align-prepare', { packageName: '@deepseek-ai/dsh-example' }, 200, ['ok', 'prepare']],
 ]
 for (const [method, path, body, wantStatus, wantKeys] of SCHEMAS) {
   const r = await call(method, path, body)
   const keys = r.json === null ? [] : Object.keys(r.json).sort()
   const same = r.status === wantStatus && JSON.stringify(keys) === JSON.stringify([...wantKeys].sort())
   check(`响应契约 ${method} ${path.replace('/plugin-console', '')}`, same, `status=${r.status} keys=${keys.join(',')}`)
+}
+
+// 离线对齐预检路由契约：非字符串 / >500 字符参数 400；空 profileDir 默认当前运行 profile 并被运行闸诚实拒绝；零写盘。
+{
+  const filesBefore = readdirSync(profileDir).sort()
+  for (const bad of [{ packageName: 123 }, { profileDir: 42 }, { frameworkDir: {} }, { packageName: 'x'.repeat(501) }]) {
+    const r = await call('POST', '/plugin-console/framework-core-align-prepare', bad)
+    check('framework-core-align-prepare 非法参数返回 400：' + JSON.stringify(bad).slice(0, 40), r.status === 400 && r.json?.ok === false, `status=${r.status}`)
+  }
+  const def = await call('POST', '/plugin-console/framework-core-align-prepare', {})
+  check('framework-core-align-prepare 默认 profileDir=当前运行 profile 时 HTTP 200 且 prepare.ok=false 提示停机',
+    def.status === 200 && def.json?.ok === true && def.json?.prepare?.ok === false && def.json.prepare.reasons.some((s) => s.includes('当前 profile 正在运行')),
+    JSON.stringify(def.json).slice(0, 200))
+  check('framework-core-align-prepare 调用后 profile 目录零变化', JSON.stringify(readdirSync(profileDir).sort()) === JSON.stringify(filesBefore), '')
 }
 
 // ── ②a-1 方法契约：路由**声明的方法**必须真的"走得到"（2026-09-28 真机 405 事故的固化）──────

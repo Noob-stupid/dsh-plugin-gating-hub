@@ -92,6 +92,24 @@ window.__ModuleLoader__.load({
 			toolGovernGroupImportDone: "已导入协作组：{label}",
 			toolGovernGroupImportMissing: "缺失 {n} 个：{list}（到插件市场搜索安装）",
 			toolGovernGroupImportInvalid: "JSON 无效：{error}",
+			toolGovernGroupExport: "分享 / 导出 JSON",
+			toolGovernGroupExportDone: "已导出：{members} 个成员 · {plugins} 个可映射包",
+			toolGovernGroupExportCopied: "；已复制到剪贴板",
+			toolGovernGroupExportManual: "；剪贴板不可用，请复制下方 JSON",
+			toolGovernGroupMemberCount: "{total} 个成员 · 当前可用 {available} 个",
+			toolGovernMemberUnavailable: "当前不可用",
+			toolGovernInternalTool: "治理内部工具",
+			toolGovernGroupRecheck: "补齐协作组成员",
+			toolGovernGroupRecheckDone: "已补齐 {added} 个成员，仍缺失 {missing} 个",
+			toolGovernGroupMissingHint: "以下原始成员当前未出现在协作能力中，可去市场安装后点「补齐协作组成员」：",
+			toolGovernGroupInstallBtn: "一键安装缺失插件（需确认）",
+			toolGovernGroupInstallConfirm: "确认安装插件包 {pkg} 吗？安装由宿主后台任务执行，不会自动安装其他包。",
+			toolGovernGroupInstallCancelled: "已取消安装，未执行任何操作。",
+			toolGovernGroupInstallRunning: "正在安装 {pkg}…",
+			toolGovernGroupInstallDone: "安装完成：{pkg}。请刷新面板，或点击「补齐协作组成员」同步缺失成员。",
+			toolGovernGroupInstallFailed: "安装失败（{pkg}）：{error}",
+			toolGovernMarketFallback: "无法自动跳转市场，请在插件市场搜索：{query}",
+			toolGovernGroupInstallInvalid: "缺少合法的 npm 包名，无法一键安装；请使用「去市场」搜索。",
 			toolGovernPlanningMode: "自动规划执行模式",
 			toolGovernPlanningSuggest: "仅预览规划（默认）",
 			toolGovernPlanningAutoRead: "自动执行只读规划",
@@ -123,7 +141,7 @@ window.__ModuleLoader__.load({
 			toolGovernAll: "全部",
 			toolGovernLocal: "本地工具",
 			toolGovernExample: "试用示例",
-			toolGovernSessionTag: "会话 {id} · {perm}",
+			toolGovernSessionTag: "会话 {id}",
 			toolGovernPermTitle: "宿主权限",
 			toolGovernPermReadOnly: "只读",
 			toolGovernPermWorkspace: "工作区写入",
@@ -132,7 +150,7 @@ window.__ModuleLoader__.load({
 			toolGovernApprovalNever: "审批：从不",
 			toolGovernApprovalAsk: "审批：询问",
 			toolGovernPermHint: "按本会话单独解析（沙箱 + 审批）",
-			toolGovernStatusHelp: "原名：工具治理（tool governance）。关掉后 Agent 会看到宿主原始的全部工具，不做任何筛选与配合。",
+			toolGovernStatusHelp: "关掉后 Agent 会看到宿主提供的全部原始工具，不再按任务做筛选、分组与数量控制。",
 			toolGovernDisabledHint: "已停用：Agent 现在看到的是宿主原始的全部工具。",
 			toolGovernStatActive: "本次给模型的工具",
 			toolGovernStatActiveHint: "全局工具目录 {catalog} 个",
@@ -201,7 +219,7 @@ window.__ModuleLoader__.load({
 			toolGovernPlanJson: "查看 DAG JSON",
 			toolGovernGroupsTitle: "协作组",
 			toolGovernGroupsDesc: "系统按工具说明自动把功能相近的能力归为一组；任务来时从组里挑合适的配合，不会把整组都塞给模型。",
-			toolGovernGroupsHelp: "原名：能力协作组（capability groups）。分组只用于任务匹配，不会把整组工具都塞给模型。",
+			toolGovernGroupsHelp: "分组只用于匹配当前任务，不会把整组工具一次性全部交给模型。",
 			toolGovernGroupCount: "{n} 个能力",
 			toolGovernOriginTaxonomy: "内置分类",
 			toolGovernOriginAuto: "自动聚类",
@@ -218,16 +236,29 @@ window.__ModuleLoader__.load({
 			toolGovernAdvanced: "高级设置",
 			toolGovernAdvancedDesc: "自动执行与灰度、组合工具、评测、工具上限与名单。不了解的话保持默认即可。",
 			toolGovernAutoTitle: "自动执行与灰度",
-			toolGovernAutoHelp: "原名：能力语义灰度（capabilitySemantics）。",
+			toolGovernAutoHelp: "控制自动分组、智能选工具与灰度发布的协作策略。",
 			toolGovernAutoDesc: "决定规划出来的方案要不要直接执行，以及先给多少比例的会话试用。",
 			toolGovernFollowHost: "跟随 DSH 权限档位（仅可查看 → 只读自动；工作区内修改 → 写操作走审批；完全权限 → 不再询问）",
 			toolGovernFollowHostShort: "跟随档位",
 			toolGovernFollowHostHint: "已跟随 DSH 权限档位，当前生效：{mode}。关掉后可手动选择。",
 			toolGovernMaxReplans: "失败后最多重新规划次数",
 			toolGovernLimitsTitle: "工具上限与名单",
-			toolGovernLimitsHelp: "原名：maxActiveTools / hiddenTools / pinnedTools。",
+			toolGovernLimitsHelp: "限制同时活跃的工具数量，并设置始终隐藏或始终固定的工具名单。",
 			toolGovernLimitsDesc: "最多同时给模型多少个工具；隐藏 = 永远不给，固定 = 永远给。",
 			toolGovernEvalDesc: "用固定任务集测一下筛选效果（不调用模型）。",
+			toolGovernNamingSuggest: "模型起名",
+			toolGovernNamingBusy: "起名中…",
+			toolGovernNamingDone: "已填入建议名称，确认后请点击采纳或改名",
+			toolGovernNamingFailed: "模型起名失败",
+			toolGovernNamingEnableHint: "请先在高级设置开启「模型起名建议」",
+			toolGovernModelNamingEnabled: "模型起名建议（只填草稿，不自动采纳）",
+			toolGovernModelNamingDesc: "起名时附带工具描述（隐私提示：默认只发工具名）",
+			toolGovernModelNamingHint: "默认只向模型发送工具名和原标签；勾选附带描述且配置开启后才发送工具说明。",
+			toolGovernApiModeTitle: "Agent 调用方式说明",
+			toolGovernGroupManageTitle: "自定义组管理",
+			toolGovernProposalKindNew: "新增",
+			toolGovernProposalKindMerge: "合并",
+			toolGovernProposalKindRemove: "移出",
 		};
 		const en = {
 			toolGovernLabel: "[tool govern]",
@@ -317,6 +348,24 @@ window.__ModuleLoader__.load({
 			toolGovernGroupImportDone: "Imported group: {label}",
 			toolGovernGroupImportMissing: "{n} missing: {list} (search and install in the plugin market)",
 			toolGovernGroupImportInvalid: "Invalid JSON: {error}",
+			toolGovernGroupExport: "Share / Export JSON",
+			toolGovernGroupExportDone: "Exported: {members} members · {plugins} mapped plugin packages",
+			toolGovernGroupExportCopied: "; copied to clipboard",
+			toolGovernGroupExportManual: "; clipboard unavailable; copy the JSON below",
+			toolGovernGroupMemberCount: "{total} members · {available} currently available",
+			toolGovernMemberUnavailable: "Currently unavailable",
+			toolGovernInternalTool: "Governance internal tool",
+			toolGovernGroupRecheck: "Sync missing members",
+			toolGovernGroupRecheckDone: "Added {added} member(s); {missing} still missing",
+			toolGovernGroupMissingHint: "Original members not currently in the capability view. Install packages from the market, then sync members:",
+			toolGovernGroupInstallBtn: "Install missing plugin (confirm)",
+			toolGovernGroupInstallConfirm: "Install plugin package {pkg}? The host runs the install job in the background; no other packages are installed automatically.",
+			toolGovernGroupInstallCancelled: "Install cancelled; nothing was installed.",
+			toolGovernGroupInstallRunning: "Installing {pkg}…",
+			toolGovernGroupInstallDone: "Installed {pkg}. Reload the panel or click Sync missing members to refresh group members.",
+			toolGovernGroupInstallFailed: "Install failed ({pkg}): {error}",
+			toolGovernMarketFallback: "Could not open the market; search in the plugin market for: {query}",
+			toolGovernGroupInstallInvalid: "No valid npm package name; use Open market to search instead.",
 			toolGovernPlanningMode: "Automatic planning execution mode",
 			toolGovernPlanningSuggest: "Preview plans only (default)",
 			toolGovernPlanningAutoRead: "Execute read-only plans automatically",
@@ -348,7 +397,7 @@ window.__ModuleLoader__.load({
 			toolGovernAll: "All",
 			toolGovernLocal: "Local tools",
 			toolGovernExample: "Try example",
-			toolGovernSessionTag: "Session {id} · {perm}",
+			toolGovernSessionTag: "Session {id}",
 			toolGovernPermTitle: "Host permission",
 			toolGovernPermReadOnly: "Read-only",
 			toolGovernPermWorkspace: "Workspace write",
@@ -357,7 +406,7 @@ window.__ModuleLoader__.load({
 			toolGovernApprovalNever: "Approval: never",
 			toolGovernApprovalAsk: "Approval: ask",
 			toolGovernPermHint: "Resolved per session (sandbox + approval)",
-			toolGovernStatusHelp: "Formerly: tool governance. When off, the agent sees every host tool and no filtering or cooperation happens.",
+			toolGovernStatusHelp: "When off, the agent sees every original host tool without task-based filtering, grouping, or count limits.",
 			toolGovernDisabledHint: "Off: the agent now sees every host tool.",
 			toolGovernStatActive: "Tools given to the model",
 			toolGovernStatActiveHint: "{catalog} in the global catalog",
@@ -426,7 +475,7 @@ window.__ModuleLoader__.load({
 			toolGovernPlanJson: "Show DAG JSON",
 			toolGovernGroupsTitle: "Collaboration groups",
 			toolGovernGroupsDesc: "Capabilities that do similar things are grouped by their descriptions; a task picks the right ones from a group instead of getting the whole group.",
-			toolGovernGroupsHelp: "Formerly: capability groups. Groups only drive task matching; the whole group is never exposed.",
+			toolGovernGroupsHelp: "Groups only drive task matching; the whole group is never exposed to the model at once.",
 			toolGovernGroupCount: "{n} capabilities",
 			toolGovernOriginTaxonomy: "Built-in category",
 			toolGovernOriginAuto: "Auto-clustered",
@@ -443,16 +492,29 @@ window.__ModuleLoader__.load({
 			toolGovernAdvanced: "Advanced settings",
 			toolGovernAdvancedDesc: "Auto execution and rollout, composite tools, evaluation, limits and lists. Defaults are fine if you are unsure.",
 			toolGovernAutoTitle: "Auto execution and rollout",
-			toolGovernAutoHelp: "Formerly: capabilitySemantics rollout.",
+			toolGovernAutoHelp: "Controls auto-grouping, smart selection, and rollout behavior for suggestions.",
 			toolGovernAutoDesc: "Decides whether a generated plan runs directly, and what share of sessions tries it first.",
 			toolGovernFollowHost: "Follow the DSH permission level (read-only → auto read-only; workspace write → writes need approval; full access → no prompts)",
 			toolGovernFollowHostShort: "Follow level",
 			toolGovernFollowHostHint: "Following the DSH permission level; currently: {mode}. Turn it off to choose manually.",
 			toolGovernMaxReplans: "Maximum replans after a failure",
 			toolGovernLimitsTitle: "Limits and lists",
-			toolGovernLimitsHelp: "Formerly: maxActiveTools / hiddenTools / pinnedTools.",
+			toolGovernLimitsHelp: "Set the maximum number of active tools and choose tools that stay hidden or pinned.",
 			toolGovernLimitsDesc: "How many tools the model may see at once; hidden = never, pinned = always.",
 			toolGovernEvalDesc: "Measures the selection quality on a fixed task set (no model calls).",
+			toolGovernNamingSuggest: "Suggest name",
+			toolGovernNamingBusy: "Suggesting…",
+			toolGovernNamingDone: "Suggestion filled into the draft; click Adopt or Rename to apply",
+			toolGovernNamingFailed: "Model naming failed",
+			toolGovernNamingEnableHint: "Enable model naming suggestions in Advanced settings first",
+			toolGovernModelNamingEnabled: "Model naming suggestions (draft only, never auto-applied)",
+			toolGovernModelNamingDesc: "Include tool descriptions when naming (privacy: tool names only by default)",
+			toolGovernModelNamingHint: "Only tool names and current labels are sent by default; descriptions require both switches.",
+			toolGovernApiModeTitle: "Agent invocation mode",
+			toolGovernGroupManageTitle: "Custom group management",
+			toolGovernProposalKindNew: "New",
+			toolGovernProposalKindMerge: "Merge",
+			toolGovernProposalKindRemove: "Remove",
 		};
 
 		const panelStyles = {
@@ -598,6 +660,41 @@ window.__ModuleLoader__.load({
 			return tr("toolGovernTodoStep").split("{n}").join(String(number));
 		}
 
+		const CLIENT_NPM_PACKAGE_RE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/u;
+		const CLIENT_PLUGIN_HINTS = [
+			["mcp__openviking__", "@openviking/dsh-memory-plugin", "openviking"],
+			["hw_", "@noob-stupid/dsh-breadboard", "breadboard"],
+			["connection_", "@noob-stupid/dsh-connection-card-host", "connection-card"],
+			["plugin_console_", "@noob-stupid/dsh-plugin-console", "plugin-console"],
+		];
+		function isGovernanceInternalTool(name) {
+			const text = String(name ?? "");
+			return text === "run_code" || text.startsWith("plugin_console_");
+		}
+		function isCustomLikeGroup(group) {
+			return group?.kind === "custom" || group?.origin === "import" || group?.origin === "proposal" || group?.origin === "custom" || group?.origin === "adopted";
+		}
+		function clientSearchQuery(name) {
+			const text = String(name ?? "").trim();
+			const mcp = /^mcp__([a-z0-9_-]+)__/iu.exec(text);
+			if (mcp) return mcp[1].toLowerCase();
+			const parts = text.split("_").filter(Boolean);
+			if (parts.length === 0) return text;
+			return parts[0].length >= 4 ? parts[0].toLowerCase() : parts.slice(0, 2).join("_").toLowerCase();
+		}
+		// 卡片上的缺失项候选：优先用组里保存的对方声明（declared），其次已知前缀提示；都未知只给搜索词。
+		function clientMissingCandidate(name, configGroup) {
+			const declared = Array.isArray(configGroup?.importManifest?.declaredPlugins) ? configGroup.importManifest.declaredPlugins : [];
+			for (const plugin of declared) {
+				if (plugin && typeof plugin.packageName === "string" && CLIENT_NPM_PACKAGE_RE.test(plugin.packageName) && Array.isArray(plugin.tools) && plugin.tools.includes(name)) {
+					return { name, packageName: plugin.packageName, ...(plugin.version ? { version: plugin.version } : {}), ...(plugin.repo ? { repo: plugin.repo } : {}), query: plugin.packageName, source: "declared" };
+				}
+			}
+			const hint = CLIENT_PLUGIN_HINTS.find(([prefix]) => name.startsWith(prefix));
+			if (hint) return { name, packageName: hint[1], query: hint[2], source: "hint" };
+			return { name, packageName: null, query: clientSearchQuery(name), source: "search" };
+		}
+
 		function ToolGovernanceSection({ t, sessionId, styles, call, copyToClipboard, onMarketJump, onState }) {
 			const [state, setState] = react.useState(null);
 			const [loadError, setLoadError] = react.useState(null);
@@ -634,6 +731,10 @@ window.__ModuleLoader__.load({
 			const [schemaOpen, setSchemaOpen] = react.useState(false);
 			const [compositeOpen, setCompositeOpen] = react.useState(false);
 			const [groupLabelDrafts, setGroupLabelDrafts] = react.useState({});
+			const [modelNamingEnabled, setModelNamingEnabled] = react.useState(false);
+			const [modelNamingDesc, setModelNamingDesc] = react.useState(false);
+			const [namingBusyKey, setNamingBusyKey] = react.useState(null);
+			const [namingNote, setNamingNote] = react.useState(null);
 			const [memberEdit, setMemberEdit] = react.useState(null);
 			const [connections, setConnections] = react.useState(false);
 			const [groupFocus, setGroupFocus] = react.useState(null);
@@ -663,6 +764,13 @@ window.__ModuleLoader__.load({
 			const [groupImportBusy, setGroupImportBusy] = react.useState(false);
 			const [groupImportNote, setGroupImportNote] = react.useState(null);
 			const [groupImportMissing, setGroupImportMissing] = react.useState([]);
+			const [groupImportMissingId, setGroupImportMissingId] = react.useState(null);
+			const [groupShareNote, setGroupShareNote] = react.useState(null);
+			const [groupShareText, setGroupShareText] = react.useState("");
+			const [groupExportBusy, setGroupExportBusy] = react.useState(false);
+			const [groupRecheckBusy, setGroupRecheckBusy] = react.useState(false);
+			const [groupInstallBusy, setGroupInstallBusy] = react.useState(false);
+			const [groupInstallNote, setGroupInstallNote] = react.useState(null);
 			const formatToolGovern = (text, pairs) => {
 				let out = String(text);
 				for (const pair of pairs) out = out.split("{" + pair[0] + "}").join(String(pair[1]));
@@ -687,6 +795,8 @@ window.__ModuleLoader__.load({
 				setRolloutPercent(Number(data.config?.capabilitySemantics?.rolloutPercent ?? 100));
 				setAutoRollback(data.config?.capabilitySemantics?.autoRollback === true);
 				setCompositeJson(JSON.stringify(data.config?.composites ?? [], null, 2));
+				setModelNamingEnabled(data.config?.modelNaming?.enabled === true);
+				setModelNamingDesc(data.config?.modelNaming?.shareDescriptions === true);
 			};
 			const load = async () => {
 				const token = ++requestId.current;
@@ -850,12 +960,119 @@ window.__ModuleLoader__.load({
 						level: null,
 					});
 					setGroupImportMissing(missing);
+					setGroupImportMissingId(typeof data.group?.id === "string" ? data.group.id : (parsed?.id ?? null));
 					setGroupImportJson("");
 					await afterSave(data.state);
 				} catch (error) {
 					setGroupImportNote({ text: formatToolGovern(t("toolGovernGroupImportInvalid"), [["error", (error && error.message) || "?"]]), level: "error" });
 				} finally { setGroupImportBusy(false); }
 			};
+			const goToMarket = (item) => {
+				const query = typeof item?.query === "string" && item.query !== "" ? item.query : (item?.packageName || item?.name || "");
+				if (query === "") return;
+				let jumped = false;
+				try {
+					if (typeof window !== "undefined" && typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+						window.dispatchEvent(new CustomEvent("pc-market-jump", { detail: { query } }));
+						jumped = true;
+					}
+				} catch { jumped = false; }
+				let called = false;
+				if (typeof onMarketJump === "function") {
+					try { onMarketJump(query); called = true; } catch { called = false; }
+				}
+				if (!jumped && !called) {
+					setGroupInstallNote({ text: formatToolGovern(t("toolGovernMarketFallback"), [["query", item?.packageName || query]]), level: null });
+				}
+			};
+			const exportGroupShare = async (id) => {
+				if (groupExportBusy) return;
+				setGroupExportBusy(true);
+				try {
+					const data = await call("/plugin-console/tool-governance/group-export", { id });
+					if (!data || data.ok !== true || !data.group) throw new Error((data && data.error) || "group-export failed");
+					const text = typeof data.text === "string" && data.text !== "" ? data.text : JSON.stringify(data.group, null, 2);
+					setGroupShareText(JSON.stringify(data.group, null, 2));
+					let copied = false;
+					try {
+						if (globalThis.navigator?.clipboard && typeof globalThis.navigator.clipboard.writeText === "function") {
+							await globalThis.navigator.clipboard.writeText(text);
+							copied = true;
+						}
+					} catch { copied = false; }
+					if (!copied && typeof copyToClipboard === "function") {
+						try { copied = copyToClipboard(text) === true; } catch { copied = false; }
+					}
+					const memberCount = Array.isArray(data.group.members) ? data.group.members.length : 0;
+					const pluginCount = Array.isArray(data.group.plugins) ? data.group.plugins.length : 0;
+					setGroupShareNote({
+						text: formatToolGovern(t("toolGovernGroupExportDone"), [["members", String(memberCount)], ["plugins", String(pluginCount)]]) + (copied ? t("toolGovernGroupExportCopied") : t("toolGovernGroupExportManual")),
+						level: null,
+					});
+				} catch (error) {
+					setGroupShareNote({ text: formatToolGovern(t("toolGovernGroupFailed"), [["error", (error && error.message) || "?"]]), level: "error" });
+				} finally { setGroupExportBusy(false); }
+			};
+			const recheckGroup = async (id) => {
+				if (groupRecheckBusy || typeof id !== "string" || id === "") return;
+				setGroupRecheckBusy(true);
+				try {
+					const data = await call("/plugin-console/tool-governance/group-recheck", { id });
+					if (!data || data.ok !== true) throw new Error((data && data.error) || "group-recheck failed");
+					const missing = Array.isArray(data.missing) ? data.missing : [];
+					await afterSave(data.state);
+					if (id === groupImportMissingId || data.group?.id === groupImportMissingId) setGroupImportMissing(missing);
+					setNote({ text: formatToolGovern(t("toolGovernGroupRecheckDone"), [["added", String(Array.isArray(data.added) ? data.added.length : 0)], ["missing", String(missing.length)]]), level: null });
+				} catch (error) {
+					setNote({ text: formatToolGovern(t("toolGovernGroupFailed"), [["error", (error && error.message) || "?"]]), level: "error" });
+				} finally { setGroupRecheckBusy(false); }
+			};
+			// 只在用户 confirm 后启动一个后台安装任务；接口/任务失败立即如实报错，绝不自动重试或顺带装别的包。
+			const installMissingPackage = async (item) => {
+				if (groupInstallBusy) return;
+				const pkg = typeof item?.packageName === "string" ? item.packageName.trim() : "";
+				if (!CLIENT_NPM_PACKAGE_RE.test(pkg) || pkg.length > 214) {
+					setGroupInstallNote({ text: t("toolGovernGroupInstallInvalid"), level: "error" });
+					return;
+				}
+				let cancelled = false;
+				try {
+					if (typeof window !== "undefined" && typeof window.confirm === "function" && !window.confirm(formatToolGovern(t("toolGovernGroupInstallConfirm"), [["pkg", pkg]]))) cancelled = true;
+				} catch { cancelled = true; }
+				if (cancelled) {
+					setGroupInstallNote({ text: t("toolGovernGroupInstallCancelled"), level: null });
+					return;
+				}
+				setGroupInstallBusy(true);
+				setGroupInstallNote({ text: formatToolGovern(t("toolGovernGroupInstallRunning"), [["pkg", pkg]]), level: null });
+				try {
+					const body = { packageName: pkg };
+					if (typeof item.version === "string" && item.version !== "") body.version = item.version;
+					if (typeof item.repo === "string" && item.repo.trim() !== "") body.repo = item.repo.trim();
+					const started = await call("/plugin-console/install", body);
+					if (!started || started.ok === false || typeof started.jobId !== "string" || started.jobId === "") throw new Error((started && started.error) || "install failed");
+					const jobId = started.jobId;
+					for (let attempt = 0; attempt < 600; attempt += 1) {
+						const statusData = await call("/plugin-console/install-status", { jobId });
+						if (!statusData || statusData.ok === false) throw new Error((statusData && statusData.error) || "install-status failed");
+						const job = statusData.job && typeof statusData.job === "object" ? statusData.job : statusData;
+						const status = String(job.status ?? "");
+						if (status === "done" || status === "success" || status === "installed" || status === "completed") {
+							setGroupInstallNote({ text: formatToolGovern(t("toolGovernGroupInstallDone"), [["pkg", pkg]]), level: null });
+							try { await load(); } catch {}
+							return;
+						}
+						if (status === "failed" || status === "error" || status === "cancelled") throw new Error(String(job.error || job.lastError || job.message || status));
+						setGroupInstallNote({ text: formatToolGovern(t("toolGovernGroupInstallRunning"), [["pkg", job.stage ? pkg + " · " + job.stage : pkg]]), level: null });
+						if (attempt < 599) await new Promise((resolve) => setTimeout(resolve, 500));
+					}
+					setGroupInstallNote({ text: formatToolGovern(t("toolGovernGroupInstallRunning"), [["pkg", pkg + " (jobId: " + jobId + ")"]]), level: null });
+					return;
+				} catch (error) {
+					setGroupInstallNote({ text: formatToolGovern(t("toolGovernGroupInstallFailed"), [["pkg", pkg], ["error", (error && error.message) || "?"]]), level: "error" });
+				} finally { setGroupInstallBusy(false); }
+			};
+
 			const save = async () => {
 				if (busy) return;
 				setBusy(true); setNote(null);
@@ -868,6 +1085,7 @@ window.__ModuleLoader__.load({
 						hiddenTools: hidden.split("\n").map((x) => x.trim()).filter(Boolean),
 						pinnedTools: pinned.split("\n").map((x) => x.trim()).filter(Boolean),
 						optimizeDescriptions: optimize === true,
+						modelNaming: { enabled: modelNamingEnabled === true, shareDescriptions: modelNamingDesc === true },
 						capabilitySemantics: {
 							...(state?.config?.capabilitySemantics ?? {}),
 							autoGroup: autoGroup === true,
@@ -904,10 +1122,35 @@ window.__ModuleLoader__.load({
 				setCompositeBusy(true); setNote(null);
 				try {
 					const data = await call("/plugin-console/tool-governance/config", { composites });
-					await afterSave(data);
+					const savedState = data?.state && typeof data.state === "object" ? data.state : data;
+					if (savedState && typeof savedState === "object" && savedState.config !== undefined) {
+						setState((prev) => ({ ...(prev ?? {}), ...savedState }));
+						setCompositeJson(JSON.stringify(savedState.config.composites ?? composites, null, 2));
+						if (sessionId && typeof savedState.enabled === "boolean") onState?.(savedState);
+					}
 					setNote({ text: t("toolGovernCompositeSaved"), level: null });
 				} catch (error) { setNote({ text: (error && error.message) || t("safetySwitchFailed"), level: "error" }); }
 				finally { setCompositeBusy(false); }
+			};
+			const suggestGroupName = async (targetKey, draftKey, label, members) => {
+				if (namingBusyKey !== null || state === null) return;
+				if (modelNamingEnabled !== true) { setNamingNote({ text: t("toolGovernNamingEnableHint"), level: "error" }); return; }
+				const cleanMembers = (Array.isArray(members) ? members : []).filter((name) => typeof name === "string" && name !== "").slice(0, 50);
+				if (cleanMembers.length === 0) return;
+				setNamingBusyKey(targetKey); setNamingNote(null);
+				try {
+					const data = await call("/plugin-console/tool-governance/group-name-suggest", {
+						targets: [{ key: String(targetKey).slice(0, 120), label: String(label ?? "").slice(0, 160), members: cleanMembers }],
+						shareDescriptions: modelNamingDesc === true,
+					});
+					const key = String(targetKey).slice(0, 120);
+					const item = (data?.suggestions ?? []).find((row) => row?.key === key) ?? data?.suggestions?.[0];
+					if (data?.ok !== true || typeof item?.label !== "string") throw new Error(data?.error || t("toolGovernNamingFailed"));
+					setGroupLabelDrafts((prev) => ({ ...prev, [draftKey]: item.label }));
+					setNamingNote({ text: t("toolGovernNamingDone"), level: null });
+				} catch (error) {
+					setNamingNote({ text: (error && error.message) || t("toolGovernNamingFailed"), level: "error" });
+				} finally { setNamingBusyKey(null); }
 			};
 			const requestPlan = async (apply, textOverride) => {
 				if (planBusy) return;
@@ -1095,6 +1338,13 @@ window.__ModuleLoader__.load({
 			const memberNamesOf = (group) => (Array.isArray(group?.members) ? group.members : [])
 				.map((member) => typeof member === "string" ? member : member !== null && typeof member === "object" && typeof member.name === "string" ? member.name : "")
 				.filter((name) => name !== "");
+			const missingActionRow = (item, keyPrefix) => el("div", { key: keyPrefix + "-missing-" + item.name, style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px", fontSize: "12px" } },
+				el("span", { style: { flex: "1 1 180px", wordBreak: "break-all" } }, item.name + (item.packageName ? "（" + item.packageName + "）" : "")),
+				item.source ? el("span", { className: styles.tag, "data-missing-source": item.source }, item.source) : null,
+				el("button", { type: "button", className: styles.toggle, "data-market-jump": item.query, onClick: () => goToMarket(item) }, t("toolGovernGroupGoMarket")),
+				item.packageName && CLIENT_NPM_PACKAGE_RE.test(item.packageName)
+					? el("button", { type: "button", className: styles.toggle, disabled: groupInstallBusy, "data-install-missing": item.packageName, onClick: () => installMissingPackage(item) }, t("toolGovernGroupInstallBtn"))
+					: null);
 			const filtered = capabilityGroups.filter((group) => groupFocus ? group.id === groupFocus : [group.label, group.id, ...memberNamesOf(group).flatMap((name) => [name, sourceOf(name)])]
 				.join(" ").toLowerCase().includes(groupFilter.trim().toLowerCase()));
 			const selectedAgent = (state?.agents ?? []).find((agent) => agent?.selected === true);
@@ -1182,7 +1432,7 @@ window.__ModuleLoader__.load({
 					el("span", { className: styles.tag }, t("toolGovernLabel")),
 					state?.selectedSessionId === null || state?.selectedSessionId === undefined
 						? null
-						: el("span", { className: styles.tag, "data-session-tag": "true" }, formatToolGovern(t("toolGovernSessionTag"), [["id", String(state.selectedSessionId).replace(/^session-/u, "").slice(0, 8)], ["perm", t(state?.hostPermission === "read-only" ? "toolGovernPermReadOnly" : state?.hostPermission === "workspace" ? "toolGovernPermWorkspace" : state?.hostPermission === "full" ? "toolGovernPermFull" : "toolGovernPermUnknown")]]))),
+						: el("span", { className: styles.tag, "data-session-tag": "true" }, formatToolGovern(t("toolGovernSessionTag"), [["id", String(state.selectedSessionId).replace(/^session-/u, "").slice(0, 8)]]))),
 				el("div", { className: styles.card, "data-tool-govern-status": status },
 					el("label", {
 						className: styles.cardHead,
@@ -1251,10 +1501,6 @@ window.__ModuleLoader__.load({
 						el("span", { className: styles.statValue }, t(state?.hostPermission === "read-only" ? "toolGovernPermReadOnly" : state?.hostPermission === "workspace" ? "toolGovernPermWorkspace" : state?.hostPermission === "full" ? "toolGovernPermFull" : "toolGovernPermUnknown")),
 						el("span", { className: styles.statLabel }, t("toolGovernPermTitle")),
 						el("span", { className: styles.note }, [state?.hostApproval === "never" ? t("toolGovernApprovalNever") : state?.hostApproval ? t("toolGovernApprovalAsk") : "", state?.hostPreset ? String(state.hostPreset) : ""].filter(Boolean).join(" · ") || t("toolGovernPermHint")))),
-				el("p", { className: styles.note, "data-learned-aliases": String(selectedAgent?.learnedAliasCount ?? 0) }, formatToolGovern(t("toolGovernLearnedAliases"), [["n", String(selectedAgent?.learnedAliasCount ?? 0)]])),
-				el("p", { className: styles.note, "data-semantic-bridge": String(state?.semanticBridge?.status ?? "disabled") }, state?.semanticBridge?.enabled === true
-					? formatToolGovern(t("toolGovernSemanticBridge"), [["port", String(state.semanticBridge.port)], ["status", t(state.semanticBridge.status === "running" ? "toolGovernSemanticRunning" : state.semanticBridge.status === "starting" ? "toolGovernSemanticStarting" : state.semanticBridge.status === "error" ? "toolGovernSemanticError" : "toolGovernSemanticOff")]])
-					: t("toolGovernSemanticOff")),
 				el("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" } },
 					el("button", {
 						type: "button",
@@ -1303,7 +1549,7 @@ window.__ModuleLoader__.load({
 						el("span", { className: styles.tag, "data-plan-mode": followHost === true ? "follow-host" : planningMode }, followHost === true ? t("toolGovernModeTagFollow") : t(planningMode === "auto-read" ? "toolGovernModeTagAutoRead" : planningMode === "auto-safe" ? "toolGovernModeTagAutoSafe" : "toolGovernModeTagSuggest")),
 						plan?.templateId ? el("span", { className: styles.tag }, plan.templateId) : null),
 					el("p", { className: styles.hint }, t("toolGovernTryDesc")),
-					el("details", { className: styles.note }, el("summary", { style: { cursor: "pointer" } }, t("toolGovernAdvanced")), t("toolGovernTryAgent")),
+					el("details", { className: styles.note }, el("summary", { style: { cursor: "pointer" } }, t("toolGovernApiModeTitle")), t("toolGovernTryAgent")),
 					el("textarea", {
 						className: styles.noteInput,
 						rows: 2,
@@ -1418,19 +1664,36 @@ window.__ModuleLoader__.load({
 						const samples = (state?.proposalUsage ?? []).find((row) => row.id === group.id);
 						const rate = (row) => row.calls ? row.failures + "/" + row.calls : "—";
 						const members = memberNamesOf(group);
+						const isCustomGroup = isCustomLikeGroup(group);
+						const configGroup = isCustomGroup ? (state?.config?.capabilityGroups ?? []).find((item) => item.id === group.id) : undefined;
+						const manifestMembers = configGroup?.importManifest?.sourceMembers ?? group.importManifest?.sourceMembers;
+						const originalNames = isCustomGroup
+							? [...new Set((Array.isArray(manifestMembers) && manifestMembers.length > 0 ? manifestMembers : (Array.isArray(configGroup?.members) && configGroup.members.length > 0 ? configGroup.members : members)).filter((name) => typeof name === "string" && name !== ""))]
+							: members;
+						const availableSet = new Set(members);
 						const open = groupOpen[group.id] === true;
-						const shown = open ? members : members.slice(0, 6);
+						const shown = open ? originalNames : originalNames.slice(0, 6);
+						const missingCandidates = isCustomGroup ? originalNames.filter((name) => !availableSet.has(name) && !isGovernanceInternalTool(name)).map((name) => clientMissingCandidate(name, configGroup)) : [];
 						return el("div", { key: group.id, className: styles.groupCard },
 							el("div", { className: styles.cardHead },
 								el("span", { className: styles.nameWrap, title: group.label }, group.label),
 								el("span", { className: styles.tag, "data-group-origin": group.kind === 'custom' ? (group.origin ?? 'custom') : group.kind }, t(originKeyOf(group))),
-								el("span", { className: styles.tag }, formatToolGovern(t("toolGovernGroupCount"), [["n", String(members.length)]])),
+								isCustomGroup && originalNames.length !== members.length
+									? el("span", { className: styles.tag, "data-group-member-total": String(originalNames.length), "data-group-available-count": String(members.length) }, formatToolGovern(t("toolGovernGroupMemberCount"), [["total", String(originalNames.length)], ["available", String(members.length)]]))
+									: el("span", { className: styles.tag }, formatToolGovern(t("toolGovernGroupCount"), [["n", String(members.length)]])),
 								el("span", { className: styles.tag }, formatToolGovern(t("toolGovernCapabilityConfidence"), [["value", String(Math.round((group.confidence ?? 0) * 100))]]))),
 							samples ? el("p", { className: styles.note }, formatToolGovern(t("toolGovernSamples"), [["before", rate(samples.before)], ["after", rate(samples.after)]])) : null,
 							evidenceNodeOf(group),
 							el("div", { className: styles.pillRow },
-								...shown.map((name) => el("span", { key: group.id + ":" + name, className: styles.tag }, name)),
-								members.length > 6
+								...shown.map((name) => {
+									if (!isCustomGroup || availableSet.has(name)) return el("span", { key: group.id + ":" + name, className: styles.tag }, name);
+									const internal = isGovernanceInternalTool(name);
+									const label = internal ? t("toolGovernInternalTool") : t("toolGovernMemberUnavailable");
+									return el("span", { key: group.id + ":" + name, className: styles.tag, "data-member-state": internal ? "internal" : "unavailable" },
+										name,
+										el("span", { style: { marginLeft: "4px", opacity: 0.85 } }, "（" + label + "）"));
+								}),
+								originalNames.length > 6
 									? el("button", {
 										type: "button",
 										className: styles.toggle,
@@ -1438,8 +1701,21 @@ window.__ModuleLoader__.load({
 										"data-group-expand": group.id,
 										onClick: () => setGroupOpen((prev) => ({ ...prev, [group.id]: !open })),
 									}, open ? t("toolGovernGroupCollapse") : t("toolGovernGroupShowAll"))
+									: null),
+							missingCandidates.length > 0
+								? el("div", { style: { display: "flex", flexDirection: "column", gap: "4px" }, "data-group-missing": group.id },
+									el("p", { className: styles.note }, t("toolGovernGroupMissingHint")),
+									...missingCandidates.map((item) => missingActionRow(item, group.id)))
+								: null,
+							el("div", { className: styles.pillRow },
+								el("button", { type: "button", className: styles.toggle, disabled: groupExportBusy, "data-group-export": group.id, onClick: () => exportGroupShare(group.id) }, t("toolGovernGroupExport")),
+								isCustomGroup
+									? el("button", { type: "button", className: styles.toggle, disabled: groupRecheckBusy || groupBusy, "data-group-recheck": group.id, onClick: () => recheckGroup(group.id) }, t("toolGovernGroupRecheck"))
 									: null));
 					}),
+					groupShareNote === null ? null : el("p", { className: groupShareNote.level === "error" ? styles.message : styles.note, "data-group-export-note": groupShareNote.level ?? "ok" }, groupShareNote.text),
+					groupShareText === "" ? null : el("textarea", { className: styles.noteInput, rows: 6, readOnly: true, value: groupShareText, "data-group-export-output": "true" }),
+					groupInstallNote === null ? null : el("p", { className: groupInstallNote.level === "error" ? styles.message : styles.note, "data-group-install-note": groupInstallNote.level ?? "ok" }, groupInstallNote.text),
 					el("div", { style: { display: "flex", flexDirection: "column", gap: "4px" } },
 						el("span", { className: styles.name }, t("toolGovernSharedPool")),
 						sharedPool.length === 0
@@ -1481,7 +1757,7 @@ window.__ModuleLoader__.load({
 								...shownProposals.map((proposal) => el("div", { key: proposal.id, className: styles.groupCard },
 									el("div", { className: styles.cardHead },
 										el("span", { className: styles.nameWrap, title: proposal.label }, proposal.label),
-										el("span", { className: styles.tag }, proposal.kind),
+										el("span", { className: styles.tag, "data-proposal-kind": String(proposal.kind ?? "") }, t(proposal.kind === "new" ? "toolGovernProposalKindNew" : proposal.kind === "merge" ? "toolGovernProposalKindMerge" : "toolGovernProposalKindRemove")),
 										el("span", { className: styles.tag }, proposal.evidence)),
 									el("p", { className: styles.note }, (proposal.members ?? []).join(" · ")),
 									el("div", { style: { display: "flex", gap: "6px", alignItems: "center" } },
@@ -1491,6 +1767,9 @@ window.__ModuleLoader__.load({
 											value: groupLabelDrafts[proposal.id] ?? proposal.label,
 											onChange: (event) => setGroupLabelDrafts((prev) => ({ ...prev, [proposal.id]: event.target.value })),
 										}),
+										proposal.kind !== "remove" && (proposal.members ?? []).length > 0
+											? el("button", { type: "button", className: styles.toggle, "data-group-name-suggest": proposal.id, disabled: groupBusy || namingBusyKey !== null || modelNamingEnabled !== true, title: modelNamingEnabled !== true ? t("toolGovernNamingEnableHint") : t("toolGovernNamingSuggest"), onClick: () => suggestGroupName(proposal.id, proposal.id, groupLabelDrafts[proposal.id] ?? proposal.label, (proposal.members ?? []).map((m) => typeof m === "string" ? m : m?.name)) }, namingBusyKey === proposal.id ? t("toolGovernNamingBusy") : t("toolGovernNamingSuggest"))
+											: null,
 										el("button", { type: "button", className: styles.toggle, "data-group-adopt": proposal.id, disabled: groupBusy, onClick: () => adoptGroupProposal(proposal) }, t("toolGovernGroupAdopt"))))),
 								proposals.length > 3
 									? el("button", {
@@ -1501,6 +1780,7 @@ window.__ModuleLoader__.load({
 										onClick: () => setProposalOpen((v) => !v),
 									}, proposalOpen === true ? t("toolGovernGroupCollapse") : t("toolGovernGroupShowAll"))
 									: null),
+							el("div", { key: "custom-manage-heading", className: styles.name }, t("toolGovernGroupManageTitle")),
 							...(state === null ? [] : (state.capabilityGroups ?? []).filter((group) => group.kind === "custom")).map((group) => el("div", { key: "rename-" + group.id, style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" } },
 								el("input", {
 									className: styles.noteInput,
@@ -1508,9 +1788,13 @@ window.__ModuleLoader__.load({
 									value: groupLabelDrafts["rename:" + group.id] ?? group.label,
 									onChange: (event) => setGroupLabelDrafts((prev) => ({ ...prev, ["rename:" + group.id]: event.target.value })),
 								}),
+								memberNamesOf(group).length > 0
+									? el("button", { type: "button", className: styles.toggle, "data-group-name-suggest-rename": group.id, disabled: groupBusy || namingBusyKey !== null || modelNamingEnabled !== true, title: modelNamingEnabled !== true ? t("toolGovernNamingEnableHint") : t("toolGovernNamingSuggest"), onClick: () => suggestGroupName(group.id, "rename:" + group.id, groupLabelDrafts["rename:" + group.id] ?? group.label, memberNamesOf(group)) }, namingBusyKey === group.id ? t("toolGovernNamingBusy") : t("toolGovernNamingSuggest"))
+									: null,
 								el("button", { type: "button", className: styles.toggle, "data-group-rename": group.id, disabled: groupBusy, onClick: () => renameCustomGroup(group) }, t("toolGovernGroupRename")),
 								el("button", { type: "button", className: styles.toggle, "data-group-delete": group.id, disabled: groupBusy || memberEdit !== null, onClick: () => deleteCustomGroup(group) }, t("toolGovernGroupDelete")),
 								memberEditor(group))),
+							namingNote === null ? null : el("p", { key: "naming-note", className: namingNote.level === "error" ? styles.message : styles.note, "data-group-naming-note": String(namingNote.level ?? "ok") }, namingNote.text),
 							el("div", { style: { display: "flex", flexDirection: "column", gap: "6px", borderTop: "1px solid var(--dsw-alias-border-secondary, rgba(127,127,127,.18))", paddingTop: "8px" } },
 								el("span", { className: styles.name }, t("toolGovernGroupImportTitle")),
 								el("p", { className: styles.note }, t("toolGovernGroupImportHint")),
@@ -1529,17 +1813,10 @@ window.__ModuleLoader__.load({
 									onClick: importGroup,
 								}, t("toolGovernGroupImportBtn")),
 								groupImportNote === null ? null : el("p", { className: groupImportNote.level === "error" ? styles.message : styles.note, "data-group-import-note": "true" }, groupImportNote.text),
-								...(groupImportMissing ?? []).map((item) => el("div", { key: "missing-" + item.name, style: { display: "flex", alignItems: "center", gap: "8px", fontSize: "12px" } },
-									el("span", { style: { flex: 1, wordBreak: "break-all" } }, item.packageName ? item.name + "（" + item.packageName + "）" : item.name),
-									el("button", {
-										type: "button",
-										className: styles.toggle,
-										"data-market-jump": item.query,
-										onClick: () => {
-											try { window.dispatchEvent(new CustomEvent("pc-market-jump", { detail: { query: item.query } })); } catch {}
-											onMarketJump(item.query);
-										},
-									}, t("toolGovernGroupGoMarket"))))),
+								(groupImportMissingId !== null && (groupImportMissing ?? []).length > 0)
+									? el("button", { type: "button", className: styles.toggle, disabled: groupRecheckBusy, "data-group-recheck": groupImportMissingId, onClick: () => recheckGroup(groupImportMissingId) }, t("toolGovernGroupRecheck"))
+									: null,
+								...(groupImportMissing ?? []).map((item) => missingActionRow(item, "import"))),
 						],
 					})),
 				fold({
@@ -1596,6 +1873,13 @@ window.__ModuleLoader__.load({
 							el("label", { className: styles.checkRow },
 								el("input", { type: "checkbox", checked: autoGroup, onChange: (event) => setAutoGroup(event.target.checked) }),
 								t("toolGovernCapabilityAutoGroup")),
+							el("label", { className: styles.checkRow },
+								el("input", { type: "checkbox", "data-model-naming-enabled": "true", checked: modelNamingEnabled, onChange: (event) => { const next = event.target.checked === true; setModelNamingEnabled(next); if (!next) setModelNamingDesc(false); } }),
+								t("toolGovernModelNamingEnabled")),
+							el("label", { className: styles.checkRow },
+								el("input", { type: "checkbox", "data-model-naming-desc": "true", checked: modelNamingDesc, disabled: modelNamingEnabled !== true, onChange: (event) => setModelNamingDesc(event.target.checked) }),
+								t("toolGovernModelNamingDesc")),
+							el("p", { className: styles.note }, t("toolGovernModelNamingHint")),
 							el("label", { className: styles.checkRow },
 								el("input", { type: "checkbox", checked: smartSelection, onChange: (event) => setSmartSelection(event.target.checked) }),
 								t("toolGovernCapabilitySmartSelection")),
@@ -1679,6 +1963,9 @@ window.__ModuleLoader__.load({
 								t("toolGovernMaxShared"),
 								el("input", { type: "number", min: 0, max: 32, value: sharedMax, onChange: (event) => setSharedMax(event.target.value), style: { width: "120px" } })),
 							el("label", { className: styles.field },
+								t("toolGovernSharedDecay"),
+								el("input", { type: "number", min: 1, max: 365, "data-shared-decay-days": "true", value: sharedDecay, onChange: (event) => setSharedDecay(event.target.value), style: { width: "120px" } })),
+							el("label", { className: styles.field },
 								t("toolGovernHidden"),
 								el("textarea", { value: hidden, onChange: (event) => setHidden(event.target.value), rows: 3, className: styles.noteInput })),
 							el("label", { className: styles.field },
@@ -1687,7 +1974,11 @@ window.__ModuleLoader__.load({
 							el("label", { className: styles.checkRow },
 								el("input", { type: "checkbox", checked: optimize, onChange: (event) => setOptimize(event.target.checked) }),
 								t("toolGovernOptimize")),
-							el("button", { type: "button", className: styles.toggle, disabled: busy || state === null, onClick: save }, t("toolGovernSave"))),
+							el("button", { type: "button", className: styles.toggle, disabled: busy || state === null, onClick: save }, t("toolGovernSave")),
+							el("p", { key: "learned-aliases", className: styles.note, "data-learned-aliases": String(selectedAgent?.learnedAliasCount ?? 0) }, formatToolGovern(t("toolGovernLearnedAliases"), [["n", String(selectedAgent?.learnedAliasCount ?? 0)]])),
+							el("p", { key: "semantic-bridge", className: styles.note, "data-semantic-bridge": String(state?.semanticBridge?.status ?? "disabled") }, state?.semanticBridge?.enabled === true
+								? formatToolGovern(t("toolGovernSemanticBridge"), [["port", String(state.semanticBridge.port)], ["status", t(state.semanticBridge.status === "running" ? "toolGovernSemanticRunning" : state.semanticBridge.status === "starting" ? "toolGovernSemanticStarting" : state.semanticBridge.status === "error" ? "toolGovernSemanticError" : "toolGovernSemanticOff")]])
+								: t("toolGovernSemanticOff"))),
 					],
 				}));
 		}

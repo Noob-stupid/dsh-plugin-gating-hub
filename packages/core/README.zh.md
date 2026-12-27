@@ -201,6 +201,8 @@ git clone https://github.com/Noob-stupid/dsh-plugin-gating-hub /tmp/dsh-plugin-c
 ## 功能
 
 ### 工具治理 [tool govern]
+> 自 0.5.135 起，工具治理已拆分为可选官方扩展 `@noob-stupid/dsh-plugin-tool-govern`，不再随核心包默认启用。
+> 请在「功能包 → ＋添加/管理」中安装；下方功能描述的是装上该扩展后的能力。
 
 - 右侧 **“功能包”** 菜单新增 **`[tool govern]`** 开关，默认开启；
 - 按当前任务动态限制模型可见工具，减少 Schema 和上下文膨胀；
