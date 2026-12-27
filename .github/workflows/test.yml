@@ -338,6 +338,7 @@ jobs:
           node tests/test-preset-contract.mjs
           node tests/test-ui-contract.mjs
           node tests/test-console-extensions.mjs
+          node scripts/check-community.mjs
           node tests/test-safe-boot.mjs
           node tests/test-desktop-host-mode.mjs
 
