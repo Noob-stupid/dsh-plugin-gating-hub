@@ -83,8 +83,10 @@ function runTest(rel, needles, id, dir = REPO) {
   if (!existsSync(p)) return result(id, checks)
   const out = spawnSync(process.execPath, [p], { cwd: dir, encoding: 'utf8', timeout: 180000 })
   const text = (out.stdout ?? '') + (out.stderr ?? '')
-  checks.push(ok('测试退出码 0', out.status === 0, 'status=' + out.status))
-  for (const needle of needles) checks.push(ok('输出包含 ' + needle, text.includes(needle), ''))
+  // 失败时把子进程输出里的 FAIL/FAILED 行带进 detail：CI 里 runTest 会吞掉 stdout，没有这个只剩 status=1。
+  const failTail = text.split(/\r?\n/u).filter((l) => /FAIL|FAILED/u.test(l)).slice(0, 12).join(' | ').slice(0, 900)
+  checks.push(ok('测试退出码 0', out.status === 0, 'status=' + out.status + (out.status === 0 ? '' : (failTail ? ' :: ' + failTail : ' :: ' + text.slice(-400).replace(/\s+/gu, ' ')))))
+  for (const needle of needles) checks.push(ok('输出包含 ' + needle, text.includes(needle), text.includes(needle) ? '' : failTail))
   return result(id, checks, { status: out.status })
 }
 
