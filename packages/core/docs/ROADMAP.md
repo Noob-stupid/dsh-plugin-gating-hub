@@ -1,5 +1,7 @@
 # Roadmap
 
+See the [implementation and validation notes for the six remaining items](backlog-validation.zh.md) (Chinese). The release snapshot below is preserved.
+
 > **Updated 2026-12-27 — core 0.5.137 / govern 0.1.2 released** (npm `latest` and GitHub Releases `v0.5.137` / `govern-v0.1.2`).
 > This is the repository's existing public plan, updated in place to current evidence. Earlier baseline was v0.5.124 (2026-12-09); historical release notes are kept in §1.1. Progress is self-assessed and paired with evidence; anything without evidence is marked unverified.
 

@@ -15,7 +15,8 @@ import { spawnSync } from 'node:child_process'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = join(HERE, '..')
-const FIX = join(REPO, 'eval', 'task-cards', 'fixtures')
+const CORE = join(REPO, '..', 'core')
+const FIX = join(CORE, 'eval', 'task-cards', 'fixtures')
 const REFERENCE = ['T05', 'T09', 'T12', 'T15', 'T16', 'T18', 'T19', 'T20']
 const TASKS = [...REFERENCE, ...externalTasks].sort()
 
@@ -76,14 +77,16 @@ function gradeT12(artifact) {
   return result('T12', checks, { count: rows.length })
 }
 
-function runTest(rel, needles, id) {
-  const p = join(REPO, rel)
+function runTest(rel, needles, id, dir = REPO) {
+  const p = join(dir, rel)
   const checks = [ok(rel + ' 存在', existsSync(p), p)]
   if (!existsSync(p)) return result(id, checks)
-  const out = spawnSync(process.execPath, [p], { cwd: REPO, encoding: 'utf8', timeout: 180000 })
+  const out = spawnSync(process.execPath, [p], { cwd: dir, encoding: 'utf8', timeout: 180000 })
   const text = (out.stdout ?? '') + (out.stderr ?? '')
-  checks.push(ok('测试退出码 0', out.status === 0, 'status=' + out.status))
-  for (const needle of needles) checks.push(ok('输出包含 ' + needle, text.includes(needle), ''))
+  // 失败时把子进程输出里的 FAIL/FAILED 行带进 detail：CI 里 runTest 会吞掉 stdout，没有这个只剩 status=1。
+  const failTail = text.split(/\r?\n/u).filter((l) => /FAIL|FAILED/u.test(l)).slice(0, 12).join(' | ').slice(0, 900)
+  checks.push(ok('测试退出码 0', out.status === 0, 'status=' + out.status + (out.status === 0 ? '' : (failTail ? ' :: ' + failTail : ' :: ' + text.slice(-400).replace(/\s+/gu, ' ')))))
+  for (const needle of needles) checks.push(ok('输出包含 ' + needle, text.includes(needle), text.includes(needle) ? '' : failTail))
   return result(id, checks, { status: out.status })
 }
 
@@ -91,27 +94,27 @@ function grade(id, artifact) {
   if (externalTasks.includes(id)) return gradeEvidence(id, artifact)
   if (id === 'T15') {
     const checks = ['tool-governance', 'tool-governance-scope', 'tool-governance-host', 'route-inventory'].map((suite) =>
-      runTest('tests/test-' + suite + '.mjs', ['PASS'], id))
+      runTest('tests/test-' + suite + '.mjs', ['PASS'], id, suite === 'route-inventory' ? CORE : REPO))
     return result(id, checks.flatMap((r) => r.checks))
   }
   if (id === 'T16') {
     const checks = runTest('tests/test-tool-governance-ui.mjs', ['PASS'], id).checks
     const { summary } = evaluateGoldenTasks()
     checks.push(ok('具备召回率、精确率与参数字节数', [summary.recall, summary.precision, summary.governedSchemaBytes].every(Number.isFinite)))
-    checks.push(ok('路线图存在', existsSync(join(REPO, 'docs', 'roadmap.zh.md'))))
+    checks.push(ok('路线图存在', existsSync(join(CORE, 'docs', 'roadmap.zh.md'))))
     return result(id, checks)
   }
   if (id === 'T20') {
     const checks = []
     for (const name of ['README.zh.md', 'README.md', 'CONTRIBUTING.md']) {
-      const text = readFileSync(join(REPO, name), 'utf8')
+      const text = readFileSync(join(CORE, name), 'utf8')
       if (name.startsWith('README')) {
         checks.push(ok(name + ' demo', text.includes('demo.zh.mp4') && text.includes('demo.en.mp4')))
         checks.push(ok(name + ' P0–P2', ['P0', 'P1', 'P2'].every((p) => text.includes('| ' + p))))
       }
       checks.push(ok(name + ' roadmap', /docs\/roadmap(?:\.zh)?\.md/iu.test(text)))
       const relative = [...text.matchAll(/\]\(([^)\s]+)\)/gu)].map((m) => m[1].split('#')[0]).filter((p) => p && !/^[a-z]+:/iu.test(p))
-      const missing = relative.filter((p) => !existsSync(join(REPO, p)))
+      const missing = relative.filter((p) => !existsSync(join(CORE, p)))
       checks.push(ok(name + ' 本地链接', missing.length === 0, missing.join(', ')))
     }
     return result(id, checks)
@@ -120,7 +123,7 @@ function grade(id, artifact) {
   if (id === 'T09') return gradeT09(artifact)
   if (id === 'T12') return gradeT12(artifact)
   if (id === 'T18') return runTest('tests/test-tool-governance.mjs', ['state follows the requested sessionId', 'only the requested agent is marked selected'], 'T18')
-  if (id === 'T19') return runTest('tests/test-self-update-guard.mjs', ['⑰c', 'ALL PASS'], 'T19')
+  if (id === 'T19') return runTest('tests/test-self-update-guard.mjs', ['⑰c', 'ALL PASS'], 'T19', CORE)
   throw new Error('unknown task ' + id)
 }
 
@@ -149,11 +152,14 @@ if (args.includes('--list') || args.length === 0) {
   console.log(TASKS.join('\n'))
   process.exit(0)
 }
-if (args.includes('--reference')) {
+if (args.includes('--reference') || args.includes('--reference-offline')) {
+  const offline = args.includes('--reference-offline') && !args.includes('--reference')
+  if (offline) console.log('SKIP T15 needs a real DSH installation')
   const root = mkdtempSync(join(tmpdir(), 'task-cards-'))
   const rows = []
   try {
     for (const id of REFERENCE) {
+      if (offline && id === 'T15') continue
       const dir = join(root, id)
       mkdirSync(dir, { recursive: true })
       referenceArtifact(id, dir)

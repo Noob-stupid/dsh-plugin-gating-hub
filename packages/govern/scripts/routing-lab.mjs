@@ -87,6 +87,6 @@ export function evaluateRouting({ train = [], test, schemas = SCHEMAS, protected
 if (import.meta.main) {
   const source = process.argv[2]
   const data = source ? JSON.parse(readFileSync(source, 'utf8'))
-    : { test: JSON.parse(readFileSync(new URL('../docs/eval-teacher-gold-20261203.json', import.meta.url), 'utf8')).results }
+    : { test: JSON.parse(readFileSync(new URL('../../core/docs/eval-teacher-gold-20261203.json', import.meta.url), 'utf8')).results }
   console.log(JSON.stringify(evaluateRouting(data), null, 2))
 }

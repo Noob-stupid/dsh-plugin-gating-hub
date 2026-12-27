@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -114,13 +114,16 @@ test('duplicate id/name, reserved console package and unvalidated directory fiel
   } finally { rmSync(scratch, { recursive: true, force: true, maxRetries: 4 }) }
 })
 
-test('the real first-party catalogue has an official governance entry and the community catalogue is empty', async () => {
+test('the real catalogue preserves official governance and labels all reviewed third-party entries', async () => {
   const manager = { async listBundles({ names }) { return names.map((name) => ({ name, installed: false, enabled: false })) } }
   const list = await extensions(manager, undefined, {}, { root: CORE })
-  assert.equal(list.entries.length, 1)
+  const community = JSON.parse(read('community-extensions.json'))
+  assert.equal(community.schema, 1)
+  assert.equal(list.entries.length, 1 + community.entries.length)
   assert.equal(list.entries[0].id, 'govern'); assert.equal(list.entries[0].trust, 'official'); assert.equal(list.entries[0].panelId, 'govern')
   assert.equal(list.entries[0].name, '@noob-stupid/dsh-plugin-tool-govern')
-  assert.deepEqual(JSON.parse(read('community-extensions.json')), { schema: 1, entries: [] })
+  assert.deepEqual(list.entries.slice(1).map(({ id, trust, name, version }) => ({ id, trust, name, version })),
+    community.entries.map(({ id, name, version }) => ({ id: 'community:' + id, trust: 'community', name, version })))
 })
 
 test('official local sibling package can be added via its file: spec', async () => {
@@ -146,4 +149,43 @@ test('official local sibling package can be added via its file: spec', async () 
     assert.match(spec, /^file:.*[\\/]govern$/u)
     assert.equal(result.entries[0].installed, true)
   } finally { rmSync(scratch, { recursive: true, force: true, maxRetries: 4 }) }
+})
+
+test('community review validates pins, installed compatibility and uninstall leftovers without loading code', async () => {
+  const { checkCommunity } = await import('../scripts/check-community.mjs')
+  const root = mkdtempSync(join(tmpdir(), 'dsh-intake-'))
+  try {
+    const candidate = entry('word-count', '@community-preview/dsh-plugin-word-counter')
+    const profile = join(root, 'profile')
+    const pkg = join(profile, 'node_modules', candidate.name)
+    const write = (file, obj) => writeFileSync(file, JSON.stringify(obj))
+    const update = () => write(join(root, 'community-extensions.json'), { schema: 1, entries: [candidate] })
+    write(join(root, 'extensions.json'), { schema: 1, entries: [] })
+    update()
+    await assert.rejects(checkCommunity({ root }), /pin/)
+    candidate.spec = candidate.name + '@1.0.0'
+    update()
+    assert.equal((await checkCommunity({ root })).entries, 1)
+    cpSync(join(HERE, 'fixtures', 'community-widget'), pkg, { recursive: true })
+    write(join(profile, 'package.json'), { dependencies: { [candidate.name]: candidate.version } })
+    const opts = { root, id: candidate.id, dsh: '0.3.0' }
+    const manifest = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'))
+    await assert.rejects(checkCommunity({ ...opts, installed: profile }), /engines/)
+    manifest.engines = { dsh: '>=0.2.0 <0.4.0' }
+    write(join(pkg, 'package.json'), manifest)
+    await assert.rejects(checkCommunity({ ...opts, installed: profile, dsh: '1.0.0' }), /engines/)
+    assert.equal((await checkCommunity({ ...opts, installed: profile })).profile, 'installed')
+    assert.equal((await checkCommunity({ ...opts, installed: profile, dsh: '0.3.0-rc.1' })).profile, 'installed')
+    manifest.dsh.engines = { framework: '>=0.4.0' }
+    write(join(pkg, 'package.json'), manifest)
+    await assert.rejects(checkCommunity({ ...opts, installed: profile }), /incompatible/)
+    await assert.rejects(checkCommunity({ ...opts, removed: profile }), /residue/)
+    rmSync(pkg, { recursive: true, force: true })
+    write(join(profile, 'package.json'), {})
+    const patch = join(profile, 'cordis.patch.yml')
+    writeFileSync(patch, candidate.name)
+    await assert.rejects(checkCommunity({ ...opts, removed: profile }), /residue/)
+    writeFileSync(patch, '')
+    assert.equal((await checkCommunity({ ...opts, removed: profile })).profile, 'removed')
+  } finally { rmSync(root, { recursive: true, force: true }) }
 })

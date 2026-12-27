@@ -269,6 +269,75 @@ try {
   assert.ok(autoPlan.content.some((block) => block.text.includes('Auto plan executed')), JSON.stringify(autoPlan))
   assert.ok(autoPlan.content.some((block) => block.text.includes('research_brief')), JSON.stringify(autoPlan))
 
+  // Exercise the official foreground subagent entry and real Cordis tool scopes.
+  // A deterministic provider runs one scoped tool instead of calling a paid model.
+  let hasDelegation = true
+  try { requireHost.resolve('@deepseek-ai/dsh-tool-subagent') } catch { hasDelegation = false }
+  if (hasDelegation) {
+    const delegate = await loadHost('@deepseek-ai/dsh-tool-subagent')
+    const child = {
+      id: 'isolated-foreground-child',
+      session: { header: { parentSession: agent.id, origin: 'subagent' },
+        events: [{ type: 'sandbox/mode', data: { mode: 'danger-full-access' } }] },
+    }
+    agent.session = { events: [{ type: 'sandbox/mode', data: { mode: 'read-only' } }] }
+    let childScope, remove, disposed = false
+    const provider = { name: 'fixture', capabilities: { depthLimit: true }, inheritsParentContext: false }
+    const scoped = 'fixture_child_only'
+    const run = async (request) => {
+      assert.equal(request.parent.id, agent.id)
+      childScope = createScope(ctx, child)
+      child.ctx = childScope.ctx
+      child.ctx.plugin({
+        name: 'fixture-child-scope', inject: ['tools'],
+        apply(local) {
+          local.tools.register({
+            name: scoped, description: 'child-only read',
+            parameters: { type: 'object', properties: {} },
+            output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
+            execute: async () => 'scoped result',
+          })
+        },
+      })
+      ctx.emit('agent/created', { agent: child })
+      await new Promise(resolve => setTimeout(resolve, 30))
+      const snapshot = getToolGovernanceState(child.id).agents.find(a => a.selected)
+      assert.equal(snapshot.parentSessionId, agent.id)
+      assert.equal(snapshot.planningMode, 'auto-read')
+      assert.ok(snapshot.activeTools.includes(scoped))
+      assert.equal(snapshot.capEnforced, false)
+      assert.ok(snapshot.scopeOwnedCount >= 1)
+      assert.ok(!ctx.tools.schemas(agent).some(s => s.name === scoped))
+      const result = await executeCall({ name: scoped, agent: child, arguments: {}, signal, callId: 'local-read' })
+      assert.equal(result.isError, false, JSON.stringify(result))
+      return { stopReason: 'completed', output: result.content }
+    }
+    delegate.apply({
+      on: (...args) => ctx.on(...args),
+      tools: { register(def) { remove = ctx.tools.register(def); return remove } },
+      subagents: {
+        getProvider: () => provider,
+        start: (_name, request) => ({
+          id: 'fixture-run', result: run(request),
+          async dispose() {
+            ctx.emit('agent/disposed', { agent: child })
+            await childScope?.dispose()
+            disposed = true
+          },
+        }),
+      },
+    }, { provider: provider.name, enableRunInBackground: false, maxDepth: 3 })
+    try {
+      const result = await executeCall({ name: 'subagent', agent, signal, callId: 'delegate-read',
+        arguments: { description: 'Scoped tool check', prompt: 'Read the local fixture' } })
+      assert.equal(result.isError, false, JSON.stringify(result))
+      assert.ok(result.content.some(b => b.text?.includes('scoped result')), JSON.stringify(result))
+      assert.equal(disposed, true)
+      assert.ok(!getToolGovernanceState().agents.some(a => a.id === child.id))
+      console.log('PASS official subagent tool, deterministic provider, child-only scope, inherited permissions, release')
+    } finally { remove?.() }
+  } else console.log('SKIP host lacks the optional subagent tool')
+
   dispose()
   dispose = null
   assert.equal(ctx.tools.schemas(agent).length, 85)

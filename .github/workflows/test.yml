@@ -338,6 +338,7 @@ jobs:
           node tests/test-preset-contract.mjs
           node tests/test-ui-contract.mjs
           node tests/test-console-extensions.mjs
+          node scripts/check-community.mjs
           node tests/test-safe-boot.mjs
           node tests/test-desktop-host-mode.mjs
 
@@ -843,6 +844,9 @@ jobs:
           node tests/test-plugin-evaluation.mjs
           node tests/test-rollout.mjs
           node tests/test-routing-lab.mjs
+          node scripts/routing-lab.mjs
+          node scripts/eval-task-cards.mjs --reference-offline
+          node scripts/eval-agent-matrix.mjs
           node tests/test-routing-repro.mjs
           node tests/test-semantic-bridge.mjs
           node tests/test-session-modes.mjs

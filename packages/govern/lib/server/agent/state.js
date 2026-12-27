@@ -1,13 +1,14 @@
 /**
  * [INPUT]: 工具治理运行时、目录快照与持久化配置。
- * [OUTPUT]: 工具治理面板与状态接口的状态快照（含每会话已学别名数）。
+ * [OUTPUT]: 工具治理面板与状态接口的状态快照，含父会话、规划权限和每会话已学别名数。
  * [POS]: 读取时按目录快照计算冲突数和会话工具参数体积。注册工具时无需生成面板统计。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 import { detectConflicts } from './catalog.js'
 import { isHostTool, isGovernanceTool } from './exposure.js'
 import { planningModeFor } from './auto-plan.js'
-import { hostPermissionOf } from './host-permission.js'
+import { planningPermissionOf } from './host-permission.js'
+import { parentSessionIdOf } from './session-modes.js'
 import { buildGroupProposals } from './group-reflect.js'
 import { suggestComposites } from './suggest.js'
 import { emptyTelemetrySummary } from './telemetry.js'
@@ -87,7 +88,7 @@ function buildToolGovernanceState(runtime, stored, lastConfigWarnings, sessionId
   // 绝不能退回部署默认值冒充这个会话的档位。
   const hostPermission = sampleAgent === null
     ? { sandbox: null, approval: null, preset: null, level: null }
-    : hostPermissionOf(sampleAgent.ctx ?? runtime?.ctx, sampleAgent)
+    : planningPermissionOf(runtime, sampleAgent)
   return {
     ok: true,
     enabled: stored.config.enabled,
@@ -147,9 +148,10 @@ function buildToolGovernanceState(runtime, stored, lastConfigWarnings, sessionId
       }
       : { enabled: false, status: 'disabled', port: stored.config.semanticBridge?.port ?? null, error: null, clients: 0, events: 0 },
     agents: agents.map((state) => {
-      const host = hostPermissionOf(state.agent?.ctx ?? runtime?.ctx, state.agent)
+      const host = planningPermissionOf(runtime, state.agent)
       return {
         id: agentIdOf(state.agent),
+        parentSessionId: parentSessionIdOf(state.agent),
         selected: agentIdOf(state.agent) !== null && agentIdOf(state.agent) === selectedSessionId,
         mode: runtimeEnabled ? (state.legacy === true ? 'compat' : 'full') : null,
         planningMode: planningModeFor(runtime, state.agent),
