@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-27
+
+- **DSH 0.4 compatibility: upper bound removed** — `engines.dsh` widened from `>=0.1.5-rc.2 <0.4.0-0` to **`>=0.1.5-rc.2`** so the extension loads on DSH Desktop 0.4.0-rc.1. Reviewed all 0.4.0-alpha.1–alpha.3 upgrade guide items: this package does not use the changed/removed APIs (`webServer` and `loader.entries()` are unchanged).
+
 ## 0.1.2 — 2026-12-27
 
 - **协作组组合分享闭环**：支持导出带 `plugins` 包声明的分享 JSON（`POST /tool-governance/group-export`）；缺失成员包名按声明 → 宿主运行时元数据 → 前缀提示分级标注来源，未知包不瞎编包名。UI 提供一键复制分享、去市场预填搜索、确认后安装缺失插件与「补齐/重新检查」（`group-recheck` 利用保存的完整 `importManifest` 把后装好的工具补回组内）。自定义组诚实显示成员总数与当前可用数，不再把内部工具计入差额静默吞掉。

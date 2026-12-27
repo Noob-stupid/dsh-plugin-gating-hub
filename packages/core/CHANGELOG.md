@@ -2,6 +2,11 @@
 
 All notable changes to dsh-plugin-hub.
 
+## 0.5.138 — 2026-12-27
+
+- **DSH 0.4 compatibility: upper bound removed** — `engines.dsh` changed from `>=0.1.5-rc.2 <0.4.0-0` to **`>=0.1.5-rc.2`** so the console loads on DSH Desktop 0.4.0-rc.1. Checked every 0.4.0-alpha.1–alpha.3 upgrade guide item: this package does not use the renamed/removed APIs (`webServer` and `loader.entries()` are unchanged).
+- **Official extensions catalogue** synced to `@noob-stupid/dsh-plugin-tool-govern@0.1.3`.
+
 ## 0.5.137 — 2026-12-27
 
 - **核心行离线对齐安全切片**：新增只读 `POST /plugin-console/framework-core-align-prepare` 与「核心行版本对齐」卡下的「离线对齐准备（不自动执行）」面板。服务端只做预检（拒绝当前运行中 profile、`app.asar`、软链或路径穿越目标）并生成 `align-core.mjs` 预览/确认命令供复制，绝不执行写入或重启服务。
